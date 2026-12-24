@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#23271b">
+<title>Undaunted</title>
+<link rel="icon" href="img/pedine/us_fub.webp">
+<style>
+@font-face { font-family: 'Stencil'; src: url('font/SairaStencilOne-Regular.ttf'); }
+@font-face { font-family: 'Macchina'; src: url('font/Cutive-Regular.ttf'); }
+html, body, #canvas { margin: 0; padding: 0; border: 0; }
+body { color: #f4eee0; background: #23271b; overflow: hidden; touch-action: none; font-family: 'Macchina', serif; }
+#canvas { display: block; width: 100vw; height: 100vh; }
+#canvas:focus { outline: none; }
+#avvio { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: #2b3022; z-index: 10; text-align: center; padding: 20px; }
+#carte { display: flex; gap: 14px; }
+#carte img { height: min(34vh, 330px); border-radius: 12px; box-shadow: 0 8px 22px #0009; }
+#carte img:nth-child(odd) { transform: rotate(-3deg); } #carte img:nth-child(even) { transform: rotate(2deg) translateY(10px); }
+#titolo { background: #f4efe2; color: #1f1b16; padding: 12px 46px; box-shadow: 0 6px 18px #0008; }
+#avvio h1 { font-family: 'Stencil'; font-size: min(96px, 13vw); margin: 0; font-weight: normal; line-height: 1; border-top: 2px solid #1f1b16; border-bottom: 2px solid #1f1b16; padding: 8px 0; }
+#avvio p { font-size: 21px; margin: 0; max-width: 900px; }
+#titolo p { padding-top: 8px; }
+#avvio button { font-family: 'Stencil'; font-size: 38px; color: #f4efe2; background: #c84f35; border: 3px solid #6b2415; border-radius: 6px; padding: 10px 54px; cursor: pointer; }
+#avvio button:active { transform: translateY(2px); }
+#stato { font-size: 20px; min-height: 28px; }
+#stato progress { width: 360px; height: 18px; }
+@media (max-width: 700px) { #carte img:nth-child(n+3) { display: none; } }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas">Il tuo browser non supporta i canvas.</canvas>
+<div id="avvio">
+  <div id="carte"><img src="img/carte/us_15.webp" alt=""><img src="img/carte/ge_03.webp" alt=""><img src="img/carte/lr_00.webp" alt=""><img src="img/carte/it_03.webp" alt=""></div>
+  <div id="titolo"><h1>UNDAUNTED</h1><p>Normandia - Nord Africa - Rinforzi</p></div>
+  <p id="frase">Contro il computer, in due sullo stesso schermo, online o con TV e telefoni.</p>
+  <button id="apri">GIOCA</button>
+  <div id="stato"></div>
+</div>
+<script src="js/vendor/qrcode.js"></script>
+<div id="versione" style="position:fixed;right:8px;bottom:4px;color:#7d806c;font-size:12px;z-index:11">versione __VERSIONE__</div>
+<script src="$GODOT_URL?v=__VERSIONE__"></script>
+<script type="module">
+import './js/ponte.js?v=__VERSIONE__';
+import { sbloccaAudio } from './js/suoni.js?v=__VERSIONE__';
+const GODOT_CONFIG = $GODOT_CONFIG;
+// ogni pubblicazione ha il suo numero: il browser non riusa la versione vecchia del gioco
+const VERSIONE = '__VERSIONE__';
+GODOT_CONFIG.mainPack = (GODOT_CONFIG.mainPack || 'index.pck') + '?v=' + VERSIONE;
+const engine = new Engine(GODOT_CONFIG);
+const stato = document.getElementById('stato');
+const q = new URLSearchParams(location.search);
+if (q.has('s')) {
+  document.getElementById('frase').textContent = 'Partita online, stanza ' + q.get('s').toUpperCase().replace(/[^A-Z]/g, '') + '. Vedrai il campo e comanderai da questo schermo (meglio in orizzontale).';
+  document.getElementById('apri').textContent = 'ENTRA NELLA PARTITA';
+}
+async function schermoAcceso() {
+  try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) { /* ok */ }
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'visible') { try { await navigator.wakeLock.request('screen'); } catch (e) { /* ok */ } }
+  });
+}
+let partito = false;
+async function parti() {
+  if (partito) return;
+  partito = true;
+  document.getElementById('versione').remove();
+  sbloccaAudio(); schermoAcceso();
+  if (!q.has('noschermo')) {
+    const d = document.documentElement;
+    try { await (d.requestFullscreen || d.webkitRequestFullscreen)?.call(d); } catch (e) { /* ok */ }
+  }
+  const missing = Engine.getMissingFeatures({ threads: false });
+  if (missing.length) { stato.textContent = 'Questo browser non riesce ad aprire il gioco: ' + missing.join(', '); return; }
+  stato.innerHTML = 'Preparo il campo... <progress id="pr"></progress>';
+  const pr = document.getElementById('pr');
+  try {
+    await engine.startGame({ onProgress(cur, tot) { if (cur > 0 && tot > 0) { pr.value = cur; pr.max = tot; } } });
+    document.getElementById('avvio').remove();
+  } catch (e) { console.error(e); stato.textContent = 'Errore: ' + (e?.message || e); }
+}
+document.getElementById('apri').addEventListener('click', parti);
+if (q.has('auto') || q.has('subito')) parti();
+</script>
+</body>
+</html>
