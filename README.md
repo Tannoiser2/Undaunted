@@ -10,6 +10,7 @@ Si gioca nel browser: <https://tannoiser2.github.io/Undaunted/>
 - 39 missioni: 12 in Normandia, 12 in Nord Africa, 4 di Rinforzi e 11 varianti «+» con le unità di Rinforzi
 - contro il computer (Recluta, Veterano, Esperto), in due sullo stesso schermo, online, oppure con la TV come tavolo e i telefoni come mano (QR code)
 - campagna, tutorial in due lezioni guidate, regolamento completo, consigli, diario, replay finale
+- forze equilibrate a scelta, tarate con partite automatiche (`dati/equilibrio.json`, `tests/equilibra.gd`)
 - salvataggio sul dispositivo e su Firebase
 
 ## Struttura

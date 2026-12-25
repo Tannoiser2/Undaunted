@@ -311,6 +311,7 @@ static func regole() -> Array:
 			{"p": "Toccare una tua pedina sceglie la sua carta, se l'hai in mano. Toccare una pedina nemica ne mostra difesa e copertura."},
 			{"p": "Mappa: trascina per spostarla, rotella o due dita per ingrandire, tasto destro o due dita in rotazione per girarla. «Vista intera» rimette tutto a posto."},
 			{"p": "Riserve mostra riserve e scarti di entrambi, che sono pubblici. Diario racconta tutto quello che è successo. Consiglio chiede un parere al computer."},
+			{"p": "Forze equilibrate: nella scheda della missione puoi scegliere questa opzione al posto della preparazione del libro. La parte che di solito perde comincia con qualche carta in più, l'altra con qualche Nebbia di Guerra in più. Non vale nella campagna."},
 			{"h1": "Online e telefoni"},
 			{"p": "Online: apri la stanza e manda il link. TV e telefoni: la TV fa da tavolo, ogni giocatore inquadra il codice della sua parte e gioca le carte dal telefono. I posti liberi li prende il computer. La partita si salva da sola e si riprende dal menu."}]}]
 

@@ -480,6 +480,8 @@ func _progresso(m: Motore, g: int, o: Dictionary, vite: PackedInt32Array) -> flo
 						for t in uscite:
 							lon2 = mini(lon2, st[t])
 						var svelto: float = 0.55 if u["v"] != "" and m.equipaggio(u["v"])[0] != "" else 1.0
+						if o.has("bordo") and u["v"] == "":
+							svelto = 1.6       # si fugge solo a bordo: a piedi non si va da nessuna parte
 						tot += per * maxf(0.0, 1.0 - lon2 * svelto / 20.0) * (1.0 if vite[Motore.TI[b]] > 0 else 0.7)
 				for v in S["v"]:
 					if S["v"][v]["st"] == 3 and S["v"][v]["g"] == g:
