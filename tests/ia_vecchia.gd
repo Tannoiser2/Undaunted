@@ -14,9 +14,9 @@ const DEMOLISCE := {"sa": 2, "se": 2, "ge": 3, "gu": 2}
 const DADI := {"fu": 1, "es": 1, "mg": 2, "ce": 3, "mo": 1, "sm": 1, "se": 1, "at": 1, "ge": 1, "sa": 1, "gr": 1, "mi": 1, "gu": 1, "cr": 1, "pi": 1, "cn": 1, "me": 1}
 
 ## pesi della valutazione, regolati con migliaia di partite automatiche (tests/sfida.gd)
-const PESI := {"nemico": 0.92, "mio_rischio": 1.15, "suo_rischio": 0.8, "medio": 95.0, "tutti": 160.0, "tiro": 0.33, "attivo": 1.0, "veicolo": 3.6, "bersaglio": 0.22,
-	"mazzo": 33.0, "unita": 0.85, "accosta": 0.28, "punti": 190.0, "minaccia": 0.13, "soppresso": 0.3, "largo": 0.42, "rinforza": 1.6, "comanda": 6.3,
-	"ricognizione": 8.0, "urgenza": 4.6, "blocca": 1.0, "fuga": 1.0, "snello": 17.0, "peso_mazzo": 0.5, "sopprimi": 1.3, "assenza": 0.27}
+const PESI := {"nemico": 0.92, "mio_rischio": 1.15, "suo_rischio": 0.8, "medio": 95.0, "tutti": 160.0, "tiro": 0.33, "attivo": 1.15, "veicolo": 4.0, "bersaglio": 0.22,
+	"mazzo": 35.0, "unita": 0.76, "accosta": 0.36, "punti": 190.0, "minaccia": 0.13, "soppresso": 0.3, "largo": 0.42, "rinforza": 1.6, "comanda": 6.3,
+	"ricognizione": 9.0, "urgenza": 4.6, "blocca": 1.0, "fuga": 1.0, "snello": 17.0, "peso_mazzo": 0.5, "sopprimi": 1.05, "assenza": 0.24, "occupata": 0.35, "altre": 0.35}
 var P := PESI.duplicate()
 var seguito := true          # Esperto: guarda anche l'ordine successivo
 
@@ -296,6 +296,7 @@ func _tiro_su(m: Motore, g: int, b: String, vite: PackedInt32Array) -> float:
 
 func _progresso(m: Motore, g: int, o: Dictionary, vite: PackedInt32Array) -> float:
 	var S := m.S
+	var afr := m.africa()
 	var tot := 0.0
 	# col passare dei round chi deve attaccare si fa più deciso
 	var avanti: float = carattere["avanti"] * (minf(1.3, 0.95 + 0.03 * S["round"]) + clampf(0.07 * (S["round"] - 14), 0.0, 1.8))
@@ -336,6 +337,8 @@ func _progresso(m: Motore, g: int, o: Dictionary, vite: PackedInt32Array) -> flo
 					chi.append([st, forza, svelto])
 				if dem and g == 0:
 					demo.append([st, forza, svelto])
+			# conta soprattutto la strada più corta ai punti che mancano: il resto delle tessere vale poco
+			var vie: Array = []        # [facilità, punti]
 			for t in S["ct"].size():
 				var val: int = S["ob"][t]
 				var str: String = S["str"][t]
@@ -343,23 +346,32 @@ func _progresso(m: Motore, g: int, o: Dictionary, vite: PackedInt32Array) -> flo
 				if g == 1:
 					val += vs
 				if val > 0:
+					var ostili := m.nemici_in(g, t).size()
 					if S["ct"][t][g] == 2:
 						# minaccia: un nemico sopra o vicino può ribaltarla
-						if not m.nemici_in(g, t).is_empty():
+						if ostili > 0:
 							tot -= per * val * P["minaccia"]
 					else:
 						var migliore := 0.0
 						for q in chi:
-							var dd: float = q[0][t] * q[2]
-							migliore = maxf(migliore, q[1] * _vicino(dd))
-						tot += per * val * P["accosta"] * avanti * migliore
+							migliore = maxf(migliore, q[1] * _vicino(q[0][t] * q[2]))
+						# in Normandia una tessera occupata dal nemico non si può prendere
+						if ostili > 0 and not afr:
+							migliore *= P["occupata"] / ostili
+						vie.append([migliore, val])
 						if S["ct"][t][g] == 1:
 							tot += per * val * 0.07
 				if g == 0 and vs > 0:
 					var migliore := 0.0
 					for q in demo:
 						migliore = maxf(migliore, q[1] * _vicino(q[0][t] * q[2]))
-					tot += per * vs * P["accosta"] * avanti * migliore
+					vie.append([migliore, vs])
+			vie.sort_custom(func(x, y): return x[0] > y[0])
+			var manca: int = o["n"] - fatti
+			for q in vie:
+				var utili: float = clampf(manca, 0, q[1])
+				tot += per * P["accosta"] * avanti * q[0] * (utili + (q[1] - utili) * P["altre"])
+				manca -= q[1]
 		"blocca":
 			for s in "abc":
 				var k: String = m.sc["faz"][1 - g] + "_fu" + s

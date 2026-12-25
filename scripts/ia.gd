@@ -14,9 +14,9 @@ const DEMOLISCE := {"sa": 2, "se": 2, "ge": 3, "gu": 2}
 const DADI := {"fu": 1, "es": 1, "mg": 2, "ce": 3, "mo": 1, "sm": 1, "se": 1, "at": 1, "ge": 1, "sa": 1, "gr": 1, "mi": 1, "gu": 1, "cr": 1, "pi": 1, "cn": 1, "me": 1}
 
 ## pesi della valutazione, regolati con migliaia di partite automatiche (tests/sfida.gd)
-const PESI := {"nemico": 0.92, "mio_rischio": 1.15, "suo_rischio": 0.8, "medio": 95.0, "tutti": 160.0, "tiro": 0.33, "attivo": 1.0, "veicolo": 3.6, "bersaglio": 0.22,
-	"mazzo": 33.0, "unita": 0.85, "accosta": 0.45, "punti": 190.0, "minaccia": 0.13, "soppresso": 0.3, "largo": 0.42, "rinforza": 1.6, "comanda": 6.3,
-	"ricognizione": 8.0, "urgenza": 4.6, "blocca": 1.0, "fuga": 1.0, "snello": 17.0, "peso_mazzo": 0.5, "sopprimi": 1.3, "assenza": 0.27, "occupata": 0.35, "altre": 0.3}
+const PESI := {"nemico": 0.92, "mio_rischio": 1.15, "suo_rischio": 0.8, "medio": 95.0, "tutti": 160.0, "tiro": 0.33, "attivo": 1.15, "veicolo": 4.0, "bersaglio": 0.22,
+	"mazzo": 35.0, "unita": 0.76, "accosta": 0.36, "punti": 190.0, "minaccia": 0.13, "soppresso": 0.3, "largo": 0.42, "rinforza": 1.6, "comanda": 6.3,
+	"ricognizione": 9.0, "urgenza": 4.6, "blocca": 1.0, "fuga": 1.0, "snello": 17.0, "peso_mazzo": 0.5, "sopprimi": 1.05, "assenza": 0.24, "occupata": 0.35, "altre": 0.35, "caccia": 1.2}
 var P := PESI.duplicate()
 var seguito := true          # Esperto: guarda anche l'ordine successivo
 
@@ -294,6 +294,31 @@ func _tiro_su(m: Motore, g: int, b: String, vite: PackedInt32Array) -> float:
 			second = p
 	return minf(1.0, best + second * 0.4)
 
+## quanto i miei cacciatori di mezzi (guastatori, genieri, anticarro, cannoniere) sono vicini a colpire un veicolo (0-1)
+func _caccia(m: Motore, g: int, v: String, vite: PackedInt32Array) -> float:
+	var t: int = m.S["v"][v]["t"]
+	if t < 0 or m.S["v"][v]["st"] != 1:
+		return 0.0
+	var best := 0.0
+	var altri := 0.0
+	for q in m.S["u"]:
+		var u: Dictionary = m.S["u"][q]
+		if u["g"] != g or u["st"] != 1 or vite[Motore.TI[q]] == 0:
+			continue
+		var k := (q as String).substr(3, 2)
+		var d: int = m.dist[u["t"]][t]
+		var f := 0.0
+		if g == 0 and DEMOLISCE.has(k):
+			f = pow(0.7, d)
+		if k == "at" or (k == "cn" and u["v"] != ""):
+			f = maxf(f, 0.6 * pow(0.82, d))
+		if f == 0.0:
+			continue
+		f *= (0.7 if u["s"] == 1 else 1.0) * minf(1.0, 0.7 + 0.15 * vite[Motore.TI[q]])
+		altri += minf(best, f)
+		best = maxf(best, f)
+	return minf(1.3, best + 0.3 * altri)
+
 func _progresso(m: Motore, g: int, o: Dictionary, vite: PackedInt32Array) -> float:
 	var S := m.S
 	var afr := m.africa()
@@ -394,13 +419,7 @@ func _progresso(m: Motore, g: int, o: Dictionary, vite: PackedInt32Array) -> flo
 						tot += per * 0.45
 					elif (b as String).begins_with("v_"):
 						# chi può fermare un veicolo deve avvicinarsi
-						var migliore := 0.0
-						for q in S["u"]:
-							var u: Dictionary = S["u"][q]
-							if u["g"] == g and u["st"] == 1 and (q as String).substr(3) in ["at", "sa", "se", "ge", "gu"]:
-								var f: float = m.dist[u["t"]][maxi(S["v"][b]["t"], 0)]
-								migliore = maxf(migliore, maxf(0.0, 1.0 - (f if not (q as String).ends_with("_at") else f * 0.45) / 7.0))
-						tot += per * 0.3 * migliore
+						tot += per * P["caccia"] * avanti * _caccia(m, g, b, vite)
 					else:
 						tot -= 0.02 * per * mini(m.in_riserva(1 - g, b), 4)
 						tot += per * P["tiro"] * avanti * _tiro_su(m, g, b, vite)
@@ -471,6 +490,8 @@ func _progresso(m: Motore, g: int, o: Dictionary, vite: PackedInt32Array) -> flo
 					tot += 40.0
 				elif conta and vv["st"] == 1:
 					tot += 7.0 * vv["d"] + (8.0 if vv["d"] >= 3 else 0.0)
+					if o["t"] != "senza_ruote":
+						tot += 30.0 * P["caccia"] * avanti * _caccia(m, g, v, vite)
 				elif o["t"] == "senza_ruote" and vv["st"] == 1:
 					tot += 18.0
 			for b in o.get("soldati", []):
@@ -843,11 +864,15 @@ func _passo_prove() -> bool:
 
 ## scelta rapida per le partite immaginate
 func _svelta(m: Motore, g: int) -> Dictionary:
+	var c_rapida := true       # nelle prove niente salite e discese: costano troppo tempo
 	var base := valuta(m, g)
 	var best := {"t": "fine"}
 	var bv := 0.05
 	for cmd in mosse(m, g):
-		if cmd["t"] == "vei" or (cmd["t"] == "az" and cmd["i"] == Motore.RIPARO):
+		if cmd["t"] == "vei":
+			if c_rapida:
+				continue
+		elif cmd["t"] == "az" and cmd["i"] == Motore.RIPARO:
 			continue
 		var v := _guadagno(m, g, cmd, base)
 		if v > bv:
@@ -868,6 +893,17 @@ func _applica(m: Motore, cmd: Dictionary) -> Motore:
 
 func _guadagno(m: Motore, g: int, cmd: Dictionary, base: float) -> float:
 	var bonus := 0.0
+	# salire, scendere o cambiare posto è gratis: vale quanto ciò che la stessa carta può fare subito dopo
+	if cmd["t"] == "vei" and (m.S["att"].is_empty() or not m.S["att"]["fatto"]):
+		var c := _applica(m, cmd)
+		if c == null:
+			return -99.0
+		var b := valuta(c, g)
+		var best := 0.0
+		for q in mosse(c, g):
+			if q["t"] == "az" and q["c"] == cmd["c"] and q["i"] != Motore.RIPARO:
+				best = maxf(best, _guadagno(c, g, q, b))
+		return b - base + best - 0.4
 	if cmd["t"] == "az":
 		var a: String = m.azione(cmd["c"], cmd["i"]).get("a", "")
 		match a:
