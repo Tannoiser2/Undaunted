@@ -16,7 +16,7 @@ const DADI := {"fu": 1, "es": 1, "mg": 2, "ce": 3, "mo": 1, "sm": 1, "se": 1, "a
 ## pesi della valutazione, regolati con migliaia di partite automatiche (tests/sfida.gd)
 const PESI := {"nemico": 0.92, "mio_rischio": 1.15, "suo_rischio": 0.8, "medio": 95.0, "tutti": 160.0, "tiro": 0.33, "attivo": 1.15, "veicolo": 4.0, "bersaglio": 0.22,
 	"mazzo": 35.0, "unita": 0.76, "accosta": 0.36, "punti": 190.0, "minaccia": 0.13, "soppresso": 0.3, "largo": 0.42, "rinforza": 1.6, "comanda": 6.3,
-	"ricognizione": 9.0, "urgenza": 4.6, "blocca": 1.0, "fuga": 1.0, "snello": 17.0, "peso_mazzo": 0.5, "sopprimi": 1.05, "assenza": 0.24, "occupata": 0.35, "altre": 0.35, "caccia": 1.2}
+	"ricognizione": 9.0, "urgenza": 4.6, "blocca": 1.0, "fuga": 1.0, "snello": 17.0, "peso_mazzo": 0.5, "sopprimi": 1.05, "assenza": 0.24, "occupata": 0.35, "altre": 0.35, "caccia": 1.2, "insegue": 1.7}
 var P := PESI.duplicate()
 var seguito := true          # Esperto: guarda anche l'ordine successivo
 
@@ -393,6 +393,10 @@ func _progresso(m: Motore, g: int, o: Dictionary, vite: PackedInt32Array) -> flo
 					vie.append([migliore, vs])
 			vie.sort_custom(func(x, y): return x[0] > y[0])
 			var manca: int = o["n"] - fatti
+			# chi è più indietro del nemico non può aspettare: deve andare a prendersi i punti
+			for ob in m._obiettivi(1 - g):
+				if ob["t"] == "blocca" or (ob["t"] == "punti" and ob["n"] - m.punti(1 - g) < manca):
+					avanti *= P["insegue"]
 			for q in vie:
 				var utili: float = clampf(manca, 0, q[1])
 				tot += per * P["accosta"] * avanti * q[0] * (utili + (q[1] - utili) * P["altre"])
@@ -752,10 +756,6 @@ func passo(ms: int) -> bool:
 		if _fase == 0:
 			if _indice >= _fila.size():
 				_voti.sort_custom(func(a, b): return a[0] > b[0])
-				if livello >= 2 and prove > 0 and _voti.size() >= 1:
-					_prepara_prove()
-					_fase = 2
-					continue
 				if livello < 2 or not seguito or _voti.size() < 2:
 					_scegli()
 					return true
@@ -765,9 +765,6 @@ func passo(ms: int) -> bool:
 			var cmd: Dictionary = _fila[_indice]
 			_indice += 1
 			_voti.append([_guadagno(_m, _g, cmd, _base), cmd])
-		elif _fase == 2:
-			if _passo_prove():
-				return true
 		else:
 			# il seguito migliore dei primi ordini
 			if _secondi.is_empty():
@@ -792,95 +789,6 @@ func passo(ms: int) -> bool:
 				_secondi[4] = maxf(_secondi[4], v)
 				_secondi[3] += 1
 	return false
-
-# ---------------------------------------------------------------------------- partite immaginate (Esperto)
-## Per gli ordini migliori immagina come va avanti: il resto del turno e la risposta del nemico, con dadi e carte a caso.
-var prove := 4                 # quante volte per ordine
-var _rosa: Array = []          # [somma, quante, ordine, voto di partenza]
-var _gara := {}                # partita immaginata in corso
-
-func _prepara_prove() -> void:
-	_rosa = []
-	for v in _voti.slice(0, 4):
-		if v[0] > -4.0 or _rosa.is_empty():
-			_rosa.append([0.0, 0, v[1], v[0]])
-	_rosa.append([0.0, 0, {"t": "fine"}, 0.0])
-	_gara = {}
-	_indice = 0
-
-func _passo_prove() -> bool:
-	if _gara.is_empty():
-		if _indice >= _rosa.size() * prove:
-			var best := 0
-			for i in _rosa.size():
-				_rosa[i][0] = _rosa[i][0] / maxi(1, _rosa[i][1]) + 0.35 * _rosa[i][3]
-				if _rosa[i][0] > _rosa[best][0]:
-					best = i
-			scelta = (_rosa[best][2] as Dictionary).duplicate()
-			scelta.erase("pr")
-			return true
-		var r: Array = _rosa[_indice % _rosa.size()]
-		# le stesse carte coperte e gli stessi dadi per tutti gli ordini dello stesso giro: confronto più equo
-		var seme = (_indice / _rosa.size()) * 7919 + _m.S["round"] * 31 + 5
-		var c := _m.copia()
-		c.muto = true
-		c.rng.seed = seme
-		var a: Dictionary = c.S["p"][1 - _g]
-		var tutte: Array = a["mano"] + a["mazzo"]
-		var n: int = a["mano"].size()
-		c._mescola(tutte)
-		a["mano"] = tutte.slice(0, n)
-		a["mazzo"] = tutte.slice(n)
-		c._mescola(c.S["p"][_g]["mazzo"])
-		var cmd: Dictionary = (r[2] as Dictionary).duplicate()
-		cmd.erase("pr")
-		if c.esegui(cmd).is_empty():
-			r[0] -= 99.0
-			r[1] += 1
-			_indice += 1
-			return false
-		_gara = {"m": c, "r": r, "fine": _m.S["round"] + (1 if _m.S["ini"] == _g else 2), "passi": 0}
-		return false
-	var c: Motore = _gara["m"]
-	# si ferma quando il nemico ha avuto il suo turno
-	var finita: bool = c.S["fase"] == "fine" or _gara["passi"] > 24 or (_gara.get("risposta", false) and not (c.S["fase"] == "turno" and c.S["turno"] == 1 - _g))
-	if finita:
-		var v := valuta(c, _g)
-		_gara["r"][0] += clampf(v - _base, -250.0, 250.0)
-		_gara["r"][1] += 1
-		_gara = {}
-		_indice += 1
-		return false
-	_gara["passi"] += 1
-	var g: int = c.attori()[0]
-	if c.S["fase"] == "iniziativa":
-		var mano: Array = c.S["p"][g]["mano"]
-		c.esegui({"t": "ini", "g": g, "c": mano[c.rng.randi() % mano.size()]})
-		return false
-	if g != _g:
-		_gara["risposta"] = true
-	c.esegui(_svelta(c, g))
-	return false
-
-## scelta rapida per le partite immaginate
-func _svelta(m: Motore, g: int) -> Dictionary:
-	var c_rapida := true       # nelle prove niente salite e discese: costano troppo tempo
-	var base := valuta(m, g)
-	var best := {"t": "fine"}
-	var bv := 0.05
-	for cmd in mosse(m, g):
-		if cmd["t"] == "vei":
-			if c_rapida:
-				continue
-		elif cmd["t"] == "az" and cmd["i"] == Motore.RIPARO:
-			continue
-		var v := _guadagno(m, g, cmd, base)
-		if v > bv:
-			bv = v
-			best = cmd
-	best = best.duplicate()
-	best.erase("pr")
-	return best
 
 func _applica(m: Motore, cmd: Dictionary) -> Motore:
 	var c := m.copia()

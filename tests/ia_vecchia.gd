@@ -14,9 +14,9 @@ const DEMOLISCE := {"sa": 2, "se": 2, "ge": 3, "gu": 2}
 const DADI := {"fu": 1, "es": 1, "mg": 2, "ce": 3, "mo": 1, "sm": 1, "se": 1, "at": 1, "ge": 1, "sa": 1, "gr": 1, "mi": 1, "gu": 1, "cr": 1, "pi": 1, "cn": 1, "me": 1}
 
 ## pesi della valutazione, regolati con migliaia di partite automatiche (tests/sfida.gd)
-const PESI := {"nemico": 0.92, "mio_rischio": 1.15, "suo_rischio": 0.8, "medio": 95.0, "tutti": 160.0, "tiro": 0.33, "attivo": 1.15, "veicolo": 4.0, "bersaglio": 0.22,
-	"mazzo": 35.0, "unita": 0.76, "accosta": 0.36, "punti": 190.0, "minaccia": 0.13, "soppresso": 0.3, "largo": 0.42, "rinforza": 1.6, "comanda": 6.3,
-	"ricognizione": 9.0, "urgenza": 4.6, "blocca": 1.0, "fuga": 1.0, "snello": 17.0, "peso_mazzo": 0.5, "sopprimi": 1.05, "assenza": 0.24, "occupata": 0.35, "altre": 0.35}
+const PESI := {"nemico": 0.92, "mio_rischio": 1.15, "suo_rischio": 0.8, "medio": 95.0, "tutti": 160.0, "tiro": 0.33, "attivo": 1.0, "veicolo": 3.6, "bersaglio": 0.22,
+	"mazzo": 33.0, "unita": 0.85, "accosta": 0.45, "punti": 190.0, "minaccia": 0.13, "soppresso": 0.3, "largo": 0.42, "rinforza": 1.6, "comanda": 6.3,
+	"ricognizione": 8.0, "urgenza": 4.6, "blocca": 1.0, "fuga": 1.0, "snello": 17.0, "peso_mazzo": 0.5, "sopprimi": 1.3, "assenza": 0.27, "occupata": 0.35, "altre": 0.3}
 var P := PESI.duplicate()
 var seguito := true          # Esperto: guarda anche l'ordine successivo
 
@@ -774,7 +774,7 @@ func passo(ms: int) -> bool:
 
 # ---------------------------------------------------------------------------- partite immaginate (Esperto)
 ## Per gli ordini migliori immagina come va avanti: il resto del turno e la risposta del nemico, con dadi e carte a caso.
-var prove := 4                 # quante volte per ordine
+var prove := 0                 # quante volte per ordine
 var _rosa: Array = []          # [somma, quante, ordine, voto di partenza]
 var _gara := {}                # partita immaginata in corso
 

@@ -20,7 +20,6 @@ func _init() -> void:
 		var segni := {}
 		var ia := [IA.new(2, rng.randi() % 1000000), IA.new(2, rng.randi() % 1000000)]
 		for g in 2:
-			ia[g].prove = 0
 			ia[g].seguito = false
 		for k in base:
 			var s := 1 if rng.randf() < 0.5 else -1

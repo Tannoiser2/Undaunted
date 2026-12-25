@@ -8,6 +8,7 @@ extends RefCounted
 ## Una carta è un numero: indice del tipo * 16 + copia.
 
 static var D := {}          # dati.json
+static var EQUI := {}
 static var TL: Array = []   # chiavi dei tipi di carta, in ordine
 static var TI := {}         # chiave del tipo -> indice
 
@@ -107,7 +108,8 @@ func carica_scenario(id: String) -> void:
 					coda.append(j)
 		dist.append(d)
 
-func nuova(id: String, seme := -1) -> void:
+## aiuto: [parte sfavorita, gradini] per le «forze equilibrate»; vuoto = preparazione del libro
+func nuova(id: String, seme := -1, aiuto := []) -> void:
 	prepara()
 	carica_scenario(id)
 	if seme >= 0:
@@ -130,6 +132,8 @@ func nuova(id: String, seme := -1) -> void:
 				var ped: String = D["tipi"][k]["ped"]
 				if ped != "" and not S["u"].has(ped):
 					S["u"][ped] = {"g": g, "t": -1, "s": 0, "v": "", "p": 0, "st": 0}   # st: 0 fuori, 1 in campo, 2 eliminata, 3 fuggita
+	if not aiuto.is_empty():
+		_equilibra(int(aiuto[0]), int(aiuto[1]))
 	for t in sc["tessere"]:
 		S["ct"].append(t["ct"].duplicate() if t.has("ct") else [0, 0])
 		S["ob"].append(t.get("ob", 0))
@@ -161,6 +165,48 @@ func nuova(id: String, seme := -1) -> void:
 		S["posa"] = {"u": 3, "c": 3}
 	else:
 		_inizio_round()
+
+## aiuto previsto per una missione: [parte, gradini], misurato con le partite automatiche (dati/equilibrio.json)
+static func aiuto_per(id: String) -> Array:
+	if EQUI.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://dati/equilibrio.json"))
+		EQUI = d if d is Dictionary else {"": []}
+	var a: Array = EQUI.get(id, [])
+	return [int(a[0]), int(a[1])] if a.size() == 2 else []
+
+## forze equilibrate: a ogni gradino la parte sfavorita comincia con 2 carte in più (dalla sua riserva)
+## e l'avversario con una Nebbia di Guerra in più
+func _equilibra(g: int, gradini: int) -> void:
+	var ordine: Array = []
+	for o in _obiettivi(1 - g):
+		for k in o.get("tutti", []) + o.get("uno", []):
+			if not (k as String).begins_with("v_") and not ordine.has(k):
+				ordine.append(k)
+	for x in ["fu", "sa", "ge", "se", "at", "es", "mg", "sm", "gu", "ce", "cn", "pi"]:
+		for i in TL.size():
+			if TL[i].left(2) == sc["faz"][g] and TL[i].substr(3, 2) == x and sc["mazzo"][g].has(TL[i]) and not ordine.has(TL[i]):
+				ordine.append(TL[i])
+	var p: Dictionary = S["p"][g]
+	var n := 0
+	for giro in 3:
+		for k in ordine:
+			if n >= gradini * 2:
+				break
+			for c in p["riserva"]:
+				if chiave(c) == k:
+					p["riserva"].erase(c)
+					p["mazzo"].append(c)
+					n += 1
+					break
+	_mescola(p["mazzo"])
+	var q: Dictionary = S["p"][1 - g]
+	for i in gradini:
+		for c in q["riserva"]:
+			if chiave(c).ends_with("_ne"):
+				q["riserva"].erase(c)
+				q["mazzo"].append(c)
+				break
+	_mescola(q["mazzo"])
 
 func copia() -> Motore:
 	var m := Motore.new()

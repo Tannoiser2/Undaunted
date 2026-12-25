@@ -27,11 +27,9 @@ func _init() -> void:
 			for g in 2:
 				if int(opz["vecchia"]) == g:
 					ia.append(load("res://tests/ia_vecchia.gd").new(liv[g], seme * 7 + g))
-					ia[g].prove = int(opz.get("prove", "4"))
 					ia[g].seguito = opz.get("seguito", "1") == "1"
 				else:
 					ia.append(IA.new(liv[g], seme * 7 + g))
-					ia[g].prove = int(opz.get("prove", "4"))
 					ia[g].seguito = opz.get("seguito", "1") == "1"
 					for k in opz:
 						if ia[g].P.has(k):

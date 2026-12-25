@@ -45,6 +45,7 @@ var replay := {}
 var salvato := ""
 var versione := 0
 var guidata := false          # consigli automatici a ogni decisione
+var equilibrio := false      # forze equilibrate invece di quelle del libro
 var tut := {}                 # tutorial in corso
 var pagina := 0
 var ritorno := "menu"
@@ -349,7 +350,7 @@ func _punto_vista() -> int:
 # ============================================================================ nuova partita, salvataggio, fine
 func _nuova() -> void:
 	m = Motore.new()
-	m.nuova(sc_id)
+	m.nuova(sc_id, -1, M.aiuto_per(sc_id) if equilibrio and campagna.get("attiva", false) != true else [])
 	m.muto = false
 	posti = []
 	var nomi_ia := {"us": "Ten. Harper", "ge": "Lt. Brandt", "lr": "Cap. Wilder", "it": "Ten. Morelli"}
@@ -993,10 +994,21 @@ func _d_dettaglio() -> void:
 				livello = i
 				sporco = true, "forte" if livello == i else "", 22)
 		y += 56
-	if modo == "ia" or modo == "locale":
-		UI.bottone(f, Rect2(20, y, w - 40, 44), "Consigli a ogni decisione: " + ("sì" if guidata else "no"), func():
+	var aiuto := M.aiuto_per(sc_id)
+	var mz := (w - 50) / 2
+	var scritta := "Forze: come nel libro"
+	if aiuto.is_empty():
+		scritta = "Forze già in equilibrio"
+	elif equilibrio:
+		scritta = "Forze equilibrate: +%d carte %s" % [aiuto[1] * 2, M.NOMI_FAZ[s["faz"][aiuto[0]]]]
+	var solo := not (modo == "ia" or modo == "locale")
+	UI.bottone(f, Rect2(20, y, w - 40 if solo else mz, 44), scritta, func():
+		equilibrio = not equilibrio
+		sporco = true, "forte" if equilibrio and not aiuto.is_empty() else "", 20, not aiuto.is_empty())
+	if not solo:
+		UI.bottone(f, Rect2(30 + mz, y, mz, 44), "Consigli a ogni decisione: " + ("sì" if guidata else "no"), func():
 			guidata = not guidata
-			sporco = true, "forte" if guidata else "", 21)
+			sporco = true, "forte" if guidata else "", 20)
 	UI.bottone(f, Rect2(20, alto - 74, w - 40, 60), "Apri la stanza" if modo in ["tv", "online"] else "Inizia la missione", func(): _comincia(), "rosso", 30)
 
 func _comincia() -> void:
