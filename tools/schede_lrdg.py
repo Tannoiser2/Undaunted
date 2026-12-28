@@ -37,7 +37,7 @@ B4=[("4B",[]),(["4B"],[])]
 def PS(n,*z): return T(n,{"fa":"rinforza","mazzi":list(z)},{"fa":"comanda"})
 def MA(n,*z): return T(n,{"fa":"rinforza","mazzi":list(z)},{"fa":"ispira"})
 # comandanti
-card("1A","te",[1,2,3,4,6,7,8,9,201,202,203],PS(4,"?","?","?")); card("1B","te",[5],PS(4,"F","F","?")); card("2A","te",[10],PS(4,"D","D","F")); card("2B","te",[11],PS(4,"D","D","?")); card("RE 2A","te",[204],PS(4,"C","C","D"))
+card("1A","te",[1,2,3,4,6,7,8,9,201,202],PS(4,"?","?","?")); card("RE 1B","te",[203],PS(4,"F","D","X")); card("1B","te",[5],PS(4,"F","F","?")); card("2A","te",[10],PS(4,"D","D","F")); card("2B","te",[11],PS(4,"D","D","?")); card("RE 2A","te",[204],PS(4,"C","C","D"))
 card("3A","ma",[1],MA(5,"?","?")); card("3B","ma",[2,3,4,7,8],MA(5,"?","?")); card("4A","ma",[5],MA(5,"F","F")); card("4B","ma",[6],MA(5,"?","?")); card("5A","ma",[9],MA(5,"?","?")); card("5B","ma",[10],MA(5,"D","F")); card("6A","ma",[11],MA(5,"D","?"))
 card("RE 3A","ma",[201],MA(4,"?","?")); card("RE 3B","ma",[202],MA(5,"?","?")); card("RE 4A","ma",[203],MA(5,"F","D")); card("RE 4B","ma",[204],MA(5,"C","D"))
 def MM(*z): return {"fa":"tira3","a":{"fa":"rinforza","mazzi":list(z)},"b":{"fa":"ispira"},"c":{"fa":"comanda"}}

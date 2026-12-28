@@ -14,7 +14,11 @@ const MEZZI := {"v_pilota": ["opel_blitz", 1.0, Color(0.66, 0.55, 0.42)], "v_pat
 const TIPI := {"fu": "FUCILIERI", "es": "ESPLORATORI", "mg": "MITRAGLIERI", "mo": "MORTAIO", "ce": "CECCHINI"}
 const CORTI := {"sm": "SERG. MAGGIORE", "at": "ANTICARRO", "mi": "MITR. ASSALTO", "pi": "PILOTA"}
 const CORTI_V := {"v_pilota": "AUT. PILOTA", "v_pattuglia": "AUT. PATTUGLIA", "v_leggero": "AUT. LEGGERO"}
-const PASSO := 190.0        # px al secondo di una pedina in marcia
+const CORSA := 170.0        # px al secondo: è il terreno che copre davvero l'animazione della corsa, così i piedi non scivolano
+const PASSO := 72.0         # lo stesso per il passo, usato negli spostamenti brevi
+const MARCIA := 230.0       # veicoli
+const STERZO := 3.4         # radianti al secondo di un veicolo che gira
+const MUSO := {"opel_blitz": PI, "kubelwagen": PI}      # modelli con il muso verso -Z: si girano, qui tutti guardano +Z
 
 var vp: SubViewport
 var quadro: TextureRect
@@ -263,13 +267,7 @@ func _process(d: float) -> void:
 	_tempo += d
 	for b in _vis:
 		var v: Dictionary = _vis[b]
-		var dd: Vector2 = v["m"] - v["p"]
-		v["corre"] = dd.length() > 1.5
-		if dd.length() > 0.1:
-			var lungo := maxf(1.0, dd.length() / 260.0)      # i percorsi lunghi non fanno aspettare troppo
-			v["p"] = (v["p"] as Vector2).move_toward(v["m"], PASSO * lungo * veloce * d * (1.5 if (b as String).begins_with("v_") else 1.0))
-			if dd.length() > 1.5:
-				v["verso"] = atan2(dd.x, dd.y)
+		_marcia(b, v, d)
 		_muovi_pezzo(b, v, d)
 	_dirada(d)
 	for e in _eff:
@@ -278,6 +276,53 @@ func _process(d: float) -> void:
 	_evidenzia()
 	_camera()
 	queue_redraw()
+
+## Una pedina segue le tappe del suo percorso: prima si gira verso la direzione di marcia, poi avanza.
+func _marcia(b: String, v: Dictionary, d: float) -> void:
+	var via: Array = v.get_or_add("via", [])
+	var ultima: Vector2 = v.get("meta", v["m"])
+	if ultima != v["m"]:
+		# una nuova tessera si aggiunge al percorso; un ritocco dentro la tessera sposta solo l'arrivo
+		if ultima.distance_to(v["p"]) > 60.0 and ultima.distance_to(v["m"]) > 110.0:
+			via.append(ultima)
+	v["meta"] = v["m"]
+	var meta: Vector2 = via[0] if not via.is_empty() else v["m"]
+	var dd := meta - (v["p"] as Vector2)
+	var resta := dd.length()
+	for i in via.size():
+		resta += (via[i] as Vector2).distance_to(via[i + 1] if i + 1 < via.size() else v["m"])
+	var vei := b.begins_with("v_")
+	if resta <= 1.5:
+		v["p"] = v["m"]
+		v["corre"] = false
+		v["vel"] = 0.0
+		return
+	if not v.get("corre", false):
+		v["breve"] = resta < 75.0
+	elif resta > 90.0:
+		v["breve"] = false
+	v["corre"] = true
+	var breve: bool = v["breve"]
+	var fretta := clampf(resta / 330.0, 1.0, 1.7) * veloce      # i percorsi lunghi non fanno aspettare troppo
+	var rotta := atan2(dd.x, dd.y)
+	var gira: float = v.get("rot", rotta)
+	if vei and breve and absf(angle_difference(gira, rotta)) > PI * 0.5:
+		rotta += PI          # per una manovra corta il veicolo va in retromarcia
+	v["verso"] = rotta
+	var storto := absf(angle_difference(gira, rotta))
+	var vel := (MARCIA if vei else (PASSO if breve else CORSA)) * fretta
+	if vei and breve:
+		vel *= 0.4
+	# avanza solo quando è (quasi) girato nella direzione giusta
+	vel *= clampf(1.0 - (storto - 0.12) / (0.5 if vei else 0.9), 0.0, 1.0)
+	if vei:
+		# accelera piano, frena in fretta: arriva alla svolta quasi fermo, si gira e riparte
+		vel = minf(vel, move_toward(v.get("vel", 0.0), vel, 520.0 * veloce * d))
+		vel = minf(vel, maxf(26.0, dd.length() * 3.4))
+	v["vel"] = vel
+	v["p"] = (v["p"] as Vector2).move_toward(meta, vel * d)
+	if not via.is_empty() and (v["p"] as Vector2).distance_to(meta) < 14.0:
+		via.pop_front()
 
 # ============================================================================ targhette
 static var _mat_t := {}
@@ -410,15 +455,17 @@ func _crea(b: String) -> Node3D:
 		var corpo := Node3D.new()
 		corpo.name = "corpo"
 		n.add_child(corpo)
-		var mi := _modello(dv[0], dv[1], dv[2])
-		corpo.add_child(mi)
+		var telaio := Node3D.new()        # il modello e le sue armi, col muso verso +Z
+		telaio.rotation.y = MUSO.get(dv[0], 0.0)
+		corpo.add_child(telaio)
+		telaio.add_child(_modello(dv[0], dv[1], dv[2]))
 		if b == "v_cannone":
 			# il pezzo anticarro sul cassone
-			_scatola(corpo, Vector3(0, 0.36, -0.2), Vector3(0.2, 0.12, 0.02), Color(0.4, 0.38, 0.3))
-			_canna(corpo, Vector3(0, 0.37, -0.36), 0.36, 0.014)
+			_scatola(telaio, Vector3(0, 0.36, -0.2), Vector3(0.2, 0.12, 0.02), Color(0.4, 0.38, 0.3))
+			_canna(telaio, Vector3(0, 0.37, -0.36), 0.36, 0.014)
 		elif b in ["v_pattuglia", "v_leggero", "v_camionetta"]:
-			_canna(corpo, Vector3(0, 0.4 if b != "v_camionetta" else 0.34, -0.2), 0.26, 0.009)
-			_scatola(corpo, Vector3(0, 0.33 if b != "v_camionetta" else 0.28, -0.16), Vector3(0.015, 0.14, 0.015), Color(0.2, 0.2, 0.18))
+			_canna(telaio, Vector3(0, 0.4 if b != "v_camionetta" else 0.34, -0.2), 0.26, 0.009)
+			_scatola(telaio, Vector3(0, 0.33 if b != "v_camionetta" else 0.28, -0.16), Vector3(0.015, 0.14, 0.015), Color(0.2, 0.2, 0.18))
 		_anello(n, 0.42)
 		var t := _targa(CORTI_V.get(b, (Motore.D["veicoli"][b]["nome"] as String).to_upper()), "", col, 0.8)
 		t.name = "targa"
@@ -428,7 +475,7 @@ func _crea(b: String) -> Node3D:
 		e.name = "bordo"
 		n.add_child(e)
 		n.rotation.y = 0.0
-		corpo.rotation.y = 0.0 if _g(b) == 0 else PI
+		corpo.rotation.y = PI if _g(b) == 0 else 0.0
 		return n
 	var g: int = ["us", "ge", "lr", "it"].find(f)
 	var k := b.substr(3, 2)
@@ -540,7 +587,11 @@ func _muovi_pezzo(b: String, v: Dictionary, d: float) -> void:
 	n.position = m3(v["p"])
 	var corpo: Node3D = n.get_node("corpo")
 	if v.has("verso"):
-		corpo.rotation.y = lerp_angle(corpo.rotation.y, v["verso"], minf(1.0, d * 9.0))
+		if b.begins_with("v_"):
+			corpo.rotation.y = rotate_toward(corpo.rotation.y, v["verso"], STERZO * veloce * d)
+		else:
+			corpo.rotation.y = lerp_angle(corpo.rotation.y, v["verso"], minf(1.0, d * 11.0 * veloce))
+	v["rot"] = corpo.rotation.y
 	var an: MeshInstance3D = n.get_node("anello")
 	var acceso: bool = scelta == b or ev_pedine.has(b)
 	an.visible = acceso
@@ -553,10 +604,10 @@ func _muovi_pezzo(b: String, v: Dictionary, d: float) -> void:
 	var s: Soldato3D = n.get_meta("soldato")
 	var k: String = n.get_meta("tipo")
 	var giu: bool = S["u"].has(b) and S["u"][b]["s"] == 1
-	var p: String = "prono" if giu else ("piedi" if v.get("corre", false) else POSTURE.get(k, "piedi"))
+	var p: String = "piedi" if v.get("corre", false) else ("prono" if giu else POSTURE.get(k, "piedi"))
 	if k == "mg" and not v.get("corre", false) and not giu and _tempo - _spari.get(b, -9.0) < 1.6:
 		p = "acc"
-	s.aggiorna({"postura": p, "muove": v.get("corre", false), "ora": _tempo, "sparo": _spari.get(b, -1.0), "colpo": _colpi.get(b, -1.0), "nuovo": v.get("nuovo", false)})
+	s.aggiorna({"postura": p, "muove": "" if not v.get("corre", false) else ("cammina" if v["breve"] else "corre"), "passo": v.get("vel", 0.0) / (PASSO if v.get("breve", false) else CORSA), "ora": _tempo, "sparo": _spari.get(b, -1.0), "colpo": _colpi.get(b, -1.0), "nuovo": v.get("nuovo", false)})
 	v["nuovo"] = false
 	var t: Node3D = n.get_node("targa")
 	var alto := 0.5 if p == "prono" else (0.72 if p == "acc" else 0.9)

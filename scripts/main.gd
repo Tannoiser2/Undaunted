@@ -1050,8 +1050,7 @@ func _d_dettaglio() -> void:
 		y += 56
 	if modo != "locale":
 		UI.scritta(f, Rect2(20, y, 150, 46), "Computer:", 22, UI.c("inch"), UI.forte)
-		# le schede BOT non ci sono per la missione 12 del Nordafrica e per le versioni «più»
-		var nl := 4 if (s["n"] as String).is_valid_int() and int(s["n"]) != 12 or s["gioco"] == "normandia" else 3
+		var nl := 4
 		for i in nl:
 			UI.bottone(f, Rect2(140 + i * ((w - 170) / nl), y, (w - 170) / nl - 10, 46), ["Recluta", "Veterano", "Esperto", "BOT"][i], func():
 				livello = i
@@ -2124,7 +2123,7 @@ func _p_bot(chiudi: Callable) -> void:
 	var q := UI.pannello(n, Rect2(354, 62, cw, alto), Color(0.97, 0.95, 0.88), Color(0.16, 0.13, 0.09), 2, 12)
 	var testa := UI.pannello(q, Rect2(0, 0, cw, 46), UI.FAZ[fa], Color.TRANSPARENT, 0, 10)
 	UI.scritta(testa, Rect2(18, 0, cw - 200, 46), Bot.NOMI[bot_scelta], 30, Color(1, 0.98, 0.93), UI.stencil)
-	UI.scritta(testa, Rect2(cw - 200, 0, 184, 46), "scheda " + s["n"], 21, Color(1, 0.98, 0.93, 0.85), UI.macchina, HORIZONTAL_ALIGNMENT_RIGHT)
+	UI.scritta(testa, Rect2(cw - 200, 0, 184, 46), ("scheda " + s["n"]) if s["n"] != "nostra" else "scheda scritta da noi", 21, Color(1, 0.98, 0.93, 0.85), UI.macchina, HORIZONTAL_ALIGNMENT_RIGHT)
 	var testi: Array = s["linee"].map(func(r):
 		var t := Bot.testo_riga(r)
 		var tutto: String = (t[0] + ": " if t[0] != "" else "") + t[1]

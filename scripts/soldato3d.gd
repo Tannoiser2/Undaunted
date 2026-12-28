@@ -113,7 +113,7 @@ func _suona(nome: String, fusione := 0.2, vel := 1.0) -> void:
 		storia.pop_front()
 
 ## Stato voluto, chiamato a ogni fotogramma da mappa3d:
-## postura (piedi, acc, prono), morto, incapacitato, muove, seduto, resa, sparo/lancio/colpo (istante), alle_spalle, nuovo.
+## postura (piedi, acc, prono), morto, incapacitato, muove ("", "cammina", "corre") col suo passo, seduto, resa, sparo/lancio/colpo (istante), alle_spalle, nuovo.
 func aggiorna(st: Dictionary) -> void:
 	velocita = float(st.get("velocita", 1.0))
 	var nuovo: bool = st.get("nuovo", false)
@@ -148,6 +148,18 @@ func aggiorna(st: Dictionary) -> void:
 			_suona("seduto", 0.0 if nuovo else 0.2)
 		postura = "acc"
 		return
+	# in marcia: si passa subito al passo o alla corsa, al ritmo dello spostamento, qualunque cosa stesse facendo
+	var marcia: String = st.get("muove", "")
+	if marcia != "":
+		postura = "piedi"
+		_coda.clear()
+		_evento = ""
+		_presa = "due"
+		if ap.current_animation != "s/" + marcia:
+			_suona(marcia, 0.0 if nuovo else 0.18)
+		ap.speed_scale = clampf(float(st.get("passo", 1.0)), 0.35, 2.0)
+		return
+	ap.speed_scale = 1.0
 	var voluta: String = st.get("postura", "piedi")
 	if postura == "" or nuovo:
 		postura = voluta
@@ -192,10 +204,8 @@ func aggiorna(st: Dictionary) -> void:
 	var base: String = FERMO[postura]
 	if st.get("resa", false):
 		base = "riposo"
-	elif st.get("muove", false):
-		base = {"piedi": "corre", "acc": "acc_cammina", "prono": "prono"}[postura]
 	if ap.current_animation != "s/" + base:
-		_suona(base, 0.25, 1.25 if base == "corre" else 1.0)
+		_suona(base, 0.25)
 
 func _finita(nome: StringName) -> void:
 	if _a_terra:
