@@ -1,0 +1,67 @@
+# Istruzioni di campagna dei briefing (G = libro tedesco, S = sovietico). Il resto del briefing è racconto.
+# Formati: unlock X | replace X with Y | removecard X | lowmorale+ | lowmorale- | next R-01=10d ... | integrate | end testo
+G 15: lowmorale+
+G 23: replace Squad Leader A with G-L-074
+G 38: lowmorale-
+G 78: next R-01=10d R-02=10j R-03=10p R-04=10v
+G 93: replace Squad Leader A with G-L-076
+G 104: replace Tank Commander T with G-L-087
+G 214: lowmorale-
+G 258: defection
+G 307: replace Tank Commander T with G-L-087
+G 325: lowmorale-
+G 340: replace Platoon Sergeant with G-L-099
+G 350: replace Platoon Sergeant with G-L-099
+G 390: replace Platoon Sergeant with G-L-056 ; lowmorale+
+G 434: lowmorale-
+G 252: replace Squad Leader A with G-L-074
+G 279: lowmorale- ; replace Squad Leader C with G-L-073 ; integrate ; next R-29=10b R-30=10l R-31=10o R-32=10u
+G 323: replace Squad Leader C with G-L-073 ; integrate ; next R-17=10b R-18=10i R-19=10o R-20=10u
+G 405: next R-05=10e R-06=10f R-07=10k R-08=10l R-09=10q R-10=10r R-11=10w R-12=10x
+G 408: replace Squad Leader A with G-L-074 ; replace Squad Leader B with G-L-075
+G 413: next R-13=10d R-14=10j R-15=10p R-16=10v
+G 480: removecard Squad Leader C ; integrate ; next R-21=10a R-22=10c R-23=10g R-24=10h R-25=10m R-26=10n R-27=10s R-28=10t
+G 37: play 151
+G 46: play 152
+G 321: play 152
+G 361: play 151
+G 420: play 151
+G 430: play 152
+G 483: play 152
+# esiti finali (libro tedesco)
+END-A: Vittoria sovietica epica
+END-B: Vittoria tedesca epica
+END-C: Vittoria sovietica netta
+END-D: Vittoria tedesca netta
+END-E: Vittoria sovietica netta
+END-F: Vittoria sovietica netta
+END-G: Vittoria sovietica netta
+END-H: Vittoria tedesca netta
+END-I: Vittoria tedesca netta
+END-J: Vittoria tedesca netta
+END-K: Vittoria sovietica di misura
+END-L: Vittoria tedesca di misura
+END-M: Vittoria sovietica di misura
+END-N: Vittoria tedesca di misura
+# libro sovietico
+S 42: replace Platoon Sergeant with S-L-096
+S 46: replace Platoon Sergeant with S-L-096
+S 78: replace Squad Leader C with S-L-073 ; integrate ; next R-01=10d R-02=10j R-03=10p R-04=10v
+S 93: replace Squad Leader A with S-L-074 ; replace Squad Leader B with S-L-075
+S 108: lowmorale-
+S 139: replace Squad Leader A with S-L-074 ; replace Squad Leader B with S-L-075
+S 143: replace Squad Leader A with S-L-074
+S 208: lowmorale-
+S 221: replace Tank Commander T with S-L-088
+S 242: replace Platoon Sergeant with S-L-090
+S 245: replace Squad Leader A with S-L-074 ; replace Squad Leader B with S-L-075
+S 279: next R-29=10b R-30=10l R-31=10o R-32=10u
+S 289: replace Platoon Sergeant with S-L-090
+S 323: next R-17=10b R-18=10i R-19=10o R-20=10u
+S 390: lowmorale+
+S 405: removecard Squad Leader C ; integrate ; next R-05=10e R-06=10f R-07=10k R-08=10l R-09=10q R-10=10r R-11=10w R-12=10x
+S 413: lowmorale- ; replace Squad Leader C with S-L-073 ; integrate ; next R-13=10d R-14=10j R-15=10p R-16=10v
+S 480: next R-21=10a R-22=10c R-23=10g R-24=10h R-25=10m R-26=10n R-27=10s R-28=10t
+S 488: replace Tank Commander T with S-L-088
+S 15: lowmorale+
+S 32: replace Platoon Sergeant with S-L-090

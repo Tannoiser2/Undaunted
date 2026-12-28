@@ -23,3 +23,8 @@ fumo, veicoli (difesa corazzata, imp), azioni: Guide, Stalk, Force, Assault, Rep
 Bomb (tessera, anche proprie), Area Suppress, Grenade, Flame, Demo, Antitank, Smoke, Mine, Overwatch, Inspire (non potenziate).
 Campagna: stato (1a…), pool disponibile/rimossi per fazione, città attuale (72 tessere), aree controllate, fase campagna
 (vittoria, perdite permanenti con tabella 0/1-4/5-9/10+ -> 0/1/2/3, riserve, 2 potenziamenti), Morale basso, squadre integrate.
+
+Stato (29/12): trascritti tessere.txt, carte.txt, mappe.txt (tutti gli scenari + #151 città intera; mancano le mappe
+"entry 500" dei due libri per l'aggiramento di #091/#092: tedesca a b1-32 (pag. 33), sovietica in b2-32), scenari.txt (G e S),
+stati.txt (tabella stati->briefing), briefing.txt (istruzioni di campagna). OCR dei briefing in testi/briefing_*_ocr.json.
+Prossimo: tools/costruisci_stalingrad.py -> dati/stalingrad.json; grafica carte/tessere/pedine; motore.
