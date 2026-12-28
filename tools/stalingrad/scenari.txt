@@ -353,3 +353,134 @@ unlock: S-L-040..S-L-042
 remove: S-L-040..S-L-042
 supply: all
 deck: baseline + 3 Artillery
+@S #041
+unlock: S-L-045..S-L-050
+fortify: choose 404,503,504 ; starts controlled by you
+supply: all except Sniper
+deck: baseline + 1 Engineer A + 1 Engineer B
+@S #042
+unlock: S-L-045..S-L-050
+supply: all except Sniper
+deck: baseline + 1 Engineer A + 1 Engineer B
+@S #051
+fortify: 402
+setup: During setup, choose one Engineer card. It starts in your deck. Place the matching combat counter on tile 402.
+supply: all
+deck: baseline
+@S #052
+unlock: S-L-043
+remove: S-L-043
+supply: all
+deck: baseline
+@S #053
+fortify: 402
+setup: During setup, choose one Engineer card. It starts in your deck. Place the matching combat counter on tile 402.
+supply: all
+deck: baseline
+@S #054
+unlock: S-L-043
+remove: S-L-043
+supply: all
+deck: baseline
+@S #061
+unlock: S-L-051..S-L-055
+supply: all
+deck: baseline + 1 Antitank Gun
+@S #071
+fortify: 509
+supply: all
+deck: baseline
+@S #072
+fortify: 509
+supply: all
+deck: baseline
+@S #081
+supply: all
+deck: baseline
+@S #082
+unlock: S-L-058..S-L-072
+supply: Platoon Sergeant, Squad Leader C, Rifleman C, Scout C, Machine Gunner C, Sharpshooter, Fog of War
+deck: 1 Platoon Sergeant, 1 Squad Leader C, 1 Rifleman C, 1 Scout C, 1 Machine Gunner C, 1 Sharpshooter, 2 Fog of War, 1 Low Morale
+@S #091
+supply: all
+deck: baseline
+@S #092
+unlock: S-L-044
+remove: S-L-044
+intel: After playing and resolving your Platoon Sergeant, you may immediately announce that you are Flanking. When you do, end your turn and extend the area by adding the tiles and tokens shown under entry 500. Tell the German player to read entry 192 in their scenario book. Add any cards in your available pool that were set aside during setup to your supply. Remove the Artillery card. Add 1 Rifleman B and 1 Scout B to your deck. Shuffle your discard pile into your deck. Your objective is now to control 10 objective points. When you would place the combat counters for Snipers, Sharpshooters, or Antitank Gun, you must place them on the same tile as Riflemen B. Germans continue play as normal.
+supply: Platoon Sergeant, Squad Leader A, Squad Leader C, Rifleman A, Rifleman C, Scout A, Scout C, Machine Gunner A, Machine Gunner C, Engineer A, Fog of War
+deck: 1 Platoon Sergeant, 1 Squad Leader A, 1 Squad Leader C, 1 Artillery, 1 Rifleman A, 1 Rifleman C, 1 Scout A, 1 Scout C, 2 Fog of War, Low Morale
+@S #101
+supply: Squad Leader A, Rifleman A, Scout A, Machine Gunner A, Fog of War
+deck: 1 Squad Leader A, 2 Rifleman A, 2 Scout A, 2 Machine Gunner A, 2 Fog of War
+@S #102
+supply: all
+deck: 1 Platoon Sergeant, 1 Squad Leader A, 1 Squad Leader B, 1 Rifleman A, 1 Rifleman B, 1 Machine Gunner A, 1 Machine Gunner B, 2 Fog of War
+@S #111
+unlock: S-L-077..S-L-086
+supply: all
+deck: baseline + 1 Tank Commander T + 1 KV-1 T + 1 T34 T + 1 T34-76 mod T
+@S #112
+unlock: S-L-087
+supply: all
+deck: baseline + 1 AAA Gun
+@S #113
+unlock: S-L-087
+supply: all
+deck: baseline + 1 AAA Gun
+@S #121
+supply: all
+deck: baseline + all Squad T cards
+@S #122
+supply: all
+deck: baseline + all Squad T cards
+@S #123
+unlock: S-L-089
+remove: S-L-089
+fortify: 805
+intel: As soon as a Soviet combat counter is on the same tile as the German Romanians combat counter, a Defection occurs. Tell the German player to read entry 258 in their scenario book. The German player immediately removes all Romanian cards from their play area, hand, deck, discard, supply, and casualty pile. For every Romanian card removed from their play area, hand, deck, or discard, unlock the matching Partisan card and add it to your discard pile. For every Romanian card removed from their supply, unlock the matching Partisan card and add it to your supply. Then remove the German Romanians combat counter and place the Soviet Partisans combat counter on the same tile. For each Romanian with designation G-L-XXX, the matching Partisan is the card with designation S-L-XXX.
+supply: all
+deck: baseline + 1 Night Witches + 1 Engineer A + 1 Engineer B
+@S #124
+unlock: S-L-089
+remove: S-L-089
+fortify: 805
+intel: As soon as a Soviet combat counter is on the same tile as the German Romanians combat counter, a Defection occurs. Tell the German player to read entry 258 in their scenario book. The German player immediately removes all Romanian cards from their play area, hand, deck, discard, supply, and casualty pile. For every Romanian card removed from their play area, hand, deck, or discard, unlock the matching Partisan card and add it to your discard pile. For every Romanian card removed from their supply, unlock the matching Partisan card and add it to your supply. Then remove the German Romanians combat counter and place the Soviet Partisans combat counter on the same tile. For each Romanian with designation G-L-XXX, the matching Partisan is the card with designation S-L-XXX.
+supply: all
+deck: baseline + 1 Night Witches + 1 Engineer A + 1 Engineer B
+@S #131
+unlock: S-L-087
+supply: all
+deck: baseline + 1 AAA Gun
+@S #132
+unlock: S-L-087
+supply: all
+deck: baseline + 1 AAA Gun
+@S #133
+unlock: S-L-077..S-L-086
+supply: all
+deck: baseline + 1 Tank Commander T + 1 KV-1 T + 1 T34 T + 1 T34-76 mod T
+@S #141
+unlock: S-L-089
+remove: S-L-089
+fortify: 805
+intel: As soon as a Soviet combat counter is on the same tile as the German Romanians combat counter, a Defection occurs. Tell the German player to read entry 258 in their scenario book. The German player immediately removes all Romanian cards from their play area, hand, deck, discard, supply, and casualty pile. For every Romanian card removed from their play area, hand, deck, or discard, unlock the matching Partisan card and add it to your discard pile. For every Romanian card removed from their supply, unlock the matching Partisan card and add it to your supply. Then remove the German Romanians combat counter and place the Soviet Partisans combat counter on the same tile. For each Romanian with designation G-L-XXX, the matching Partisan is the card with designation S-L-XXX.
+supply: all
+deck: baseline + 1 Night Witches + 1 Engineer A + 1 Engineer B
+@S #142
+unlock: S-L-089
+remove: S-L-089
+fortify: 805
+intel: As soon as a Soviet combat counter is on the same tile as the German Romanians combat counter, a Defection occurs. Tell the German player to read entry 258 in their scenario book. The German player immediately removes all Romanian cards from their play area, hand, deck, discard, supply, and casualty pile. For every Romanian card removed from their play area, hand, deck, or discard, unlock the matching Partisan card and add it to your discard pile. For every Romanian card removed from their supply, unlock the matching Partisan card and add it to your supply. Then remove the German Romanians combat counter and place the Soviet Partisans combat counter on the same tile. For each Romanian with designation G-L-XXX, the matching Partisan is the card with designation S-L-XXX.
+supply: all
+deck: baseline + 1 Night Witches + 1 Engineer A + 1 Engineer B
+@S #143
+supply: all
+deck: baseline + all Squad T cards
+@S #144
+supply: all
+deck: baseline + all Squad T cards
+@S #151
+# Unlock S-L-097..S-L-102 (deployment). Area di raccolta ai sovietici solo in #152 (ai tedeschi solo in #151)
+supply: all
+deck: 1 Platoon Sergeant, 1 Squad Leader A, 1 Squad Leader B, 1 Tank Commander T, 1 Platoon Guide, 2 Rifleman A, 2 Rifleman B, 2 Scout A, 2 Scout B, 1 card from every other unit in your supply
