@@ -1,0 +1,370 @@
+# designazione | ini | titolo | squadra | azioni (; separate). Notazione: nome X [/Y edificio o veicolo] [<=R | >=R] ; * = azione potenziata (riquadro evidenziato)
+G-L-037|4|Sniper||Stalk 1;Attack 3 >=1;Attack 1
+G-L-038|4|Sniper||Stalk 1;Attack 3 >=1;Attack 1
+G-L-039|4|Sniper||Stalk 1;Attack 3 >=1;Attack 1
+G-L-040|2|Bomber|cmd|Bomb 2/3;Remove at scenario end
+G-L-041|2|Bomber|cmd|Bomb 2/3;Remove at scenario end
+G-L-042|2|Bomber|cmd|Bomb 2/3;Remove at scenario end
+G-L-043|4|Engineer|A|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+G-L-044|4|Engineer|A|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+G-L-045|4|Engineer|A|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+G-L-046|4|Engineer|B|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+G-L-047|4|Engineer|B|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+G-L-048|4|Engineer|B|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+G-L-049|2|Panzer III|S|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3
+G-L-050|2|Panzer III|S|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3
+G-L-051|2|Panzer III|S|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3
+G-L-052|3|Panzer IV|S|Move 1;Attack 2 <=0;Antitank 3/3;Suppress 3
+G-L-053|3|Panzer IV|S|Move 1;Attack 2 <=0;Antitank 3/3;Suppress 3
+G-L-054|3|Panzer IV|S|Move 1;Attack 2 <=0;Antitank 3/3;Suppress 3
+G-L-055|0|Low Morale|cmd|Low Morale
+G-L-056|10|Platoon Sergeant|cmd|Bolster 4*;Command 2
+G-L-057|7|Squad Leader|C|Bolster 2 C;Inspire 1 C
+G-L-058|5|Rifleman|C|Move 1;Attack 1;Control
+G-L-059|5|Rifleman|C|Move 1;Attack 1;Control
+G-L-060|5|Rifleman|C|Move 1;Attack 1;Control
+G-L-061|5|Rifleman|C|Move 1;Attack 1;Control
+G-L-062|5|Rifleman|C|Move 1;Attack 1;Control
+G-L-063|6|Scout|C|Scout 2;Attack 1;Recon;Conceal
+G-L-064|6|Scout|C|Scout 2;Attack 1;Recon;Conceal
+G-L-065|6|Scout|C|Scout 2;Attack 1;Recon;Conceal
+G-L-066|3|Machine Gunner|C|Move 1;Attack 2;Suppress 4
+G-L-067|3|Machine Gunner|C|Move 1;Attack 2;Suppress 4
+G-L-068|3|Machine Gunner|C|Move 1;Attack 2;Suppress 4
+G-L-069|4|Engineer|C|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+G-L-070|4|Engineer|C|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+G-L-071|4|Engineer|C|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+G-L-072|2|Bomber|cmd|Bomb 2/3;Remove at scenario end
+G-L-073|8|Platoon Guide|cmd|Bolster 2*;Guide 1*
+G-L-074|7|Squad Leader|A cmd|Bolster 2 A;Inspire 1 A;Guide 1 A*
+G-L-075|7|Squad Leader|B cmd|Bolster 2 B;Inspire 1 B;Ready 1 B*
+G-L-076|5|Squad Leader|A cmd|Bolster 2 A
+G-L-077|5|Tank Commander|T cmd|Bolster 2 T;Guide 1 T
+G-L-078|2|Panzer III|T|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3
+G-L-079|2|Panzer III|T|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3
+G-L-080|2|Panzer III|T|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3
+G-L-081|3|Panzer IV|T|Move 1;Attack 2 <=0;Antitank 3/3;Suppress 3
+G-L-082|3|Panzer IV|T|Move 1;Attack 2 <=0;Antitank 3/3;Suppress 3
+G-L-083|3|Panzer IV|T|Move 1;Attack 2 <=0;Antitank 3/3;Suppress 3
+G-L-084|4|StuG|T|Move 1;Antitank 4/4;Suppress 3
+G-L-085|4|StuG|T|Move 1;Antitank 4/4;Suppress 3
+G-L-086|4|StuG|T|Move 1;Antitank 4/4;Suppress 3
+G-L-087|5|Tank Commander|T cmd|Bolster 2 T;Guide 1 T;Inspire 1 T*
+G-L-088|2|Bomber|cmd|Bomb 2/3;Remove at scenario end
+G-L-089|2|Bomber|cmd|Bomb 2/3;Remove at scenario end
+G-L-090|2|Bomber|cmd|Bomb 2/3;Remove at scenario end
+G-L-091|5|Romanian||Move 1;Attack 1;Control;Attack 2 <=0*
+G-L-092|5|Romanian||Move 1;Attack 1;Control;Attack 2 >=1*
+G-L-093|5|Romanian||Move 1;Attack 1;Control;Grenade 1 <=0*
+G-L-094|5|Romanian||Move 1;Attack 1;Control;Assault*
+G-L-095|5|Romanian||Move 1;Attack 1;Control;Antitank 1/1*
+G-L-096|4|Sharpshooter||Stalk 1;Attack 3 >=1;Attack 1
+G-L-097|4|Sharpshooter||Stalk 1;Attack 3 >=1;Attack 1
+G-L-098|4|Sharpshooter||Stalk 1;Attack 3 >=1;Attack 1
+G-L-099|10|Platoon Sergeant|cmd|Bolster 4*;Command 2;Support 1*
+G-L-100|-|Command Post|post|407;306
+G-L-101|-|Command Post|post|607;608
+G-L-102|-|Command Post|post|301;402
+G-L-103|-|Command Post|post|103;203
+G-L-104|-|Command Post|post|603;503
+G-L-105|-|Command Post|post|405;404
+G-R-004|5|Rifleman|A|Move 1;Attack 1 <=0;Control
+G-R-005|5|Rifleman|A|Attack 1;Control
+G-R-006|5|Rifleman|A|Move 1;Attack 1
+G-R-007|5|Rifleman|A|Move 1;Attack 1 <=0;Control
+G-R-008|2|Rifleman|A|Move 1;Attack 1;Control
+G-R-009|6|Scout|A|Scout 2;Attack 1;Recon
+G-R-010|6|Scout|A|Scout 2;Recon;Conceal
+G-R-011|2|Scout|A|Scout 2;Attack 1;Recon;Conceal
+G-R-012|3|Machine Gunner|A|Attack 2;Suppress 4
+G-R-013|3|Machine Gunner|A|Move 1;Attack 1;Suppress 3
+G-R-014|3|Machine Gunner|A|Move 1;Attack 2 <=2;Suppress 4 <=2
+G-R-015|5|Rifleman|B|Move 1;Attack 1 <=0;Control
+G-R-016|5|Rifleman|B|Attack 1;Control
+G-R-017|5|Rifleman|B|Move 1;Attack 1
+G-R-018|5|Rifleman|B|Move 1;Attack 1 <=0;Control
+G-R-019|2|Rifleman|B|Move 1;Attack 1;Control
+G-R-020|6|Scout|B|Scout 2;Attack 1;Recon
+G-R-021|6|Scout|B|Scout 2;Recon;Conceal
+G-R-022|2|Scout|B|Scout 2;Attack 1;Recon;Conceal
+G-R-023|3|Machine Gunner|B|Attack 2;Suppress 4
+G-R-024|3|Machine Gunner|B|Move 1;Attack 1;Suppress 3
+G-R-025|3|Machine Gunner|B|Move 1;Attack 2 <=2;Suppress 4 <=2
+G-S-001|9|Platoon Sergeant|cmd|Bolster 3;Command 2
+G-S-002|7|Squad Leader|A cmd|Bolster 2 A;Inspire 1 A
+G-S-003|7|Squad Leader|B cmd|Bolster 2 B;Inspire 1 B
+G-S-004|5|Rifleman|A|Move 1;Attack 1;Control
+G-S-005|5|Rifleman|A|Move 1;Attack 1;Control
+G-S-006|5|Rifleman|A|Move 1;Attack 1;Control
+G-S-007|5|Rifleman|A|Move 1;Attack 1;Control
+G-S-008|5|Rifleman|A|Move 1;Attack 1;Control
+G-S-009|6|Scout|A|Scout 2;Attack 1;Recon;Conceal
+G-S-010|6|Scout|A|Scout 2;Attack 1;Recon;Conceal
+G-S-011|6|Scout|A|Scout 2;Attack 1;Recon;Conceal
+G-S-012|3|Machine Gunner|A|Move 1;Attack 2;Suppress 4
+G-S-013|3|Machine Gunner|A|Move 1;Attack 2;Suppress 4
+G-S-014|3|Machine Gunner|A|Move 1;Attack 2;Suppress 4
+G-S-015|5|Rifleman|B|Move 1;Attack 1;Control
+G-S-016|5|Rifleman|B|Move 1;Attack 1;Control
+G-S-017|5|Rifleman|B|Move 1;Attack 1;Control
+G-S-018|5|Rifleman|B|Move 1;Attack 1;Control
+G-S-019|5|Rifleman|B|Move 1;Attack 1;Control
+G-S-020|6|Scout|B|Scout 2;Attack 1;Recon;Conceal
+G-S-021|6|Scout|B|Scout 2;Attack 1;Recon;Conceal
+G-S-022|6|Scout|B|Scout 2;Attack 1;Recon;Conceal
+G-S-023|3|Machine Gunner|B|Move 1;Attack 2;Suppress 4
+G-S-024|3|Machine Gunner|B|Move 1;Attack 2;Suppress 4
+G-S-025|3|Machine Gunner|B|Move 1;Attack 2;Suppress 4
+G-S-026|1|Fog of War|fog|
+G-S-027|1|Fog of War|fog|
+G-S-028|1|Fog of War|fog|
+G-S-029|1|Fog of War|fog|
+G-S-030|1|Fog of War|fog|
+G-S-031|1|Fog of War|fog|
+G-S-032|1|Fog of War|fog|
+G-S-033|1|Fog of War|fog|
+G-S-034|1|Fog of War|fog|
+G-S-035|1|Fog of War|fog|
+S-S-001|9|Platoon Sergeant|cmd|Bolster 3;Command 2
+S-S-002|7|Squad Leader|A cmd|Bolster 2 A;Inspire 1 A
+S-S-003|7|Squad Leader|B cmd|Bolster 2 B;Inspire 1 B
+S-S-004|5|Rifleman|A|Move 1;Attack 1;Control
+S-S-005|5|Rifleman|A|Move 1;Attack 1;Control
+S-S-006|5|Rifleman|A|Move 1;Attack 1;Control
+S-S-007|5|Rifleman|A|Move 1;Attack 1;Control
+S-S-008|5|Rifleman|A|Move 1;Attack 1;Control
+S-S-009|6|Scout|A|Scout 2;Attack 1;Recon;Conceal
+S-S-010|6|Scout|A|Scout 2;Attack 1;Recon;Conceal
+S-S-011|6|Scout|A|Scout 2;Attack 1;Recon;Conceal
+S-S-012|3|Machine Gunner|A|Move 1;Attack 2;Suppress 4
+S-S-013|3|Machine Gunner|A|Move 1;Attack 2;Suppress 4
+S-S-014|3|Machine Gunner|A|Move 1;Attack 2;Suppress 4
+S-S-015|5|Rifleman|B|Move 1;Attack 1;Control
+S-S-016|5|Rifleman|B|Move 1;Attack 1;Control
+S-S-017|5|Rifleman|B|Move 1;Attack 1;Control
+S-S-018|5|Rifleman|B|Move 1;Attack 1;Control
+S-S-019|5|Rifleman|B|Move 1;Attack 1;Control
+S-S-020|6|Scout|B|Scout 2;Attack 1;Recon;Conceal
+S-S-021|6|Scout|B|Scout 2;Attack 1;Recon;Conceal
+S-S-022|6|Scout|B|Scout 2;Attack 1;Recon;Conceal
+S-S-023|3|Machine Gunner|B|Move 1;Attack 2;Suppress 4
+S-S-024|3|Machine Gunner|B|Move 1;Attack 2;Suppress 4
+S-S-025|3|Machine Gunner|B|Move 1;Attack 2;Suppress 4
+S-S-026|1|Fog of War|fog|
+S-S-027|1|Fog of War|fog|
+S-S-028|1|Fog of War|fog|
+S-S-029|1|Fog of War|fog|
+S-S-030|1|Fog of War|fog|
+S-S-031|1|Fog of War|fog|
+S-S-032|1|Fog of War|fog|
+S-S-033|1|Fog of War|fog|
+S-S-034|1|Fog of War|fog|
+S-S-035|1|Fog of War|fog|
+G-U-004|5|Rifleman|A|Move 1;Attack 1;Control;Attack 2 <=0*
+G-U-005|5|Rifleman|A|Move 1;Attack 1;Control;Attack 2 >=1*
+G-U-006|5|Rifleman|A|Move 1;Attack 1;Control;Grenade 1 <=0*
+G-U-007|5|Rifleman|A|Move 1;Attack 1;Control;Assault*
+G-U-008|5|Rifleman|A|Move 1;Attack 1;Control;Inspire 1 A*
+G-U-009|6|Scout|A|Scout 2;Attack 1;Recon;Conceal;Guide 1 A*
+G-U-010|8|Scout|A|Scout 2;Attack 1;Recon;Conceal
+G-U-011|6|Scout|A|Scout 2;Attack 1;Explore 1*;Conceal
+G-U-012|3|Machine Gunner|A|Move 1;Attack 2;Suppress 4;Area Suppress 2*
+G-U-013|3|Machine Gunner|A|Move 1;Attack 2;Suppress 4;Attack 3 <=1*
+G-U-014|3|Machine Gunner|A|Move 1;Attack 2;Suppress 4;Overwatch*
+G-U-015|5|Rifleman|B|Move 1;Attack 1;Control;Attack 2 <=0*
+G-U-016|5|Rifleman|B|Move 1;Attack 1;Control;Attack 2 >=1*
+G-U-017|5|Rifleman|B|Move 1;Attack 1;Control;Grenade 1 <=0*
+G-U-018|5|Rifleman|B|Move 1;Attack 1;Control;Assault*
+G-U-019|6|Rifleman|B|Move 1;Attack 1;Control;Command 1*
+G-U-020|6|Scout|B|Scout 2;Attack 1;Recon;Conceal;Guide 1 B*
+G-U-021|8|Scout|B|Scout 2;Attack 1;Recon;Conceal
+G-U-022|6|Scout|B|Scout 2;Attack 1;Explore 1*;Conceal
+G-U-023|3|Machine Gunner|B|Move 1;Attack 2;Suppress 4;Area Suppress 2*
+G-U-024|3|Machine Gunner|B|Move 1;Attack 2;Suppress 4;Attack 3 <=1*
+G-U-025|3|Machine Gunner|B|Move 1;Attack 2;Suppress 4;Overwatch*
+G-U-037|4|Sniper||Stalk 1;Attack 4* >=1;Attack 1
+G-U-038|4|Sniper||Stalk 1;Attack 3 >=1;Attack 1;Reposition*
+G-U-039|6|Sniper||Stalk 1;Attack 3 >=1;Attack 1;Scout 1*
+G-U-043|4|Engineer|A|Move 1;Flame 2 <=0*;Demo 1/4 <=0;Mine 1
+G-U-044|4|Engineer|A|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1;Smoke*
+G-U-045|4|Engineer|A|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 2*
+G-U-046|4|Engineer|B|Move 1;Flame 2 <=0*;Demo 1/4 <=0;Mine 1
+G-U-047|4|Engineer|B|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1;Smoke*
+G-U-048|4|Engineer|B|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 2*
+G-U-049|2|Panzer III|S|Move 1;Attack 3 <=0*;Antitank 2/2;Suppress 4*
+G-U-050|2|Panzer III|S|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3;Assault*
+G-U-051|2|Panzer III|S|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3;Assault*
+G-U-052|3|Panzer IV|S|Move 1;Attack 3 <=0*;Antitank 3/3;Suppress 4*
+G-U-053|3|Panzer IV|S|Move 1;Attack 3 <=0*;Antitank 3/3;Suppress 4*
+G-U-054|3|Panzer IV|S|Move 1;Attack 2 <=0;Antitank 3/3;Suppress 3;Assault*
+G-U-058|5|Rifleman|C|Move 1;Attack 1;Control;Attack 2 <=0*
+G-U-059|5|Rifleman|C|Move 1;Attack 1;Control;Attack 2 >=1*
+G-U-060|5|Rifleman|C|Move 1;Attack 1;Control;Grenade 1 <=0*
+G-U-061|5|Rifleman|C|Move 1;Attack 1;Control;Assault*
+G-U-062|6|Rifleman|C|Move 1;Attack 1;Control;Inspire 1 C*
+G-U-063|6|Scout|C|Scout 2;Attack 1;Recon;Conceal;Guide 1 C*
+G-U-064|8|Scout|C|Scout 2;Attack 1;Recon;Conceal
+G-U-065|6|Scout|C|Scout 2;Attack 1;Explore 1*;Conceal
+G-U-066|3|Machine Gunner|C|Move 1;Attack 2;Suppress 4;Area Suppress 2*
+G-U-067|3|Machine Gunner|C|Move 1;Attack 2;Suppress 4;Attack 3 <=1*
+G-U-068|3|Machine Gunner|C|Move 1;Attack 2;Suppress 4;Area Suppress 2*
+G-U-069|4|Engineer|C|Move 1;Flame 2 <=0*;Demo 1/4 <=0;Mine 1
+G-U-070|4|Engineer|C|Move 1;Flame 2 <=0*;Demo 1/4 <=0;Mine 1
+G-U-071|4|Engineer|C|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 2*
+G-U-078|2|Panzer III|T|Move 1;Attack 3 <=0*;Antitank 2/2;Suppress 4*
+G-U-080|2|Panzer III|T|Move 1;Attack 2 <=0;Antitank 3/3*;Suppress 3
+G-U-081|3|Panzer IV|T|Move 1;Attack 3 <=0*;Antitank 3/3;Suppress 4*
+G-U-082|3|Panzer IV|T|Move 1;Attack 2 <=0;Antitank 3/3;Suppress 3;Assault*
+G-U-083|3|Panzer IV|T|Move 1;Attack 2 <=0;Antitank 4/4*;Suppress 3
+G-U-084|4|StuG|T|Move 1;Antitank 4/4;Suppress 3;Area Suppress 2*
+G-U-085|4|StuG|T|Move 1;Antitank 4/4;Suppress 3;Assault*
+G-U-086|4|StuG|T|Move 1;Antitank 4/4;Suppress 3;Assault*
+G-U-096|4|Sharpshooter||Stalk 1;Attack 4* >=1;Attack 1
+G-U-097|4|Sharpshooter||Stalk 1;Attack 3 >=1;Attack 1;Reposition*
+G-U-098|6|Sharpshooter||Stalk 1;Attack 3 >=1;Attack 1;Scout 1*
+S-R-004|5|Rifleman|A|Move 1;Attack 1 <=0;Control
+S-R-005|5|Rifleman|A|Attack 1;Control
+S-R-006|5|Rifleman|A|Move 1;Attack 1
+S-R-007|5|Rifleman|A|Move 1;Attack 1 <=0;Control
+S-R-008|2|Rifleman|A|Move 1;Attack 1;Control
+S-R-009|6|Scout|A|Scout 2;Attack 1;Recon
+S-R-010|6|Scout|A|Scout 2;Recon;Conceal
+S-R-011|2|Scout|A|Scout 2;Attack 1;Recon;Conceal
+S-R-012|3|Machine Gunner|A|Attack 2;Suppress 4
+S-R-013|3|Machine Gunner|A|Move 1;Attack 1;Suppress 3
+S-R-014|3|Machine Gunner|A|Move 1;Attack 2 <=2;Suppress 4 <=2
+S-R-015|5|Rifleman|B|Move 1;Attack 1 <=0;Control
+S-R-016|5|Rifleman|B|Attack 1;Control
+S-R-017|5|Rifleman|B|Move 1;Attack 1
+S-R-018|5|Rifleman|B|Move 1;Attack 1 <=0;Control
+S-R-019|2|Rifleman|B|Move 1;Attack 1;Control
+S-R-020|6|Scout|B|Scout 2;Attack 1;Recon
+S-R-021|6|Scout|B|Scout 2;Recon;Conceal
+S-R-022|2|Scout|B|Scout 2;Attack 1;Recon;Conceal
+S-R-023|3|Machine Gunner|B|Attack 2;Suppress 4
+S-R-024|3|Machine Gunner|B|Move 1;Attack 1;Suppress 3
+S-R-025|3|Machine Gunner|B|Move 1;Attack 2 <=2;Suppress 4 <=2
+S-U-004|5|Rifleman|A|Move 1;Attack 1;Control;Attack 2 <=0*
+S-U-005|5|Rifleman|A|Move 1;Attack 1;Control;Attack 2 >=1*
+S-U-006|5|Rifleman|A|Move 1;Attack 1;Control;Grenade 1 <=0*
+S-U-007|5|Rifleman|A|Move 1;Attack 1;Control;Assault*
+S-U-008|5|Rifleman|A|Move 1;Attack 1;Control;Inspire 1 A*
+S-U-009|6|Scout|A|Scout 2;Attack 1;Recon;Conceal;Guide 1 A*
+S-U-010|8|Scout|A|Scout 2;Attack 1;Recon;Conceal
+S-U-011|6|Scout|A|Scout 2;Attack 1;Explore 1*;Conceal
+S-U-012|3|Machine Gunner|A|Move 1;Attack 2;Suppress 4;Area Suppress 2*
+S-U-013|3|Machine Gunner|A|Move 1;Attack 2;Suppress 4;Attack 3 <=1*
+S-U-014|3|Machine Gunner|A|Move 1;Attack 2;Suppress 4;Overwatch*
+S-U-015|5|Rifleman|B|Move 1;Attack 1;Control;Attack 2 <=0*
+S-U-016|5|Rifleman|B|Move 1;Attack 1;Control;Attack 2 >=1*
+S-U-017|5|Rifleman|B|Move 1;Attack 1;Control;Grenade 1 <=0*
+S-U-018|5|Rifleman|B|Move 1;Attack 1;Control;Assault*
+S-U-019|6|Rifleman|B|Move 1;Attack 1;Control;Command 1*
+S-U-020|6|Scout|B|Scout 2;Attack 1;Recon;Conceal;Guide 1 B*
+S-U-021|8|Scout|B|Scout 2;Attack 1;Recon;Conceal
+S-U-022|6|Scout|B|Scout 2;Attack 1;Explore 1*;Conceal
+S-U-023|3|Machine Gunner|B|Move 1;Attack 2;Suppress 4;Area Suppress 2*
+S-U-024|3|Machine Gunner|B|Move 1;Attack 2;Suppress 4;Attack 3 <=1*
+S-U-025|3|Machine Gunner|B|Move 1;Attack 2;Suppress 4;Overwatch*
+S-U-037|4|Sniper||Stalk 1;Attack 4* >=1;Attack 1
+S-U-038|4|Sniper||Stalk 1;Attack 3 >=1;Attack 1;Reposition*
+S-U-039|6|Sniper||Stalk 1;Attack 3 >=1;Attack 1;Scout 1*
+S-L-037|4|Sniper||Stalk 1;Attack 3 >=1;Attack 1
+S-L-038|4|Sniper||Stalk 1;Attack 3 >=1;Attack 1
+S-L-039|4|Sniper||Stalk 1;Attack 3 >=1;Attack 1
+S-L-040|2|Artillery|cmd|Bomb 2/2;Remove at scenario end
+S-L-041|2|Artillery|cmd|Bomb 2/2;Remove at scenario end
+S-L-042|2|Artillery|cmd|Bomb 2/2;Remove at scenario end
+S-L-043|2|Artillery|cmd|Bomb 2/2;Remove at scenario end
+S-L-044|2|Artillery|cmd|Bomb 2/2;Remove at scenario end
+S-U-045|4|Engineer|A|Move 1;Flame 2 <=0*;Demo 1/4 <=0;Mine 1
+S-L-045|4|Engineer|A|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+S-U-046|4|Engineer|A|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1;Smoke*
+S-L-046|4|Engineer|A|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+S-U-047|4|Engineer|A|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 2*
+S-L-047|4|Engineer|A|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+S-U-048|4|Engineer|B|Move 1;Flame 2 <=0*;Demo 1/4 <=0;Mine 1
+S-L-048|4|Engineer|B|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+S-U-049|4|Engineer|B|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1;Smoke*
+S-L-049|4|Engineer|B|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+S-U-050|4|Engineer|B|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 2*
+S-L-050|4|Engineer|B|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+S-U-051|3|Antitank Gun||Antitank 2/2;Area Suppress 2*
+S-L-051|3|Antitank Gun||Antitank 2/2;Suppress 2
+S-U-052|3|Antitank Gun||Antitank 3/3*;Suppress 2
+S-L-052|3|Antitank Gun||Antitank 2/2;Suppress 2
+S-U-053|3|Antitank Gun||Antitank 2/2;Suppress 3*
+S-L-053|3|Antitank Gun||Antitank 2/2;Suppress 2
+S-L-054|4|Engineer|A|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+S-L-055|4|Engineer|B|Move 1;Attack 2 <=0;Demo 1/4 <=0;Mine 1
+S-L-056|10|Platoon Sergeant|cmd|Bolster 4*;Command 2
+S-L-057|0|Low Morale|cmd|Low Morale
+S-L-058|7|Squad Leader|C cmd|Bolster 2 C;Inspire 1 C
+S-L-059|5|Rifleman|C|Move 1;Attack 1;Control
+S-L-060|5|Rifleman|C|Move 1;Attack 1;Control
+S-L-061|5|Rifleman|C|Move 1;Attack 1;Control
+S-L-062|5|Rifleman|C|Move 1;Attack 1;Control
+S-L-063|5|Rifleman|C|Move 1;Attack 1;Control
+S-L-064|6|Scout|C|Scout 2;Attack 1;Recon;Conceal
+S-L-065|6|Scout|C|Scout 2;Attack 1;Recon;Conceal
+S-L-066|6|Scout|C|Scout 2;Attack 1;Recon;Conceal
+S-L-067|3|Machine Gunner|C|Move 1;Attack 2;Suppress 4
+S-L-068|3|Machine Gunner|C|Move 1;Attack 2;Suppress 4
+S-L-069|3|Machine Gunner|C|Move 1;Attack 2;Suppress 4
+S-L-070|4|Sharpshooter||Stalk 1;Attack 3 >=1;Attack 1
+S-L-071|4|Sharpshooter||Stalk 1;Attack 3 >=1;Attack 1
+S-L-072|4|Sharpshooter||Stalk 1;Attack 3 >=1;Attack 1
+S-U-059|5|Rifleman|C|Move 1;Attack 1;Control;Attack 2 <=0*
+S-U-060|5|Rifleman|C|Move 1;Attack 1;Control;Attack 2 >=1*
+S-U-061|5|Rifleman|C|Move 1;Attack 1;Control;Attack 2 <=0*
+S-U-062|5|Rifleman|C|Move 1;Attack 1;Control;Assault*
+S-U-063|6|Rifleman|C|Move 1;Attack 1;Control;Inspire 1 C*
+S-U-064|6|Scout|C|Scout 2;Attack 1;Recon;Conceal;Guide 1 C*
+S-U-065|8|Scout|C|Scout 2;Attack 1;Recon;Conceal
+S-U-066|6|Scout|C|Scout 2;Attack 1;Explore 1*;Conceal
+S-U-067|3|Machine Gunner|C|Move 1;Attack 2;Suppress 4;Area Suppress 2*
+S-U-068|3|Machine Gunner|C|Move 1;Attack 2;Suppress 4;Attack 3 <=1*
+S-U-069|3|Machine Gunner|C|Move 1;Attack 2;Suppress 4;Area Suppress 2*
+S-U-070|4|Sharpshooter||Stalk 1;Attack 4* >=1;Attack 1
+S-U-071|4|Sharpshooter||Stalk 1;Attack 3 >=1;Attack 1;Reposition*
+S-U-072|6|Sharpshooter||Stalk 1;Attack 3 >=1;Attack 1;Scout 1*
+S-L-073|8|Platoon Guide|cmd|Bolster 2*;Guide 1*
+S-L-074|7|Squad Leader|A cmd|Bolster 2 A;Inspire 1 A;Guide 1 A*
+S-L-075|7|Squad Leader|B cmd|Bolster 2 B;Inspire 1 B;Ready 1 B*
+S-L-076|5|Squad Leader|A cmd|Bolster 2 A
+S-L-077|5|Tank Commander|T cmd|Bolster 2 T;Guide 1 T
+S-L-078|2|T34|T|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3
+S-L-079|2|T34|T|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3
+S-L-080|2|T34|T|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3
+S-U-078|2|T34|T|Move 1;Attack 2 <=0;Antitank 3/3*;Suppress 3
+S-U-079|2|T34|T|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3;Assault*
+S-U-080|2|T34|T|Move 1;Attack 3 <=0*;Antitank 2/2;Suppress 4*
+S-L-081|3|T34-76 mod|T|Move 1;Attack 2 <=0;Antitank 3/3;Suppress 3
+S-L-082|3|T34-76 mod|T|Move 1;Attack 2 <=0;Antitank 3/3;Suppress 3
+S-L-083|3|T34-76 mod|T|Move 1;Attack 2 <=0;Antitank 3/3;Suppress 3
+S-U-081|3|T34-76 mod|T|Move 1;Attack 2 <=0;Antitank 4/4*;Suppress 3
+S-U-082|3|T34-76 mod|T|Move 1;Attack 2 <=0;Antitank 3/3;Suppress 3;Assault*
+S-U-083|3|T34-76 mod|T|Move 1;Attack 3 <=0*;Antitank 3/3;Suppress 4*
+S-L-084|4|KV-1|T|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3
+S-L-085|4|KV-1|T|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3
+S-L-086|4|KV-1|T|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3
+S-U-084|4|KV-1|T|Move 1;Attack 2 <=0;Antitank 3/3*;Suppress 3
+S-U-085|4|KV-1|T|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3;Assault*
+S-U-086|4|KV-1|T|Move 1;Attack 3 <=0*;Antitank 2/2;Suppress 4*
+S-L-087|2|AAA Gun|cmd|Antiair 1
+S-L-088|5|Tank Commander|T cmd|Bolster 2 T;Guide 1 T;Inspire 1 T*
+S-L-089|3|Night Witches|cmd|Bomb 2/1;Remove at scenario end
+S-L-090|10|Platoon Sergeant|cmd|Bolster 4*;Command 2;Support 1*
+S-L-091|5|Partisan||Move 1;Attack 1;Control;Attack 2 <=0*
+S-L-092|5|Partisan||Move 1;Attack 1;Control;Attack 2 >=1*
+S-L-093|5|Partisan||Move 1;Attack 1;Control;Grenade 1 <=0*
+S-L-094|5|Partisan||Move 1;Attack 1;Control;Assault*
+S-L-095|3|Partisan||Move 1;Attack 1;Control;Antitank 1/1*
+S-L-096|9|Platoon Sergeant|cmd|Bolster 4;Command 2;Force 1*
+S-L-097|-|Command Post|post|407;306
+S-L-098|-|Command Post|post|607;608
+S-L-099|-|Command Post|post|301;402
+S-L-100|-|Command Post|post|103;203
+S-L-101|-|Command Post|post|603;503
+S-L-102|-|Command Post|post|405;404
+G-U-079|2|Panzer III|T|Move 1;Attack 2 <=0;Antitank 2/2;Suppress 3;Assault*

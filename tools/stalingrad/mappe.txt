@@ -1,0 +1,716 @@
+# Libro mappe. Una riga per tessera: T codice c r [attributi]
+#  c,r in tessere (mezze ammesse), r cresce verso il basso come nella pagina.
+#  o=N obiettivo; sg/ss = segnalino esplorato tedesco/sovietico; cg/cs = controllato; 
+#  g=... pedine tedesche, s=... pedine sovietiche: Fu Es Mi Gen(ieri) Cec(chino) Car(ri) ... + squadra (A,B,C,T,S); 
+#  mis = segnalino missione; fuga = segnalino fuga; tun = tunnel; mina=lato:fazione
+#  Pedine verdi acqua (teal) = tedeschi; bianche/rosse = sovietici.
+#011 9 JANUARY SQUARE
+T 105-A 1 0 sg g=EsA,FuA
+T 106-A 2 0 sg g=EsB,FuB
+T 205-A 0.5 1 sg
+T 206-A 1.5 1
+T 207-A 2.5 1 sg
+T 305-A 1 2 o=1
+T 306-A 2 2
+T 307-A 3 2 o=1
+T 405-A 0.5 3 o=2 sg g=MiA
+T 406-A 1.5 3
+T 407-A 2.5 3 o=2 sg g=MiB
+T 504-A 0 4 ss
+T 505-A 1 4 o=1
+T 506-A 2 4 o=1 ss
+T 605-A 0.5 5 ss s=FuA,EsA,MiA
+T 606-A 1.5 5 ss s=FuB,EsB,MiB
+#021 TAKE AIM
+P 5
+T 203-A 2 0 sg
+T 204-A 3 0 cg g=EsB,EsA,FuB,FuA
+T 301-A 0.5 1
+T 302-A 1.5 1
+T 303-A 2.5 1 sg
+T 304-A 3.5 1 sg
+T 401-A 0 2 o=1 g=Cec
+T 402-A 1 2 o=1
+T 403-A 2 2 o=1
+T 404-A 3 2 o=1 ss
+T 405-A 4 2 cs s=EsB,FuB
+T 501-A 0.5 3 o=1
+T 502-A 1.5 3 o=1
+T 503-A 2.5 3 o=1 ss
+T 504-A 3.5 3 ss
+T 603-A 2 4 ss
+T 604-A 3 4 cs s=FuA,EsA
+#022 TAKE AIM
+P 5
+T 203-A 2 0 sg
+T 204-A 3 0 cg g=EsB,FuB
+T 301-A 0.5 1 o=1
+T 302-A 1.5 1 o=1
+T 303-A 2.5 1 o=1 sg
+T 304-A 3.5 1 sg
+T 401-A 0 2 o=1 s=Cec
+T 402-A 1 2 o=1
+T 403-A 2 2 o=1
+T 404-A 3 2 o=1 sg
+T 405-A 4 2 cg g=FuA,EsA
+T 501-A 0.5 3
+T 502-A 1.5 3
+T 503-A 2.5 3 ss
+T 504-A 3.5 3 ss
+T 603-A 2 4 ss
+T 604-A 3 4 cs s=FuA,EsA,EsB,FuB
+#031 DEFEND THE LIGHTHOUSES
+P 5
+T 104-A 0.5 0 cg g=EsB,FuB
+T 105-A 1.5 0 sg
+T 106-A 2.5 0 sg
+T 107-A 3.5 0 cg g=EsA,FuA
+T 204-A 0 1 sg
+T 205-A 1 1 sg
+T 206-A 2 1 sg
+T 207-A 3 1 sg
+T 208-A 4 1 sg
+T 304-A 0.5 2
+T 305-A 1.5 2
+T 306-A 2.5 2
+T 307-A 3.5 2
+T 405-A 1 3 cs mis s=EsB,FuB
+T 406-A 2 3 ss
+T 407-A 3 3 cs mis s=EsA,FuA
+T 408-A 4 3 ss
+#032 DEFEND THE LIGHTHOUSES
+P 5
+T 405-A 0.5 0 cg mis g=FuB,EsB
+T 406-A 1.5 0 sg
+T 407-A 2.5 0 cg mis g=FuA,EsA
+T 408-A 3.5 0 sg
+T 504-A 0 1
+T 505-A 1 1
+T 506-A 2 1
+T 507-A 3 1
+T 605-A 0.5 2 ss
+T 606-A 1.5 2 ss
+T 607-A 2.5 2 ss
+T 608-A 3.5 2 ss
+T 704-A 0 3 cs s=FuB,EsB
+T 705-A 1 3 ss
+T 706-A 2 3 ss
+T 707-A 3 3 cs s=FuA,EsA
+#041 CALL IN THE ENGINEERS
+P 5
+T 103-A 2.5 0 cg g=EsA,FuA
+T 203-A 2 1 sg
+T 204-A 3 1 sg
+T 302-A 1.5 2 sg
+T 303-A 2.5 2 cg g=EsB,FuB,GenB
+T 304-A 3.5 2 sg ss
+T 401-A 0 3 sg
+T 402-A 1 3
+T 403-A 2 3
+T 404-A 3 3 ss
+T 405-A 4 3 cs s=FuA,EsA,GenA
+T 501-A 0.5 4 sg g=GenA
+T 502-A 1.5 4
+T 503-A 2.5 4 ss
+T 504-A 3.5 4 ss
+T 604-A 3 5 cs s=FuB,EsB,GenB
+#042 CALL IN THE ENGINEERS
+P 5
+T 302-A 1.5 0 sg
+T 303-A 2.5 0 cg g=EsA,GenA,FuA
+T 304-A 3.5 0 sg
+T 401-A 0 1 ss
+T 402-A 1 1
+T 403-A 2 1 sg
+T 404-A 3 1 sg
+T 405-A 4 1 cg g=EsB,FuB,GenB
+T 501-A 0.5 2 ss s=GenA
+T 502-A 1.5 2
+T 503-A 2.5 2
+T 504-A 3.5 2 sg
+T 602-A 1 3
+T 603-A 2 3 ss
+T 604-A 3 3 ss
+T 605-A 4 3 ss
+T 702-A 1.5 4 ss
+T 703-A 2.5 4 cs s=FuA,EsA
+T 704-A 3.5 4 cs s=FuB,EsB,GenB
+#051 THE SOUTHERN REACH
+T 103-A 2.5 0 cg g=EsB,FuB
+T 203-A 2 1 sg
+T 204-A 3 1 cg g=EsA,FuA
+T 301-A 0.5 2 o=2
+T 302-A 1.5 2 o=1
+T 303-A 2.5 2 sg
+T 304-A 3.5 2 sg
+T 401-A 0 3 o=2 ss
+T 402-B 1 3 o=1 cs
+T 403-A 2 3
+T 404-A 3 3 o=1
+T 405-A 4 3 cs s=EsB,FuB
+T 501-A 0.5 4 o=2
+T 502-A 1.5 4 o=1
+T 503-A 2.5 4 ss
+T 504-A 3.5 4 ss
+T 603-A 2 5 ss
+T 604-A 3 5 cs s=EsA,FuA
+#052 THE SOUTHERN REACH
+T 103-A 2.5 0 cg g=EsB,FuB
+T 203-A 2 1 sg
+T 204-A 3 1 cg g=EsA,FuA
+T 301-A 0.5 2 o=2
+T 302-A 1.5 2 o=1
+T 303-A 2.5 2 sg
+T 304-A 3.5 2 sg
+T 401-A 0 3 o=2 sg
+T 402-B 1 3 o=1 cg
+T 403-A 2 3
+T 404-A 3 3 o=1 ss
+T 405-A 4 3 cs s=EsB,FuB
+T 501-A 0.5 4 o=2
+T 502-A 1.5 4 o=1
+T 503-A 2.5 4 ss
+T 504-A 3.5 4 ss
+T 603-A 2 5 ss
+T 604-A 3 5 cs s=EsA,FuA
+#053 THE SOUTHERN REACH
+T 203-A 2 0 sg
+T 204-A 3 0 cg g=EsB,FuB
+T 301-A 0.5 1 o=2
+T 302-A 1.5 1 o=1
+T 303-A 2.5 1 sg
+T 304-A 3.5 1 sg
+T 401-A 0 2 o=2 ss
+T 402-B 1 2 o=1 cs
+T 403-A 2 2
+T 404-A 3 2 o=1 sg
+T 405-A 4 2 cg g=EsA,FuA
+T 501-A 0.5 3 o=2
+T 502-A 1.5 3 o=1
+T 503-A 2.5 3 ss
+T 504-A 3.5 3 ss
+T 603-A 2 4 ss
+T 604-A 3 4 cs s=EsA,FuA
+T 703-A 2.5 5 cs s=EsB,FuB
+#054 THE SOUTHERN REACH
+T 203-A 2 0 sg
+T 204-A 3 0 cg g=EsB,FuB
+T 301-A 0.5 1 o=2
+T 302-A 1.5 1 o=1
+T 303-A 2.5 1 sg
+T 304-A 3.5 1 sg
+T 401-A 0 2 o=2 sg
+T 402-B 1 2 o=1 cg
+T 403-A 2 2
+T 404-A 3 2 o=1
+T 405-A 4 2 cg g=EsA,FuA
+T 501-A 0.5 3 o=2
+T 502-A 1.5 3 o=1
+T 503-A 2.5 3 ss
+T 504-A 3.5 3 ss
+T 603-A 2 4 ss
+T 604-A 3 4 cs s=EsA,FuA
+T 703-A 2.5 5 cs s=EsB,FuB
+#061 AMBUSH
+T 207-A 0 0 sg g=CarIII_S,CarIV_S,EsA,FuA
+T 208-A 1 0 sg
+T 209-A 2 0
+T 307-A 0.5 1 sg
+T 308-A 1.5 1
+T 309-A 2.5 1
+T 310-A 3.5 1 cg g=EsB,FuB
+T 408-A 1 2
+T 409-A 2 2
+T 410-A 3 2
+T 411-A 4 2 cg
+T 507-A 0.5 3 ss
+T 508-A 1.5 3 ss s=Acc
+T 509-A 2.5 3
+T 510-A 3.5 3 mis
+T 607-A 0 4 cs s=FuA,EsA,FuB,EsB
+T 608-A 1 4 ss
+T 609-A 2 4
+#071 WE CAN'T WAIT FOR THE TANKS
+P 5
+T 408-A 2 0 sg g=FuA,EsA
+T 409-A 3 0 sg
+T 410-A 4 0 sg
+T 506-A 0.5 1 o=1
+T 507-A 1.5 1 sg
+T 508-A 2.5 1 sg
+T 509-B 3.5 1 o=2 cs s=FuA,EsA
+T 510-A 4.5 1 sg g=FuB,EsB
+T 606-A 0 2 o=1
+T 607-A 1 2 o=2 cs
+T 608-A 2 2 o=1 ss
+T 609-A 3 2 o=3 cs s=FuB,EsB
+T 610-A 4 2 sg
+T 706-A 0.5 3 o=1
+T 707-A 1.5 3 o=1
+T 708-A 2.5 3
+#072 TANK SUPPORT
+P 5
+T 408-A 2 0 sg g=FuA,EsA
+T 409-A 3 0 sg
+T 410-A 4 0 sg
+T 506-A 0.5 1 o=1
+T 507-A 1.5 1 sg
+T 508-A 2.5 1 sg
+T 509-B 3.5 1 o=2 cs s=FuA,EsA
+T 510-A 4.5 1 sg g=CarIII_S,FuB,CarIV_S,EsB
+T 606-A 0 2 o=1
+T 607-A 1 2 o=2 cs
+T 608-A 2 2 o=1 ss
+T 609-A 3 2 o=3 cs s=FuB,EsB
+T 610-A 4 2 sg
+T 706-A 0.5 3 o=1
+T 707-A 1.5 3 o=1
+T 708-A 2.5 3
+#081 THE REAR GUARD
+P 5
+T 308-A 1.5 0 sg
+T 309-A 2.5 0 sg
+T 310-A 3.5 0 cg fuga
+T 408-A 1 1 cg mis g=MiC,FuC
+T 409-A 2 1 sg
+T 410-A 3 1
+T 411-A 4 1 cg fuga
+T 507-A 0.5 2
+T 508-A 1.5 2
+T 509-B 2.5 2 cg mis g=GenC,EsC
+T 510-A 3.5 2
+T 607-A 0 3 cs s=FuA,EsA,FuB,EsB
+T 608-A 1 3 cs
+T 609-A 2 3 cs
+T 610-A 3 3
+#082 SEND IN THE REINFORCEMENTS
+T 604-A 0 0 cs mis
+T 605-A 1 0 ss
+T 606-A 2 0 ss sg s=Tir
+T 607-A 3 0 sg
+T 608-A 4 0 sg
+T 609-A 5 0 cg g=EsA,FuA,EsB,FuB
+T 704-A 0.5 1
+T 705-A 1.5 1
+T 706-A 2.5 1 ss
+T 707-A 3.5 1
+T 708-A 4.5 1 sg
+T 805-A 1 2
+T 806-A 2 2 ss
+T 807-A 3 2 ss s=FuC,EsC,MiC
+#091 THE NORTHERN REACH
+T 208-A 0 0 sg g=FuA,EsC,EsA,FuC
+T 209-A 1 0 sg
+T 308-A 0.5 1 o=2 sg
+T 309-A 1.5 1 o=1
+T 310-A 2.5 1 o=2 ss
+T 408-A 0 2 o=1
+T 409-A 1 2
+T 410-A 2 2 ss
+T 411-A 3 2 o=2 cs s=FuA,EsA
+T 508-A 0.5 3 ss
+T 509-B 1.5 3 o=1 ss
+T 510-A 2.5 3
+T 609-A 1 4 o=2 cs s=FuB,EsB
+T 610-A 2 4
+#092 THE NORTHERN REACH
+T 208-A 0 0 ss s=FuA,EsC,EsA,FuC
+T 209-A 1 0 ss
+T 308-A 0.5 1 o=2 ss
+T 309-A 1.5 1 o=1
+T 310-A 2.5 1 o=2 sg
+T 408-A 0 2 o=1
+T 409-A 1 2
+T 410-A 2 2 sg
+T 411-A 3 2 o=2 cg g=FuA,EsA
+T 508-A 0.5 3 sg
+T 509-B 1.5 3 o=1 sg
+T 510-A 2.5 3
+T 609-A 1 4 o=2 cg g=FuB,EsB
+T 610-A 2 4
+#101 RECONNAISSANCE
+P 5
+T 303-A 0 0.5 cg ss mis s=MiA,EsA,FuA
+T 304-A 0 1.5 ss sg
+T 305-A 0 2.5 ss
+T 306-A 0 3.5 ss
+T 307-A 0 4.5 ss
+T 308-A 0 5.5 ss
+T 203-A 1 0 sg
+T 204-A 1 1 cg ss
+T 205-A 1 2
+T 206-A 1 3
+T 207-A 1 4
+T 208-A 1 5
+T 209-A 1 6 ss
+T 103-A 2 0.5 cg ss g=MiA,FuA
+T 104-A 2 1.5
+T 105-A 2 2.5
+T 106-A 2 3.5 cg
+T 107-A 2 4.5 cg ss g=FuB,MiB
+T 108-A 2 5.5 ss
+T 109-A 2 6.5 ss fuga
+#102 RECONNAISSANCE
+P 5
+T 103-A 2 0 sg fuga
+T 203-A 1.5 1
+T 204-A 2.5 1 sg
+T 302-A 1 2
+T 303-A 2 2
+T 304-A 3 2 sg
+T 402-B 0.5 3 cs s=MiB,FuB
+T 403-A 1.5 3 ss
+T 404-A 2.5 3 sg
+T 502-A 1 4
+T 503-A 2 4 ss
+T 504-A 3 4 sg
+T 602-A 0.5 5
+T 603-A 1.5 5 cs sg
+T 604-A 2.5 5 cs
+T 605-A 3.5 5 sg
+T 701-A 0 6 cs s=FuA,MiA
+T 702-A 1 6 ss
+T 703-A 2 6 cs sg
+T 704-A 3 6 cs sg
+T 803-A 1.5 7
+T 804-A 2.5 7 cs sg mis g=MiA,EsA,FuA
+#111 BREAKTHROUGH
+T 304-A 0 0 sg g=CarIV_T,CarIII_T,Stug_T
+T 305-A 0 1 sg g=EsB,FuB
+T 306-A 0 2 sg
+T 307-A 0 3
+T 308-A 0 4
+T 309-A 0 5
+T 310-A 0 6
+T 205-A 1 0.5 sg
+T 206-A 1 1.5
+T 207-A 1 2.5
+T 208-A 1 3.5
+T 209-A 1 4.5
+T 210-A 1 5.5 ss s=FuB,EsB
+T 211-A 1 6.5 ss
+T 105-A 2 1
+T 106-A 2 2
+T 107-A 2 3 cg mis g=FuA,EsA
+T 108-A 2 4 sg ss
+T 109-A 2 5 ss s=FuA,EsA
+T 110-A 2 6
+T 111-A 2 7 ss s=T34_T,T3476_T,KV1_T
+#112 FIND A WAY IN
+P 5
+T 403-A 1.5 0 cg g=Rom,EsB,FuB
+T 404-A 2.5 0 sg
+T 405-A 3.5 0 cg g=EsA,FuA
+T 502-A 1 1 sg
+T 503-A 2 1 sg
+T 504-A 3 1
+T 505-A 4 1 sg
+T 602-A 0.5 2
+T 603-A 1.5 2 o=1 cs
+T 604-A 2.5 2 o=1 cs
+T 605-A 3.5 2
+T 606-A 4.5 2 o=1 cs
+T 701-A 0 3 o=1 cs
+T 702-A 1 3 ss
+T 703-A 2 3 o=1 cs s=FuA,EsA
+T 704-A 3 3 o=1 cs s=FuB,EsB
+T 705-A 4 3 ss
+#113 FIND A WAY IN
+P 5
+T 303-A 2 0 cg g=Rom,EsB,EsA,FuA,FuB
+T 304-A 3 0 sg
+T 403-A 1.5 1 sg
+T 404-A 2.5 1 sg
+T 405-A 3.5 1 cs s=FuA,EsA
+T 502-A 1 2
+T 503-A 2 2
+T 504-A 3 2 ss
+T 505-A 4 2
+T 602-A 0.5 3
+T 603-A 1.5 3 o=1 cs
+T 604-A 2.5 3 o=1 cs
+T 605-A 3.5 3
+T 606-A 4.5 3 o=1 cs
+T 701-A 0 4 o=1 cs
+T 702-A 1 4 ss
+T 703-A 2 4 o=1 cs
+T 704-A 3 4 o=1 cs s=FuB,EsB
+T 705-A 4 4 ss
+#121 THE STRONGHOLD
+P 5
+T 103-A 1 0 o=1 cg g=FuB,EsB
+T 104-A 2 0 o=1 sg
+T 105-A 3 0 o=1
+T 106-A 4 0 o=1 ss
+T 107-A 5 0 o=1 cs s=FuA,EsA
+T 203-A 0.5 1 o=1 cg
+T 204-A 1.5 1 o=1 cg
+T 205-A 2.5 1 sg
+T 206-B 3.5 1 cg g=Stug_T
+T 207-A 4.5 1 ss
+T 208-A 5.5 1 ss s=KV1_T
+T 302-A 0 2
+T 303-A 1 2 o=1 cg g=FuA,EsA
+T 304-A 2 2 o=1 sg
+T 305-A 3 2 o=1
+T 306-A 4 2 ss
+T 307-A 5 2 ss s=T34_T,T3476_T,FuB,EsB
+T 403-A 0.5 3
+T 404-A 1.5 3 sg g=CarIV_T,CarIII_T
+M 104 105 g c
+M 104 205 g c
+M 204 205 g c
+M 205 304 g c
+M 304 305 g c
+#122 THE STRONGHOLD
+P 5
+T 103-A 1 0 o=1 cg
+T 104-A 2 0 o=1 cg
+T 105-A 3 0 o=1
+T 106-A 4 0 o=1
+T 107-A 5 0 o=1 cg ss g=FuB,EsB
+T 203-A 0.5 1 o=1 cg
+T 204-A 1.5 1 o=1 cg
+T 205-A 2.5 1 sg
+T 206-B 3.5 1 cg g=Stug_T
+T 207-A 4.5 1 sg ss
+T 208-A 5.5 1 ss s=EsA,FuA,T34_T
+T 302-A 0 2
+T 303-A 1 2 o=1 cg g=FuA,EsA
+T 304-A 2 2 o=1 sg
+T 305-A 3 2 o=1
+T 306-A 4 2 ss
+T 307-A 5 2 ss s=KV1_T,T3476_T,FuB,EsB
+T 403-A 0.5 3
+T 404-A 1.5 3 sg g=CarIV_T,CarIII_T
+M 104 105 g c
+M 104 205 g c
+M 204 205 g c
+M 205 304 g c
+M 304 305 g c
+#123 RATTENKRIEG
+T 502-A 1 0 sg g=EsA,FuA,Rom
+T 503-A 2 0 sg
+T 504-A 3 0
+T 505-A 4 0 o=1 sg g=EsB,FuB
+T 602-A 0.5 1
+T 603-A 1.5 1 o=1 tun sg ss
+T 604-A 2.5 1 o=1 tun sg ss
+T 605-A 3.5 1
+T 606-A 4.5 1 o=1 tun sg ss
+T 701-A 0 2 o=1 tun sg ss
+T 702-A 1 2
+T 703-A 2 2 o=1 tun sg ss
+T 704-A 3 2 o=1 tun sg ss
+T 705-A 4 2
+T 802-A 0.5 3 o=1 ss
+T 803-A 1.5 3 o=2 cs s=GenA,EsA,FuA
+T 804-A 2.5 3 o=2 cs s=GenB,FuB,EsB
+T 805-B 3.5 3 o=1 cs
+#124 RATTENKRIEG
+T 502-A 1 0 sg
+T 503-A 2 0 sg
+T 504-A 3 0
+T 505-A 4 0 o=1 sg
+T 602-A 0.5 1
+T 603-A 1.5 1 o=1 tun sg ss
+T 604-A 2.5 1 o=1 tun sg ss
+T 605-A 3.5 1
+T 606-A 4.5 1 o=1 tun sg ss
+T 701-A 0 2 o=1 tun sg ss
+T 702-A 1 2
+T 703-A 2 2 o=1 tun sg ss
+T 704-A 3 2 o=1 tun sg ss
+T 705-A 4 2
+T 802-A 0.5 3 o=1 ss
+T 803-A 1.5 3 o=2 cs s=GenA,EsA,FuA
+T 804-A 2.5 3 o=2 cs s=GenB,FuB,EsB
+T 805-B 3.5 3 o=1 cs
+#131 FIND A WAY IN
+P 5
+T 403-A 1.5 0 cg g=Rom,EsB,FuB
+T 404-A 2.5 0 sg
+T 405-A 3.5 0 cg g=EsA,FuA
+T 502-A 1 1 sg
+T 503-A 2 1 sg
+T 504-A 3 1
+T 505-A 4 1 sg
+T 602-A 0.5 2
+T 603-A 1.5 2 o=1 cs
+T 604-A 2.5 2 o=1 cs
+T 605-A 3.5 2
+T 606-A 4.5 2 o=1 cs
+T 701-A 0 3 o=1 cs
+T 702-A 1 3 ss
+T 703-A 2 3 o=1 cs s=FuA,EsA
+T 704-A 3 3 o=1 cs s=FuB,EsB
+T 705-A 4 3 ss
+#132 FIND A WAY IN
+P 5
+T 303-A 2 0 cg g=Rom,EsB,EsA,FuA,FuB
+T 304-A 3 0 sg
+T 403-A 1.5 1 sg
+T 404-A 2.5 1 sg
+T 405-A 3.5 1 cs s=FuA,EsA
+T 502-A 1 2
+T 503-A 2 2
+T 504-A 3 2 ss
+T 505-A 4 2
+T 602-A 0.5 3
+T 603-A 1.5 3 o=1 cs
+T 604-A 2.5 3 o=1 cs
+T 605-A 3.5 3
+T 606-A 4.5 3 o=1 cs
+T 701-A 0 4 o=1 cs
+T 702-A 1 4 ss
+T 703-A 2 4 o=1 cs
+T 704-A 3 4 o=1 cs s=FuB,EsB
+T 705-A 4 4 ss
+#133 BREAKTHROUGH
+T 304-A 0 0 sg g=CarIV_T,CarIII_T,Stug_T
+T 305-A 0 1 sg g=EsB,FuB
+T 306-A 0 2 sg
+T 307-A 0 3
+T 308-A 0 4
+T 309-A 0 5
+T 310-A 0 6
+T 205-A 1 0.5 sg
+T 206-A 1 1.5
+T 207-A 1 2.5
+T 208-A 1 3.5
+T 209-A 1 4.5
+T 210-A 1 5.5 ss s=FuB,EsB
+T 211-A 1 6.5 ss
+T 105-A 2 1
+T 106-A 2 2
+T 107-A 2 3 cg mis g=FuA,EsA
+T 108-A 2 4 sg ss
+T 109-A 2 5 ss s=FuA,EsA
+T 110-A 2 6
+T 111-A 2 7 ss s=T34_T,T3476_T,KV1_T
+#141 RATTENKRIEG
+T 502-A 1 0 sg g=EsA,FuA,Rom
+T 503-A 2 0 sg
+T 504-A 3 0
+T 505-A 4 0 o=1 sg g=EsB,FuB
+T 602-A 0.5 1
+T 603-A 1.5 1 o=1 tun sg ss
+T 604-A 2.5 1 o=1 tun sg ss
+T 605-A 3.5 1
+T 606-A 4.5 1 o=1 tun sg ss
+T 701-A 0 2 o=1 tun sg ss
+T 702-A 1 2
+T 703-A 2 2 o=1 tun sg ss
+T 704-A 3 2 o=1 tun sg ss
+T 705-A 4 2
+T 802-A 0.5 3 o=1 ss
+T 803-A 1.5 3 o=2 cs s=GenA,EsA,FuA
+T 804-A 2.5 3 o=2 cs s=GenB,FuB,EsB
+T 805-B 3.5 3 o=1 cs
+#142 RATTENKRIEG
+T 502-A 1 0 sg
+T 503-A 2 0 sg
+T 504-A 3 0
+T 505-A 4 0 o=1 sg
+T 602-A 0.5 1
+T 603-A 1.5 1 o=1 tun sg ss
+T 604-A 2.5 1 o=1 tun sg ss
+T 605-A 3.5 1
+T 606-A 4.5 1 o=1 tun sg ss
+T 701-A 0 2 o=1 tun sg ss
+T 702-A 1 2
+T 703-A 2 2 o=1 tun sg ss
+T 704-A 3 2 o=1 tun sg ss
+T 705-A 4 2
+T 802-A 0.5 3 o=1 ss
+T 803-A 1.5 3 o=2 cs s=GenA,EsA,FuA
+T 804-A 2.5 3 o=2 cs s=GenB,FuB,EsB
+T 805-B 3.5 3 o=1 cs
+#143 THE STRONGHOLD
+P 5
+T 103-A 1 0 o=1 cg g=FuB,EsB
+T 104-A 2 0 o=1 sg
+T 105-A 3 0 o=1
+T 106-A 4 0 o=1 ss
+T 107-A 5 0 o=1 cs s=FuA,EsA
+T 203-A 0.5 1 o=1 cg
+T 204-A 1.5 1 o=1 cg
+T 205-A 2.5 1 sg
+T 206-B 3.5 1 cg g=Stug_T
+T 207-A 4.5 1 ss
+T 208-A 5.5 1 ss s=KV1_T
+T 302-A 0 2
+T 303-A 1 2 o=1 cg g=FuA,EsA
+T 304-A 2 2 o=1 sg
+T 305-A 3 2 o=1
+T 306-A 4 2 ss
+T 307-A 5 2 ss s=T34_T,T3476_T,FuB,EsB
+T 403-A 0.5 3
+T 404-A 1.5 3 sg g=CarIV_T,CarIII_T
+M 104 105 g c
+M 104 205 g c
+M 204 205 g c
+M 205 304 g c
+M 304 305 g c
+#144 THE STRONGHOLD
+P 5
+T 103-A 1 0 o=1 cg
+T 104-A 2 0 o=1 cg
+T 105-A 3 0 o=1
+T 106-A 4 0 o=1
+T 107-A 5 0 o=1 cg ss g=FuB,EsB
+T 203-A 0.5 1 o=1 cg
+T 204-A 1.5 1 o=1 cg
+T 205-A 2.5 1 sg
+T 206-B 3.5 1 cg g=Stug_T
+T 207-A 4.5 1 sg ss
+T 208-A 5.5 1 ss s=EsA,FuA,T34_T
+T 302-A 0 2
+T 303-A 1 2 o=1 cg g=FuA,EsA
+T 304-A 2 2 o=1 sg
+T 305-A 3 2 o=1
+T 306-A 4 2 ss
+T 307-A 5 2 ss s=KV1_T,T3476_T,FuB,EsB
+T 403-A 0.5 3
+T 404-A 1.5 3 sg g=CarIV_T,CarIII_T
+M 104 105 g c
+M 104 205 g c
+M 204 205 g c
+M 205 304 g c
+M 304 305 g c
+#151 ONE SHALL STAND, ONE SHALL FALL
+# anche #152. Aree: HQ_G=Quartier generale tedesco, SR=Ansa meridionale, ST=Area di raccolta, PQ=Piazza 9 Gennaio, NR=Ansa settentrionale, HQ_S=Quartier generale sovietico
+# cp = posto di comando, tz = zona di schieramento carri
+P 5
+T 103-A 2.5 0 o=2 a=HQ_G cp
+T 104-A 3.5 0 a=HQ_G
+T 203-A 2 1 a=HQ_G tz
+T 204-A 3 1 o=1 a=HQ_G
+T 205-A 4 1
+T 206-B 5 1 o=1
+T 301-A 0.5 2 o=2 a=SR cp
+T 302-A 1.5 2 a=SR
+T 303-A 2.5 2 o=1 a=ST
+T 304-A 3.5 2 a=ST
+T 305-A 4.5 2
+T 306-A 5.5 2 a=PQ tz
+T 401-A 0 3 o=1 a=SR
+T 402-B 1 3 a=SR tz
+T 403-A 2 3
+T 404-A 3 3 a=ST tz
+T 405-A 4 3 o=1 a=ST cp
+T 406-A 5 3 a=PQ
+T 407-A 6 3 o=2 a=PQ cp
+T 501-A 0.5 4 o=1
+T 502-A 1.5 4 a=HQ_S
+T 503-A 2.5 4 a=HQ_S tz
+T 504-A 3.5 4
+T 505-A 4.5 4
+T 506-A 5.5 4 o=1
+T 507-A 6.5 4 a=NR
+T 603-A 2 5 o=2 a=HQ_S cp
+T 604-A 3 5 o=1 a=HQ_S
+T 605-A 4 5
+T 606-A 5 5 o=1 a=NR
+T 607-A 6 5 o=2 a=NR cp
+T 608-A 7 5 a=NR tz

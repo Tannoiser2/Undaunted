@@ -1,0 +1,134 @@
+# codice cover [edificio: copertura_edificio difesa_strutturale] [imp] [nome]  -- da TTS (immagine tile 3500px)
+# A (città attuale, 72)
+f0 108-A 1
+f1 110-A 1
+f2 111-A 1
+f3 203-A 1
+f4 205-A 0
+f5 207-A 0
+f6 208-A 1
+f7 209-A 1
+f8 211-A 1
+f9 305-A 1
+f10 306-A 0
+f11 307-A 1
+f12 406-A 0
+f13 408-A 1
+f14 409-A 0
+f15 410-A 1
+f16 502-A 1
+f17 506-A 1
+f18 507-A 0
+f19 508-A 0
+f20 510-A 1
+f21 602-A 0
+f22 605-A 1
+f23 608-A 1
+f24 610-A 0
+f25 702-A 0
+f26 705-A 0
+f27 706-A 1
+f28 707-A 1
+f29 708-A 0
+f30 803-A 1
+f31 806-A 0
+f32 807-A 0
+f33 103-A 1 E 3 8 imp School No. 6
+f34 104-A 1 E 2 7 imp
+f35 105-A 1 E 2 7 imp
+f36 106-A 1 E 2 7 imp
+f37 107-A 1 E 3 8 imp The Milk House
+f38 109-A 1 E 3 8 imp
+f39 204-A 1 E 3 8 imp The Voentorg
+f40 206-A 0
+f41 210-A 1 E 2 7 imp
+f42 301-A 1 E 2 7 imp
+f43 302-A 1
+f44 303-A 1 E 3 8 imp Metalworkers' House
+f45 304-A 1
+f46 308-A 1 E 2 7 imp
+f47 309-A 1 E 2 7 imp
+f48 310-A 1 E 3 8 imp School No. 38
+f49 401-A 1 E 3 8 imp
+f50 402-A 1
+f51 403-A 0
+f52 404-A 1
+f53 405-A 1 E 3 8 imp Zabolotny's House
+f54 407-A 1 E 3 8 imp Pavlov's House
+f55 411-A 1 E 3 8 imp L-Shaped House
+f56 501-A 1 E 3 8 imp
+f57 503-A 1
+f58 504-A 0
+f59 505-A 1
+f60 509-A 0
+f61 603-A 1 E 3 8 imp Waterworks
+f62 604-A 1 E 3 8 imp Waterworks
+f63 606-A 1 E 2 7 imp
+f64 607-A 1 E 3 8 imp Grudinin's Steam Mill
+f65 609-A 1 E 3 8 imp Railway Workers' House
+f66 701-A 1 E 3 8 imp Brewery
+f67 703-A 1 E 3 8 imp Power Plant
+f68 704-A 1 E 3 8 imp Power Plant
+f69 802-A 1 E 2 7 imp Locomotive Depot
+f70 804-A 1 E 2 7 imp 13th Guards Command Post
+f71 805-A 0
+# B/C (città trasformata) da immagini "altre"
+# F n = copertura da fortificazione (per chi controlla la tessera)
+b0 206-B 0 F 2
+b1 210-B 1
+b2 301-B 1
+b3 302-B 1 F 2
+b4 304-B 1 F 2
+b5 308-B 1
+b6 309-B 1
+b7 401-B 1 E 2 7 imp
+b8 402-B 1 F 2
+b9 403-B 0 F 2
+b10 404-B 1 F 2
+b11 405-B 1 E 2 7 imp Zabolotny's House
+b12 411-B 1 E 2 7 imp L-Shaped House
+b13 509-B 0 F 2
+b14 505-B 1 F 2
+b15 504-B 0 F 2
+b16 503-B 1 F 2
+b17 501-B 1 E 2 7 imp
+b18 603-B 1 E 2 7 imp Waterworks
+b19 604-B 1 E 2 7 imp Waterworks
+b20 606-B 1
+b21 607-B 1 E 2 7 imp Grudinin's Steam Mill
+b22 609-B 1 E 2 7 imp Railway Workers' House
+b23 701-B 1 E 2 7 imp Brewery
+b24 703-B 1 E 2 7 imp Power Plant
+b25 704-B 1 E 2 7 imp Power Plant
+b26 802-B 1
+b27 804-B 1
+b28 805-B 0 F 2
+b29 104-B 1
+b30 106-B 1
+b31 105-B 1
+b32 303-B 1 E 2 7 imp Metalworkers' House
+b33 303-C 1
+b34 204-B 1 E 2 7 imp The Voentorg
+b35 204-C 1
+b36 407-B 1 E 2 7 imp Pavlov's House
+b37 310-B 1 E 2 7 imp School No. 38
+b38 310-C 1
+# da png (p = indice in png_sq.json)
+p1 109-C 1
+p2 107-C 1
+p3 103-C 1
+p4 405-C 1
+p5 407-C 1
+p6 401-C 1
+p7 411-C 1
+p8 501-C 1
+p9 603-C 1
+p10 604-C 1
+p11 607-C 1
+p12 609-C 1
+p13 701-C 1
+p14 703-C 1
+p15 704-C 1
+p16 103-B 1 E 2 7 imp School No. 6
+p17 107-B 1 E 2 7 imp The Milk House
+p18 109-B 1 E 2 7 imp

@@ -1,0 +1,355 @@
+# Schede scenario dai libri (G = libro tedesco, S = libro sovietico). Testo regole in inglese originale abbreviato.
+# Campi: unlock, remove(fine scenario), fortify, setup, special, intel(segreto), obj G, obj S, ini, supply, deck, area, next: stato -> vittoria S / vittoria G
+@G #011 9 JANUARY SQUARE - 27 SEPTEMBER 1942
+obj G: Control 4 objective points
+obj S: Control 4 objective points
+ini: S
+supply: 1 Platoon Sergeant, 1 Squad Leader A, 1 Squad Leader B, 5 Rifleman A, 5 Rifleman B, 3 Scout A, 3 Scout B, 3 Machine Gunner A, 3 Machine Gunner B, 10 Fog of War
+deck: 1 Platoon Sergeant, 1 Squad Leader A, 1 Squad Leader B, 1 Rifleman A, 1 Rifleman B, 1 Scout A, 1 Scout B, 1 Machine Gunner A, 1 Machine Gunner B, 2 Fog of War
+area: 9 January Square
+next: 1a -> 2a / 2b
+@G #021 TAKE AIM - 29 SEPTEMBER 1942
+unlock: G-L-037..G-L-039
+special: Every time the German sniper inflicts a casualty, you gain 1 mission point. If you win, immediately upgrade the Sniper who scored the fifth mission point (in addition to normal upgrades).
+obj G: Gain 5 mission points
+obj S: Control 4 objective points
+ini: S
+supply: all
+deck: baseline + 1 Sniper
+next: 2a -> 3a / 3b
+@G #022 TAKE AIM - 29 SEPTEMBER 1942
+special: Every time the Soviet sniper inflicts a casualty, the Soviets gain 1 mission point. If you win, upgrade an additional soldier during the upgrade phase.
+obj G: Control 4 objective points
+obj S: Gain 5 mission points
+ini: G
+supply: all
+deck: baseline
+next: 2b -> 3c / 3d
+@G #031 DEFEND THE LIGHTHOUSES - 1 OCTOBER 1942
+unlock: G-L-040..G-L-041
+remove: G-L-040..G-L-041
+special: At the start of the Soviets' turn, for each tile with (a) a mission marker, (b) a Soviet Riflemen counter, and (c) no German combat counters, place 1 mission point on that tile. The Soviets count as controlling all mission points on tiles. At the start of your turn, for each tile with (a) one or more mission points and (b) a German Riflemen counter, take 1 mission point from that tile and place it in front of you. You count as having all mission points in front of you.
+obj G: Gain 3 mission points
+obj S: Control 12 mission points
+ini: G
+supply: all
+deck: baseline + 2 Bomber
+area: 9 January Square
+next: 3a -> 4a / 4b ; 3b -> 4a / 4b
+@G #032 DEFEND THE LIGHTHOUSES - 1 OCTOBER 1942
+unlock: G-L-037..G-L-039
+special: At the start of your turn, for each tile with (a) a mission marker, (b) a German Riflemen counter, and (c) no Soviet combat counters, place 1 mission point on that tile. You count as controlling all mission points on tiles. At the start of the Soviets' turn, for each tile with (a) one or more mission points and (b) a Soviet Riflemen counter, the Soviets take 1 mission point from that tile and place it in front of them. The Soviets count as having all the mission points in front of them.
+obj G: Control 12 mission points
+obj S: Gain 3 mission points
+ini: S
+supply: all
+deck: baseline
+area: 9 January Square
+next: 3c -> 4c / 4d ; 3d -> 4c / 4d
+@G #041 CALL IN THE ENGINEERS - 7 OCTOBER 1942
+unlock: G-L-043..G-L-048
+special: When a Soviet Engineer damages a building on a tile that is scouted or controlled by you, they gain 1 mission point.
+obj G: Rout Soviet Engineer A and Soviet Engineer B
+obj S: Gain 3 mission points
+ini: G
+supply: all except Sniper
+deck: baseline + 1 Engineer A + 1 Engineer B
+next: 4a -> 5a / 5b ; 4c -> 5a / 5b
+@G #042 CALL IN THE ENGINEERS - 7 OCTOBER 1942
+unlock: G-L-043..G-L-048
+fortify: choose 302,304,403,404 ; starts controlled by you
+special: When a German Engineer damages a building on a tile that is scouted or controlled by the Soviets, you gain 1 mission point.
+obj G: Gain 3 mission points
+obj S: Rout German Engineer A and German Engineer B
+ini: S
+supply: all except Sniper
+deck: baseline + 1 Engineer A + 1 Engineer B
+next: 4b -> 5c / 5d ; 4d -> 5c / 5d
+@G #051 THE SOUTHERN REACH - 8 OCTOBER 1942
+unlock: G-L-042
+remove: G-L-042
+obj G: Control 5 objective points
+obj S: Control 5 objective points
+ini: G
+supply: all
+deck: baseline
+area: Southern Reach
+next: 5a -> 6a / 6b
+@G #052 THE SOUTHERN REACH - 8 OCTOBER 1942
+fortify: 402
+setup: During setup, choose one Engineer card. It starts in your deck. Place the matching combat counter on tile 402.
+obj G: Control 5 objective points
+obj S: Control 5 objective points
+ini: S
+supply: all
+deck: baseline
+area: Southern Reach
+next: 5b -> 6a / 6b
+@G #053 THE SOUTHERN REACH - 8 OCTOBER 1942
+unlock: G-L-042
+remove: G-L-042
+obj G: Control 5 objective points
+obj S: Control 5 objective points
+ini: G
+supply: all
+deck: baseline
+area: Southern Reach
+next: 5c -> 6c / 6d
+@G #054 THE SOUTHERN REACH - 8 OCTOBER 1942
+fortify: 402
+setup: During setup, choose one Engineer card. It starts in your deck. Place the matching combat counter on tile 402.
+obj G: Control 5 objective points
+obj S: Control 5 objective points
+ini: S
+supply: all
+deck: baseline
+area: Southern Reach
+next: 5d -> 6c / 6d
+@G #061 AMBUSH - 12 OCTOBER 1942
+unlock: G-L-049..G-L-054
+obj G: Panzer III S or Panzer IV S are on the tile with the mission marker
+obj S: Rout Panzer III S and Panzer IV S
+ini: S
+supply: all
+deck: baseline + 1 Panzer III S + 1 Panzer IV S
+next: 6a -> 7a / 7b ; 6b -> 7c / 7d ; 6c -> 7e / 7f ; 6d -> 7g / 7h
+@G #071 WE CAN'T WAIT FOR THE TANKS - 17 OCTOBER 1942
+special: Every time the Soviets inflict a casualty, they gain 1 mission point.
+obj G: Control 3 objective points
+obj S: Gain 10 mission points
+ini: S
+supply: all except Panzer III S, Panzer IV S
+deck: baseline
+area: Northern Reach
+next: 7a -> 8a / 8e ; 7c -> 8b / 8f ; 7e -> 8c / 8g ; 7g -> 8d / 8h
+@G #072 TANK SUPPORT - 17 OCTOBER 1942
+special: Every time the Soviets inflict a casualty, they gain 1 mission point.
+obj G: Control 3 objective points
+obj S: Gain 10 mission points
+ini: S
+supply: all
+deck: baseline + 1 Panzer III S + 1 Panzer IV S
+area: Northern Reach
+next: 7b -> 8a / 8e ; 7d -> 8b / 8f ; 7f -> 8c / 8g ; 7h -> 8d / 8h
+@G #081 THE REAR GUARD - 20 OCTOBER 1942
+unlock: G-L-057..G-L-071
+special: At the start of your turn, for each tile with (a) a mission marker, (b) a German combat counter, and (c) no Soviet combat counters, place 1 mission point on that tile. You control all mission points on the board.
+obj G: Control 7 mission points and have a combat counter on both tiles with an escape marker
+obj S: Control a tile with a mission marker or rout all German combat counters. Routing just German Riflemen C does not trigger a Full Rout
+ini: S
+supply: Platoon Sergeant, Squad Leader C, Rifleman C, Scout C, Machine Gunner C, Engineer C, Fog of War
+deck: 1 Platoon Sergeant, 1 Squad Leader C, 1 Rifleman C, 1 Scout C, 1 Machine Gunner C, 1 Engineer C, 2 Fog of War, 1 Low Morale
+next: 8a -> 9a / 9b ; 8b -> 9e / 9f ; 8c -> 9i / 9j ; 8d -> 9m / 9n
+@G #082 SEND IN THE REINFORCEMENTS - 20 OCTOBER 1942
+unlock: G-L-072
+remove: G-L-072
+obj G: Rout any two of the following: Riflemen C, Scouts C, Machine Gunners C. Routing just Soviet Riflemen C does not trigger a Full Rout
+obj S: Any two of the following are on the tile with the mission marker: Riflemen C, Scouts C, Machine Gunners C
+ini: S
+supply: all
+deck: baseline
+next: 8e -> 9c / 9d ; 8f -> 9g / 9h ; 8g -> 9k / 9l ; 8h -> 9o / 9p
+@G #091 THE NORTHERN REACH - 24 OCTOBER 1942
+unlock: G-L-072
+remove: G-L-072
+intel: After playing and resolving your Platoon Sergeant, you may immediately announce that you are Flanking. When you do, end your turn and extend the area by adding the tiles and tokens shown under entry 500. Tell the Soviet player to read entry 446 in their scenario book. Add any cards in your available pool that were set aside during setup to your supply. Remove the Bomber card. Add 1 Rifleman B and 1 Scout B to your deck. Shuffle your discard pile into your deck. Your objective is now to control 10 objective points. When you would place the combat counters for Snipers, Panzer III S, or Panzer IV S, you must place them on the same tile as Riflemen B. Soviets continue play as normal.
+obj G: Control 6 objective points
+obj S: Control 10 objective points
+ini: G
+supply: Platoon Sergeant, Squad Leader A, Squad Leader C, Bomber, Rifleman A, Rifleman C, Scout A, Scout C, Machine Gunner A, Machine Gunner C, Engineer A, Engineer C, Fog of War
+deck: 1 Platoon Sergeant, 1 Squad Leader A, 1 Squad Leader C, 1 Bomber, 1 Rifleman A, 1 Rifleman C, 1 Scout A, 1 Scout C, 2 Fog of War, Low Morale
+area: Northern Reach
+next: 9a -> R-21 / R-29 ; 9b -> R-22 / R-17 ; 9e -> R-23 / R-30 ; 9f -> R-24 / R-18 ; 9i -> R-25 / R-31 ; 9j -> R-26 / R-19 ; 9m -> R-27 / R-32 ; 9n -> R-28 / R-20
+@G #092 THE NORTHERN REACH - 24 OCTOBER 1942
+obj G: Control 10 objective points
+obj S: Control 6 objective points
+ini: S
+supply: all
+deck: baseline
+area: Northern Reach
+next: 9c -> R-01 / R-05 ; 9d -> R-13 / R-06 ; 9g -> R-02 / R-07 ; 9h -> R-14 / R-08 ; 9k -> R-03 / R-09 ; 9l -> R-15 / R-10 ; 9o -> R-04 / R-11 ; 9p -> R-16 / R-12
+@G #101 RECONNAISSANCE - 1 NOVEMBER 1942
+special: The Soviets may take an action with any unit on the same tile as the mission marker to gain 1 mission point.
+obj G: Rout two Soviet units. Routing just Soviet Riflemen A does not trigger a Full Rout
+obj S: Gain 7 mission points and have two combat counters on the tile with the escape marker
+ini: S
+supply: all
+deck: 1 Platoon Sergeant, 1 Squad Leader A, 1 Squad Leader B, 1 Rifleman A, 1 Rifleman B, 1 Machine Gunner A, 1 Machine Gunner B, 2 Fog of War
+next: 10a -> 11a / 11b ; 10b -> 11c / 11d ; 10c -> 11a / 11b ; 10d -> 11a / 11b ; 10e -> 11c / 11d ; 10f -> 11c / 11d ; 10g -> 11e / 11f ; 10h -> 11e / 11f ; 10j -> 11e / 11f ; 10m -> 11g / 11h ; 10n -> 11g / 11h ; 10p -> 11g / 11h
+@G #102 RECONNAISSANCE - 1 NOVEMBER 1942
+special: You may take an action with any unit on the same tile as the mission marker to gain 1 mission point.
+obj G: Gain 7 mission points and have two combat counters on the tile with the escape marker
+obj S: Rout two German units. Routing just German Riflemen A does not trigger a Full Rout
+ini: G
+supply: Squad Leader A, Rifleman A, Scout A, Machine Gunner A, Fog of War
+deck: 1 Squad Leader A, 2 Rifleman A, 2 Scout A, 2 Machine Gunner A, 2 Fog of War
+next: 10i -> 11i / 11j ; 10k -> 11i / 11j ; 10l -> 11i / 11j ; 10o -> 11k / 11l ; 10q -> 11k / 11l ; 10r -> 11k / 11l ; 10s -> 11m / 11n ; 10t -> 11m / 11n ; 10u -> 11o / 11p ; 10v -> 11m / 11n ; 10w -> 11o / 11p ; 10x -> 11o / 11p
+@G #111 BREAKTHROUGH - 3 NOVEMBER 1942
+unlock: G-L-077..G-L-086
+obj G: Rout any two of the following: KV-1 T, T-34 T, T-34/76 mod T
+obj S: Have a vehicle combat counter on the tile with the mission marker
+ini: S
+supply: all
+deck: baseline + 1 Tank Commander T + 1 StuG T + 1 Panzer III T + 1 Panzer IV T
+next: 11a -> 12a / 12b ; 11b -> 12a / 12b ; 11c -> 12c / 12d ; 11d -> 12c / 12d ; 11e -> 12e / 12f ; 11f -> 12e / 12f ; 11g -> 12g / 12h ; 11h -> 12g / 12h
+@G #112 FIND A WAY IN - 3 NOVEMBER 1942
+unlock: G-L-088..G-L-095
+remove: Bomber
+fortify: choose 503,505 ; starts controlled by you
+special: Every time the Soviets inflict a casualty, they gain 1 mission point. Removing a German Bomber card does not give the Soviets a mission point. If you win, note the two tiles with objective points you control as 'tunnels found' in your Campaign Record.
+intel: If a German unit ever reaches tile 701, immediately unlock G-L-096 to G-L-098 (three cards). Take one of those cards into your hand and place the other two in your discard pile. Place the Sharpshooters counter on tile 701. Then continue your turn.
+obj G: Control 2 objective points
+obj S: Gain 12 mission points
+ini: G
+supply: all
+deck: baseline + 3 Bomber + 1 Romanian
+next: 11k -> 12k / 12l ; 11l -> 12k / 12l ; 11m -> 12m / 12n ; 11n -> 12m / 12n ; 11o -> 12o / 12p ; 11p -> 12o / 12p
+@G #113 FIND A WAY IN - 3 NOVEMBER 1942
+unlock: G-L-088..G-L-095
+remove: Bomber
+fortify: choose 304,403,404 ; starts controlled by you
+special: Every time the Soviets inflict a casualty, they gain 1 mission point. Removing a German Bomber card does not give the Soviets a mission point. If you win, note the two tiles with objective points you control as 'tunnels found' in your Campaign Record.
+intel: If a German unit ever reaches tile 701, immediately unlock G-L-096 to G-L-098 (three cards). Take one of those cards into your hand and place the other two in your discard pile. Place the Sharpshooters counter on tile 701. Then continue your turn.
+obj G: Control 2 objective points
+obj S: Gain 12 mission points
+ini: G
+supply: all
+deck: baseline + 3 Bomber + 1 Romanian
+next: 11i -> 12i / 12j ; 11j -> 12i / 12j
+@G #121 THE STRONGHOLD - 4 NOVEMBER 1942
+fortify: 206
+special: Every time a player routs a Squad T tank, they gain 1 mission point.
+obj G: Control 10 objective or mission points in any combination
+obj S: Control 6 objective or mission points in any combination
+ini: S
+supply: all
+deck: baseline + all Squad T cards
+area: German Headquarters
+next: 12a -> END-A / 13b ; 12c -> 13c / 13d ; 12e -> 13e / 13f ; 12g -> 13g / 13h
+@G #122 THE STRONGHOLD - 4 NOVEMBER 1942
+fortify: 206
+special: Every time a player routs a Squad T tank, they gain 1 mission point.
+obj G: Control 10 objective or mission points in any combination
+obj S: Control 6 objective or mission points in any combination
+ini: S
+supply: all
+deck: baseline + all Squad T cards
+area: German Headquarters
+next: 12b -> END-A / 13b ; 12d -> 13c / 13d ; 12f -> 13e / 13f ; 12h -> 13g / 13h
+@G #123 RATTENKRIEG - 4 NOVEMBER 1942
+obj G: Control 6 objective points
+obj S: Control 10 objective points
+ini: G
+supply: all
+deck: baseline + 2 Romanian
+area: Soviet Headquarters
+next: 12i -> 13i / 13j ; 12k -> 13k / 13l ; 12m -> 13m / 13n ; 12o -> 13o / END-B
+@G #124 RATTENKRIEG - 4 NOVEMBER 1942
+setup: Find the tiles listed as 'tunnels found' in your Campaign Record. You control those tiles. On one of those tiles, place your Riflemen A, Scouts A, and Romanians combat counters. On the other tile, place your Riflemen B and Scouts B combat counters.
+obj G: Control 6 objective points
+obj S: Control 10 objective points
+ini: G
+supply: all
+deck: baseline + 2 Romanian
+area: Soviet Headquarters
+next: 12j -> 13i / 13j ; 12l -> 13k / 13l ; 12n -> 13m / 13n ; 12p -> 13o / END-B
+@G #131 FIND A WAY IN - 11 NOVEMBER 1942
+unlock: G-L-088..G-L-095
+remove: Bomber
+fortify: choose 503,505 ; starts controlled by you
+special: Every time the Soviets inflict a casualty, they gain 1 mission point. Removing a German Bomber card does not give the Soviets a mission point. If you win, note the two tiles with objective points you control as 'tunnels found' in your Campaign Record.
+intel: If a German unit ever reaches tile 701, immediately unlock G-L-096 to G-L-098 (three cards). Take one of those cards into your hand and place the other two in your discard pile. Place the Sharpshooters counter on tile 701. Then continue your turn.
+obj G: Control 2 objective points
+obj S: Gain 12 mission points
+ini: G
+supply: all
+deck: baseline + 3 Bomber + 1 Romanian
+next: 13g -> 14k / 14l ; 13h -> 14m / 14n
+@G #132 FIND A WAY IN - 11 NOVEMBER 1942
+unlock: G-L-088..G-L-095
+remove: Bomber
+fortify: choose 304,403,404 ; starts controlled by you
+special: Every time the Soviets inflict a casualty, they gain 1 mission point. Removing a German Bomber card does not give the Soviets a mission point. If you win, note the two tiles with objective points you control as 'tunnels found' in your Campaign Record.
+intel: If a German unit ever reaches tile 701, immediately unlock G-L-096 to G-L-098 (three cards). Take one of those cards into your hand and place the other two in your discard pile. Place the Sharpshooters counter on tile 701. Then continue your turn.
+obj G: Control 2 objective points
+obj S: Gain 12 mission points
+ini: G
+supply: all
+deck: baseline + 3 Bomber + 1 Romanian
+next: 13b -> 14a / 14b ; 13c -> 14c / 14d ; 13d -> 14e / 14f ; 13e -> 14g / 14h ; 13f -> 14i / 14j
+@G #133 BREAKTHROUGH - 11 NOVEMBER 1942
+unlock: G-L-077..G-L-086
+obj G: Rout any two of the following: KV-1 T, T-34 T, T-34/76 mod T
+obj S: Have a vehicle combat counter on the tile with the mission marker
+ini: S
+supply: all
+deck: baseline + 1 Tank Commander T + 1 StuG T + 1 Panzer III T + 1 Panzer IV T
+next: 13i -> 14o / 14p ; 13j -> 14q / 14r ; 13k -> 14s / 14t ; 13l -> 14u / 14v ; 13m -> 14w / 14x ; 13n -> 14y / 14z ; 13o -> 14aa / 14ab
+@G #141 RATTENKRIEG - 12 NOVEMBER 1942
+obj G: Control 6 objective points
+obj S: Control 10 objective points
+ini: G
+supply: all
+deck: baseline + 2 Romanian
+area: Soviet Headquarters
+next: 14a -> 15a / 15b ; 14c -> 15c / 15d ; 14e -> 15e / 15f ; 14g -> END-F / 15h ; 14i -> 15i / 15j ; 14k -> END-G / 15l ; 14m -> 15m / 15n
+@G #142 RATTENKRIEG - 12 NOVEMBER 1942
+setup: Find the tiles listed as 'tunnels found' in your Campaign Record. You control those tiles. On one of those tiles, place your Riflemen A, Scouts A, and Romanians combat counters. On the other tile, place your Riflemen B and Scouts B combat counters.
+obj G: Control 6 objective points
+obj S: Control 10 objective points
+ini: G
+supply: all
+deck: baseline + 2 Romanian
+area: Soviet Headquarters
+next: 14b -> END-C / 15b ; 14d -> END-E / 15d ; 14f -> 15e / 15f ; 14h -> END-F / 15h ; 14j -> 15i / 15j ; 14l -> END-G / 15l ; 14n -> 15m / 15n
+@G #143 THE STRONGHOLD - 12 NOVEMBER 1942
+fortify: 206
+special: Every time a player routs a Squad T tank, they gain 1 mission point.
+obj G: Control 10 objective or mission points in any combination
+obj S: Control 6 objective or mission points in any combination
+ini: S
+supply: all
+deck: baseline + all Squad T cards
+area: German Headquarters
+next: 14o -> 15o / 15p ; 14q -> 15q / END-H ; 14s -> 15s / 15t ; 14u -> 15u / END-I ; 14w -> 15w / 15x ; 14y -> 15y / END-J ; 14aa -> 15aa / END-D
+@G #144 THE STRONGHOLD - 12 NOVEMBER 1942
+fortify: 206
+special: Every time a player routs a Squad T tank, they gain 1 mission point.
+obj G: Control 10 objective or mission points in any combination
+obj S: Control 6 objective or mission points in any combination
+ini: S
+supply: all
+deck: baseline + all Squad T cards
+area: German Headquarters
+next: 14p -> 15o / 15p ; 14r -> 15q / END-H ; 14t -> 15s / 15t ; 14v -> 15u / END-I ; 14x -> 15w / 15x ; 14z -> 15y / END-J ; 14ab -> 15aa / END-D
+@G #151 ONE SHALL STAND, ONE SHALL FALL - 19 NOVEMBER 1942
+# anche #152 (in #151 si ha anche l'Area di raccolta)
+setup: Unlock G-L-100 to G-L-105 (Deployment cards: 100=9 January Square, 101=Northern Reach, 102=Southern Reach, 103=German HQ, 104=Soviet HQ, 105=Staging Area). Keep those of areas you control (+ Staging Area in #151). For each, control marker on its Command Post and scouted marker on every other tile of that area. Assign one soldier card of every unit you have to an area (secretly); place its counter on the Command Post (vehicles on the Tank Deployment Zone).
+special: When a unit is routed, it is removed from the board and placed in front of the opposing player. You cannot Bolster cards corresponding to units that have been routed. When you rout an enemy combat counter, gain 1 mission point. Routing both of your opponent's Riflemen does not trigger a Full Rout.
+obj G: Control 14 objective or mission points in any combination
+obj S: Control 14 objective or mission points in any combination
+ini: G
+supply: all
+deck: 1 Platoon Sergeant, 1 Squad Leader A, 1 Squad Leader B, 1 Tank Commander T, 1 Platoon Guide, 2 Rifleman A, 2 Rifleman B, 2 Scout A, 2 Scout B, 1 card from every other unit in your supply
+next: 15f -> END-K / END-L ; 15j -> END-K / END-L ; 15n -> END-K / END-L ; 15q -> END-K / END-L ; 15u -> END-K / END-L ; 15y -> END-K / END-L ; * -> END-M / END-N
+# ---- libro sovietico: solo i campi propri dei sovietici (sblocchi, fortificazioni, informazioni segrete, rifornimento, mazzo)
+@S #011
+supply: 1 Platoon Sergeant, 1 Squad Leader A, 1 Squad Leader B, 5 Rifleman A, 5 Rifleman B, 3 Scout A, 3 Scout B, 3 Machine Gunner A, 3 Machine Gunner B, 10 Fog of War
+deck: 1 Platoon Sergeant, 1 Squad Leader A, 1 Squad Leader B, 1 Rifleman A, 1 Rifleman B, 1 Scout A, 1 Scout B, 1 Machine Gunner A, 1 Machine Gunner B, 2 Fog of War
+@S #021
+supply: all
+deck: baseline
+@S #022
+unlock: S-L-037..S-L-039
+special: If you win, immediately upgrade the Sniper who scored the fifth mission point (in addition to normal upgrades).
+supply: all
+deck: baseline + 1 Sniper
+@S #031
+unlock: S-L-037..S-L-039
+supply: all
+deck: baseline
+@S #032
+unlock: S-L-040..S-L-042
+remove: S-L-040..S-L-042
+supply: all
+deck: baseline + 3 Artillery
