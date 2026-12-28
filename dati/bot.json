@@ -2144,6 +2144,10438 @@
 "fa": "attacca"
 }
 ]
+},
+{
+"n": "52A",
+"tipo": "fu",
+"us": [],
+"ge": [],
+"it": [
+1,
+2
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "ob_nemico_qui"
+},
+{
+"se": "sicura+non_contr_nemico",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"valore",
+"copertura",
+"men_nemici"
+]
+],
+[
+"nc",
+[
+"valore",
+"men_nemici",
+"scoperta"
+]
+],
+[
+[
+"minacciato",
+"nc"
+],
+[
+"lontano_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "54A",
+"tipo": "fu",
+"us": [],
+"ge": [],
+"it": [
+8
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "contr_ob_nemico"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"valore",
+"men_amici"
+]
+],
+[
+"nc",
+[
+"men_nemici",
+"valore"
+]
+],
+[
+[
+"minacciato",
+"nc"
+],
+[
+"lontano_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "53A",
+"tipo": "fu",
+"us": [],
+"ge": [],
+"it": [
+5
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 8,
+"chi": "fronte"
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"nemico",
+[
+"vicino_uscita",
+"pericoloso"
+]
+],
+[
+[
+"nemico"
+],
+[
+"vicino_uscita",
+"copertura"
+]
+]
+]
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"nemico",
+[
+"vicino_uscita",
+"pericoloso"
+]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"vicino_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "55",
+"tipo": "fu",
+"us": [],
+"ge": [],
+"it": [
+10
+],
+"linee": [
+{
+"se": "danno4",
+"fa": "cambia",
+"lato": "des",
+"raggio": 1,
+"poi": 1
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "ob_nemico_qui"
+},
+{
+"se": "sicura",
+"fa": "conduci",
+"voci": [
+[
+"minacciato",
+[
+"men_amici",
+"vicino_uscita"
+]
+],
+[
+"ob",
+[
+"men_amici",
+"vicino_uscita"
+]
+],
+[
+[
+"minacciato",
+"ob"
+],
+[
+"copertura",
+"vicino_uscita"
+]
+]
+]
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"men_amici",
+"vicino_uscita"
+]
+],
+[
+"ob",
+[
+"men_amici",
+"vicino_uscita"
+]
+],
+[
+[
+"minacciato",
+"ob"
+],
+[
+"copertura",
+"vicino_uscita"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "54B",
+"tipo": "fu",
+"us": [],
+"ge": [],
+"it": [
+11
+],
+"linee": [
+{
+"se": "piedi_o_danno3",
+"fa": "sali",
+"posto": 0,
+"raggio": 1
+},
+{
+"se": "danno4",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 2
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+"nemico",
+[
+"men_amici",
+"vicino_uscita"
+]
+],
+[
+[
+"nemico"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "53B",
+"tipo": "fu",
+"us": [],
+"ge": [],
+"it": [
+7
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"chi": "es"
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+"es_nem",
+[]
+],
+[
+[
+"es_nem"
+],
+[
+"vicino:4B"
+]
+]
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "attacca",
+"per": true,
+"chi": "es"
+}
+]
+},
+{
+"n": "52B",
+"tipo": "fu",
+"us": [],
+"ge": [],
+"it": [
+4,
+6
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 2
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "ob_nemico_qui"
+},
+{
+"se": "sicura",
+"fa": "conduci",
+"voci": [
+[
+"minacciato",
+[
+"valore"
+]
+],
+[
+"nc",
+[
+"valore",
+"men_nemici"
+]
+],
+[
+[
+"minacciato",
+"nc"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"valore"
+]
+],
+[
+"nc",
+[
+"valore",
+"men_nemici"
+]
+],
+[
+[
+"minacciato",
+"nc"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "56A",
+"tipo": "fu",
+"us": [],
+"ge": [],
+"it": [
+9
+],
+"linee": [
+{
+"fa": "fuggi"
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+[
+"uscita"
+],
+[
+"men_nemici",
+"copertura"
+]
+]
+]
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "56A",
+"tipo": "pi",
+"us": [],
+"ge": [],
+"it": [
+9
+],
+"linee": [
+{
+"fa": "fuggi"
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+[
+"uscita"
+],
+[
+"men_nemici",
+"copertura"
+]
+]
+]
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "23A",
+"tipo": "fu",
+"us": [],
+"ge": [],
+"it": [
+201
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"fa": "balza"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "ob_nemico_qui"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 5
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"minacciato@20B",
+[
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+"nc@20B",
+[
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+"ob@20B",
+[
+"vicino:20B",
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+[
+"20B"
+],
+[]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "23B",
+"tipo": "fu",
+"us": [],
+"ge": [],
+"it": [
+202
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"se": "ob_nemico_qui"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"chi": "dem"
+},
+{
+"se": "non_obiettivo",
+"fa": "conduci",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[
+"liscia"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "57A",
+"tipo": "es",
+"us": [],
+"ge": [],
+"it": [
+1
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"vicino:geniere",
+"copertura"
+]
+],
+[
+"ne",
+[
+"nemico",
+"esplorata_nemico",
+"vicino:geniere",
+"copertura"
+]
+],
+[
+[
+"minacciato",
+"ne"
+],
+[
+"esplorata",
+"liscia",
+"nemico",
+"vicino:geniere",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "57B",
+"tipo": "es",
+"us": [],
+"ge": [],
+"it": [
+2
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"vicino:geniere",
+"copertura"
+]
+],
+[
+"ne",
+[
+"nemico",
+"esplorata_nemico",
+"vicino:geniere",
+"copertura"
+]
+],
+[
+[
+"minacciato",
+"ne"
+],
+[
+"esplorata",
+"liscia",
+"nemico",
+"vicino:geniere",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "58A",
+"tipo": "es",
+"us": [],
+"ge": [],
+"it": [
+3
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"vei_nem",
+[
+"copertura"
+]
+],
+[
+[
+"vei_nem"
+],
+[
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "58B",
+"tipo": "es",
+"us": [],
+"ge": [],
+"it": [
+5
+],
+"linee": [
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 8,
+"chi": "fronte"
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"nemico",
+[
+"vicino_uscita",
+"pericoloso"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"nemico",
+[
+"vicino_uscita",
+"pericoloso"
+]
+],
+[
+[
+"nemico"
+],
+[
+"vicino_uscita",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "59",
+"tipo": "es",
+"us": [],
+"ge": [],
+"it": [
+6
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "camionetta+danno4",
+"fa": "esci",
+"poi": 3
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"ne",
+[
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"copertura"
+]
+],
+[
+"ne",
+[
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "60A",
+"tipo": "es",
+"us": [],
+"ge": [],
+"it": [
+7
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 2
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"chi": "es"
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"es_nem",
+[]
+],
+[
+[
+"es_nem"
+],
+[
+"vicino:4B"
+]
+]
+]
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"es_nem",
+[]
+],
+[
+[
+"es_nem"
+],
+[
+"vicino:4B"
+]
+]
+],
+"via": [
+"esplorata",
+"vicino:4B",
+"liscia"
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca",
+"per": true,
+"chi": "es"
+}
+}
+]
+},
+{
+"n": "60B",
+"tipo": "es",
+"us": [],
+"ge": [],
+"it": [
+8
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"valore"
+]
+],
+[
+"ne",
+[
+"valore"
+]
+],
+[
+[
+"minacciato",
+"ne"
+],
+[
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "61",
+"tipo": "es",
+"us": [],
+"ge": [],
+"it": [
+9
+],
+"linee": [
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"copertura"
+]
+},
+{
+"fa": "ricognizione"
+},
+{
+"se": "piedi_o_danno3",
+"fa": "muovi",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"copertura"
+],
+"scendi": true
+},
+{
+"se": "a_piedi",
+"fa": "sali_su",
+"v": "v_camionetta",
+"posto": 0,
+"raggio": 2
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+],
+"come": [
+"camionetta0",
+"fu"
+]
+},
+{
+"n": "62",
+"tipo": "es",
+"us": [],
+"ge": [],
+"it": [
+10
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "danno4",
+"fa": "cambia",
+"lato": "des",
+"raggio": 1,
+"poi": 5
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"vei_nem",
+[
+"avanti"
+]
+],
+[
+[
+"vei_nem"
+],
+[
+"nemico",
+"esplorata_nemico"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"se": "a_piedi+sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"esplorata"
+]
+],
+[
+"ne",
+[
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "63",
+"tipo": "es",
+"us": [],
+"ge": [],
+"it": [
+11
+],
+"linee": [
+{
+"se": "piedi_o_danno3",
+"fa": "sali",
+"posto": 2,
+"raggio": 2
+},
+{
+"fa": "ricognizione"
+},
+{
+"se": "danno4",
+"fa": "cambia",
+"lato": "des",
+"raggio": 2,
+"poi": 5
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"nem_av",
+[
+"pericoloso"
+]
+],
+[
+[
+"nem_av"
+],
+[
+"liscia",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"esplorata",
+"vicino_nemico",
+"esplorata_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "24A",
+"tipo": "es",
+"us": [],
+"ge": [],
+"it": [
+201
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8,
+"se": "leggero2"
+},
+{
+"se": "sicura+ne_esistono",
+"fa": "muovi",
+"voci": [
+[
+"ne",
+[
+"valore",
+"men_nemici",
+"vicino_miei",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"men_nemici",
+"vicino_miei",
+"copertura"
+]
+]
+],
+"via": [
+"valore",
+"men_nemici",
+"vicino_miei",
+"copertura"
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "25",
+"tipo": "es",
+"us": [],
+"ge": [],
+"it": [
+202
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"se": "no_strada",
+"fa": "naviga",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[
+"liscia"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "no_strada",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[
+"liscia"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"chi": "dem"
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "64A",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"it": [
+1,
+2,
+8,
+9
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "verso",
+"poi": [
+"copertura"
+]
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "64B",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"it": [
+3
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 8,
+"chi": "vei"
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "verso",
+"poi": [
+"copertura"
+]
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "65A",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"it": [
+5
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8,
+"chi": "fronte"
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"nemico",
+[
+"vicino_uscita",
+"pericoloso"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "sopprimi",
+"per": true,
+"chi": "fronte"
+},
+{
+"fa": "sopprimi",
+"per": true
+}
+]
+},
+{
+"n": "65B",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"it": [
+6
+],
+"linee": [
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 1
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "verso",
+"poi": [
+"copertura"
+]
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "66A",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"it": [
+7
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"chi": "es"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"es_nem"
+],
+[
+"vicino:4B"
+]
+]
+]
+},
+"b": {
+"fa": "attacca",
+"per": true,
+"chi": "es"
+}
+}
+]
+},
+{
+"n": "66B",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"it": [
+10
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "attacca",
+"per": true,
+"chi": "dem",
+"se": "stessa"
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "verso",
+"poi": [
+"copertura"
+]
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "67",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"it": [
+11
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"se": "danno4",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 5
+},
+{
+"se": "leggero0",
+"fa": "conduci",
+"voci": [
+[
+"nemico",
+[
+"pericoloso"
+]
+],
+[
+[
+"nemico"
+],
+[]
+]
+]
+},
+{
+"se": "leggero1",
+"fa": "naviga",
+"voci": [
+[
+"nem_av",
+[]
+],
+[
+[
+"nemico"
+],
+[
+"esplorata",
+"liscia"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"nem_av"
+],
+[
+"vicino_uscita",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "sopprimi",
+"per": true
+}
+]
+},
+{
+"n": "26A",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"it": [
+201
+],
+"linee": [
+{
+"se": "camionetta1+ne_esistono",
+"fa": "naviga",
+"voci": [
+[
+"ne",
+[
+"valore",
+"men_nemici",
+"vicino_miei",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"men_nemici",
+"vicino_miei",
+"copertura"
+]
+]
+],
+"via": [
+"valore",
+"men_nemici",
+"vicino_miei",
+"copertura"
+]
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 2
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "verso",
+"poi": [
+"copertura"
+]
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "26B",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"it": [
+202
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "sopprimi",
+"per": true
+}
+]
+},
+{
+"n": "68A",
+"tipo": "at",
+"us": [],
+"ge": [],
+"it": [
+3
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"vei_nem"
+],
+[
+"copertura"
+]
+]
+]
+}
+]
+},
+{
+"n": "68B",
+"tipo": "at",
+"us": [],
+"ge": [],
+"it": [
+4
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "anticarro",
+"per": true,
+"se": "stessa"
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "ripara"
+},
+{
+"fa": "attacca"
+}
+],
+"come": [
+"leggero_rotto",
+"fu"
+]
+},
+{
+"n": "69A",
+"tipo": "at",
+"us": [],
+"ge": [],
+"it": [
+5
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8,
+"chi": "fronte"
+},
+{
+"fa": "attacca",
+"per": true,
+"chi": "piedi",
+"se": "stessa"
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"nemico",
+[
+"vicino_uscita",
+"pericoloso"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8,
+"chi": "retro"
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "ripara"
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "69B",
+"tipo": "at",
+"us": [],
+"ge": [],
+"it": [
+7
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true,
+"max": 7,
+"chi": "es"
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"chi": "es"
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"es_nem",
+[]
+],
+[
+[
+"es_nem"
+],
+[
+"liscia",
+"vicino:4B"
+]
+]
+],
+"via": [
+"liscia",
+"esplorata"
+]
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"vei_nem"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"chi": "es"
+}
+]
+},
+{
+"n": "70A",
+"tipo": "at",
+"us": [],
+"ge": [],
+"it": [
+10
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "anticarro",
+"per": true,
+"se": "stessa"
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"vei_nem"
+],
+[
+"copertura"
+]
+]
+]
+}
+]
+},
+{
+"n": "70B",
+"tipo": "at",
+"us": [],
+"ge": [],
+"it": [
+11
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8,
+"se": "leggero2"
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"nemico",
+[
+"pericoloso"
+]
+],
+[
+[
+"nemico"
+],
+[
+"esplorata",
+"liscia"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"vei_nem"
+],
+[
+"vicino_uscita",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "anticarro",
+"per": true
+}
+]
+},
+{
+"n": "27A",
+"tipo": "at",
+"us": [],
+"ge": [],
+"it": [
+202
+],
+"linee": [
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "attacca"
+},
+"b": {
+"fa": "ripara"
+}
+}
+]
+},
+{
+"n": "71A",
+"tipo": "cr",
+"us": [],
+"ge": [],
+"it": [
+2,
+4,
+6,
+8,
+10
+],
+"linee": [
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "ripara"
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+],
+"come": [
+"carro_fuori",
+"fu"
+]
+},
+{
+"n": "71B",
+"tipo": "cr",
+"us": [],
+"ge": [],
+"it": [
+7
+],
+"linee": [
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"chi": "es"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "ripara"
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+],
+"come": [
+"carro_fuori",
+"fu"
+]
+},
+{
+"n": "72A",
+"tipo": "cr",
+"us": [],
+"ge": [],
+"it": [
+9
+],
+"linee": [
+{
+"fa": "ripara",
+"se": "danno2"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "ripara"
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+],
+"come": [
+"carro_fuori",
+"mg"
+]
+},
+{
+"n": "72B",
+"tipo": "cr",
+"us": [],
+"ge": [],
+"it": [
+11
+],
+"linee": [
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"nemico",
+"vicino_nemico"
+]
+]
+]
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "ripara"
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "28A",
+"tipo": "cr",
+"us": [],
+"ge": [],
+"it": [
+203,
+204
+],
+"linee": [
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"piu_nemici"
+]
+]
+]
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "ripara"
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "73A",
+"tipo": "pi",
+"us": [],
+"ge": [],
+"it": [
+2
+],
+"linee": [
+{
+"fa": "controlla",
+"se": "carro"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "carro+ob_nemico_qui"
+},
+{
+"se": "carro+danno4",
+"fa": "esci",
+"poi": 3
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"se": "a_piedi"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"valore",
+"copertura"
+]
+],
+[
+[
+"ob"
+],
+[
+"valore",
+"copertura"
+]
+]
+]
+},
+{
+"se": "carro+sicura",
+"fa": "conduci",
+"voci": [
+[
+"minacciato",
+[
+"copertura",
+"men_amici"
+]
+],
+[
+"nc",
+[
+"men_nemici",
+"copertura"
+]
+],
+[
+[
+"minacciato",
+"nc"
+],
+[
+"lontano_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "73B",
+"tipo": "pi",
+"us": [],
+"ge": [],
+"it": [
+6
+],
+"linee": [
+{
+"fa": "controlla",
+"se": "carro"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "contr_ob_nemico"
+},
+{
+"se": "carro+danno4",
+"fa": "esci",
+"poi": 4
+},
+{
+"se": "carro",
+"fa": "conduci",
+"voci": [
+[
+"minacciato",
+[
+"valore",
+"copertura",
+"men_amici"
+]
+],
+[
+"nc",
+[
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+[
+"minacciato",
+"nc"
+],
+[
+"lontano_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"se": "a_piedi"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+[
+"minacciato",
+"ob"
+],
+[
+"valore"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "74",
+"tipo": "pi",
+"us": [],
+"ge": [],
+"it": [
+4
+],
+"linee": [
+{
+"fa": "controlla",
+"se": "carro"
+},
+{
+"se": "danno4",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 2
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "contr_ob_nemico"
+},
+{
+"se": "a_piedi",
+"fa": "sali_su",
+"v": "v_carro",
+"posto": 0,
+"raggio": 1
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"19B!",
+[]
+],
+[
+"2A!",
+[]
+],
+[
+[
+"19B!",
+"2A!"
+],
+[
+"esplorata"
+]
+]
+],
+"via": [
+"esplorata"
+]
+},
+{
+"se": "sicura",
+"fa": "conduci",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[]
+]
+]
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "75A",
+"tipo": "pi",
+"us": [],
+"ge": [],
+"it": [
+7
+],
+"linee": [
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 1
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"chi": "es",
+"se": "a_piedi"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"es_nem",
+[]
+],
+[
+[
+"es_nem"
+],
+[
+"vicino:4B"
+]
+]
+]
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"es_nem",
+[]
+],
+[
+[
+"es_nem"
+],
+[
+"vicino:4B"
+]
+]
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"chi": "es"
+}
+]
+},
+{
+"n": "75B",
+"tipo": "pi",
+"us": [],
+"ge": [],
+"it": [
+10
+],
+"linee": [
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 1
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"se": "a_piedi"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"nemico",
+"esplorata_nemico"
+]
+],
+[
+[
+"ob"
+],
+[
+"nemico",
+"esplorata_nemico"
+]
+]
+]
+},
+{
+"se": "sicura+non_contr_nemico",
+"fa": "conduci",
+"voci": [
+[
+"minacciato",
+[
+"men_amici"
+]
+],
+[
+"nc",
+[
+"piu_nemici"
+]
+],
+[
+[
+"vei_nem_av"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "76",
+"tipo": "pi",
+"us": [],
+"ge": [],
+"it": [
+8
+],
+"linee": [
+{
+"fa": "controlla",
+"se": "carro"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "contr_ob_nemico"
+},
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 3
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"se": "sicura",
+"fa": "conduci",
+"voci": [
+[
+"minacciato",
+[
+"valore",
+"copertura",
+"men_amici"
+]
+],
+[
+[
+"nemico"
+],
+[
+"piu_nemici",
+"copertura"
+]
+]
+]
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"valore",
+"copertura",
+"men_amici"
+]
+],
+[
+[
+"nemico"
+],
+[
+"piu_nemici",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "77A",
+"tipo": "pi",
+"us": [],
+"ge": [],
+"it": [
+11
+],
+"linee": [
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 1
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"se": "a_piedi"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"uscita",
+[
+"nemico"
+]
+],
+[
+[
+"uscita"
+],
+[]
+]
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"se": "carro",
+"fa": "conduci",
+"voci": [
+[
+"nemico",
+[
+"men_amici"
+]
+],
+[
+[
+"vei_nem_av"
+],
+[]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "29A",
+"tipo": "pi",
+"us": [],
+"ge": [],
+"it": [
+203
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"chi": "vei",
+"se": "stessa"
+},
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 2
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"se": "a_piedi"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"piu_nemici"
+]
+]
+]
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"vei_nem",
+[
+"men_amici",
+"copertura"
+]
+],
+[
+[
+"vei_nem"
+],
+[
+"men_amici",
+"esplorata_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "29B",
+"tipo": "pi",
+"us": [],
+"ge": [],
+"it": [
+204
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"se": "a_piedi"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"valore",
+"men_amici"
+]
+],
+[
+[
+"ob"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"nc",
+[
+"men_amici",
+"men_nemici"
+]
+],
+[
+[
+"nc"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "78A",
+"tipo": "cn",
+"us": [],
+"ge": [],
+"it": [
+4,
+6,
+8
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true
+}
+],
+"come": [
+"carro_rotto",
+"fu"
+]
+},
+{
+"n": "78B",
+"tipo": "cn",
+"us": [],
+"ge": [],
+"it": [
+7
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true,
+"max": 7,
+"chi": "es"
+},
+{
+"fa": "attacca",
+"per": true,
+"chi": "es"
+}
+],
+"come": [
+"carro_rotto",
+"fu"
+]
+},
+{
+"n": "79A",
+"tipo": "cn",
+"us": [],
+"ge": [],
+"it": [
+9
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true
+},
+{
+"fa": "attacca",
+"per": true
+}
+]
+},
+{
+"n": "79B",
+"tipo": "cn",
+"us": [],
+"ge": [],
+"it": [
+10
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true
+},
+{
+"fa": "attacca"
+}
+],
+"come": [
+"carro_rotto",
+"fu"
+]
+},
+{
+"n": "80A",
+"tipo": "cn",
+"us": [],
+"ge": [],
+"it": [
+11
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true,
+"se": "carro"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"nemico"
+],
+[
+"nemico",
+"vicino_nemico"
+]
+]
+]
+},
+{
+"fa": "attacca",
+"per": true
+}
+]
+},
+{
+"n": "30A",
+"tipo": "cn",
+"us": [],
+"ge": [],
+"it": [
+203,
+204
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"se": "a_piedi"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"piu_nemici"
+]
+]
+]
+},
+{
+"fa": "attacca",
+"per": true
+}
+]
+},
+{
+"n": "35A",
+"tipo": "mi",
+"us": [],
+"ge": [],
+"it": [
+204
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"se": "non_su_nc",
+"fa": "conduci",
+"voci": [
+[
+"nc",
+[
+"men_amici",
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+[
+"nc"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "33",
+"tipo": "mi",
+"us": [],
+"ge": [],
+"it": [
+201
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"fa": "balza"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "contr_ob_nemico"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 5
+},
+{
+"se": "leggero0+sicura",
+"fa": "conduci",
+"voci": [
+[
+"minacciato@5B",
+[
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+"nc@20B",
+[
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+"nc@5B",
+[
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+[
+"5B"
+],
+[]
+]
+]
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato@5B",
+[
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+"nc@20B",
+[
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+"nc@5B",
+[
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+[
+"5B"
+],
+[]
+]
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "34A",
+"tipo": "mi",
+"us": [],
+"ge": [],
+"it": [
+202
+],
+"linee": [
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"chi": "dem"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 4
+},
+{
+"se": "non_obiettivo",
+"fa": "conduci",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[
+"liscia"
+]
+]
+]
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "34B",
+"tipo": "mi",
+"us": [],
+"ge": [],
+"it": [
+203
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"chi": "vei",
+"se": "stessa"
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"vei_nem",
+[
+"pericoloso"
+]
+],
+[
+[
+"vei_nem"
+],
+[
+"men_amici",
+"esplorata_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"vei_nem",
+[
+"pericoloso"
+]
+],
+[
+[
+"vei_nem"
+],
+[
+"men_amici",
+"esplorata_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"chi": "dem"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "39A",
+"tipo": "me",
+"us": [],
+"ge": [],
+"it": [
+201
+],
+"linee": [
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"se": "leggero1+ne_esistono",
+"fa": "naviga",
+"voci": [
+[
+"ne",
+[
+"valore",
+"men_nemici",
+"vicino_miei",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"men_nemici",
+"vicino_miei",
+"copertura"
+]
+]
+],
+"via": [
+"valore",
+"men_nemici",
+"vicino_miei",
+"copertura"
+]
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"se": "sicura+a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"valore",
+"copertura",
+"men_amici"
+]
+],
+[
+"nc",
+[
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+[
+"minacciato",
+"nc"
+],
+[
+"lontano_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "attacca"
+},
+"b": {
+"fa": "ripara"
+}
+}
+]
+},
+{
+"n": "39B",
+"tipo": "me",
+"us": [],
+"ge": [],
+"it": [
+202
+],
+"linee": [
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"se": "no_strada",
+"fa": "naviga",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[
+"liscia"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[]
+]
+]
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "attacca"
+},
+"b": {
+"fa": "ripara"
+}
+}
+]
+},
+{
+"n": "40A",
+"tipo": "me",
+"us": [],
+"ge": [],
+"it": [
+203
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"chi": "vei",
+"se": "stessa"
+},
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"vei_nem",
+[
+"pericoloso"
+]
+],
+[
+[
+"vei_nem"
+],
+[
+"men_amici",
+"esplorata_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+[
+"vei_nem"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "attacca"
+},
+"b": {
+"fa": "ripara"
+}
+}
+]
+},
+{
+"n": "40B",
+"tipo": "me",
+"us": [],
+"ge": [],
+"it": [
+204
+],
+"linee": [
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"se": "stessa",
+"fa": "attacca",
+"per": true
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"se": "a_piedi"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"valore",
+"men_amici"
+]
+],
+[
+[
+"ob"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "attacca"
+},
+"b": {
+"fa": "ripara"
+}
+}
+]
+},
+{
+"n": "36A",
+"tipo": "ce",
+"us": [],
+"ge": [],
+"it": [
+201
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 8
+},
+{
+"fa": "ricognizione"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"valore",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca",
+"per": true
+}
+]
+},
+{
+"n": "36B",
+"tipo": "ce",
+"us": [],
+"ge": [],
+"it": [
+202
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 8
+},
+{
+"fa": "ricognizione"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[]
+]
+]
+},
+{
+"fa": "attacca",
+"per": true
+}
+]
+},
+{
+"n": "37A",
+"tipo": "ce",
+"us": [],
+"ge": [],
+"it": [
+203
+],
+"linee": [
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 8
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+[
+"vei_nem"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "attacca",
+"per": true
+}
+]
+},
+{
+"n": "38",
+"tipo": "ce",
+"us": [],
+"ge": [],
+"it": [
+204
+],
+"linee": [
+{
+"se": "mi_fuori+non_su_nc",
+"fa": "conduci",
+"voci": [
+[
+"nc",
+[
+"men_amici",
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+[
+"nc"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"se": "no_strada",
+"fa": "naviga",
+"voci": [
+[
+"nc",
+[]
+],
+[
+[
+"nc"
+],
+[
+"liscia"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 8
+},
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 5
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"valore",
+"men_amici"
+]
+],
+[
+[
+"ob"
+],
+[
+"copertura"
+]
+]
+]
+}
+]
+},
+{
+"n": "48A",
+"tipo": "ar",
+"us": [],
+"ge": [],
+"it": [
+4,
+6,
+8,
+9
+],
+"linee": [
+{
+"fa": "sorveglia",
+"mete": "ne"
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "mitraglia",
+"per": true
+}
+]
+},
+{
+"n": "22A",
+"tipo": "ar",
+"us": [],
+"ge": [],
+"it": [
+201,
+202,
+203,
+204
+],
+"linee": [
+{
+"fa": "sorveglia",
+"mete": "ne"
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "mitraglia",
+"per": true
+}
+]
+},
+{
+"n": "48B",
+"tipo": "ar",
+"us": [],
+"ge": [],
+"it": [
+5
+],
+"linee": [
+{
+"fa": "mitraglia",
+"per": true,
+"chi": "fronte"
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "sorveglia",
+"mete": "uscita"
+}
+]
+},
+{
+"n": "49A",
+"tipo": "ar",
+"us": [],
+"ge": [],
+"it": [
+7
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"fa": "mitraglia",
+"per": true,
+"chi": "es"
+}
+]
+},
+{
+"n": "49B",
+"tipo": "ar",
+"us": [],
+"ge": [],
+"it": [
+10
+],
+"linee": [
+{
+"fa": "sorveglia",
+"mete": "ne"
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "mitraglia",
+"per": true,
+"chi": "dem"
+}
+]
+},
+{
+"n": "50A",
+"tipo": "ar",
+"us": [],
+"ge": [],
+"it": [
+11
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"fa": "mitraglia",
+"per": true
+}
+]
+},
+{
+"n": "32A",
+"tipo": "aa",
+"us": [],
+"ge": [],
+"it": [
+201
+],
+"linee": [
+{
+"fa": "bomba",
+"su": "folla"
+},
+{
+"fa": "mitraglia",
+"per": true
+}
+]
+},
+{
+"n": "32B",
+"tipo": "aa",
+"us": [],
+"ge": [],
+"it": [
+202,
+203,
+204
+],
+"linee": [
+{
+"fa": "bomba",
+"su": "dem"
+}
+]
+},
+{
+"n": "51A",
+"tipo": "ca",
+"us": [],
+"ge": [],
+"it": [
+1,
+3,
+5
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"sq",
+"sq"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "51B",
+"tipo": "ca",
+"us": [],
+"ge": [],
+"it": [
+2,
+4,
+6,
+7,
+8,
+9,
+10,
+11,
+201,
+202,
+203,
+204
+],
+"linee": [
+{
+"fa": "ispira"
+},
+{
+"fa": "rinforza",
+"mazzi": [
+"sq",
+"sq"
+]
+}
+]
+},
+{
+"n": "51A",
+"tipo": "cc",
+"us": [],
+"ge": [],
+"it": [
+1,
+3,
+5
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"sq",
+"sq"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "51B",
+"tipo": "cc",
+"us": [],
+"ge": [],
+"it": [
+2,
+4,
+6,
+7,
+8,
+9,
+10,
+11,
+201,
+202,
+203,
+204
+],
+"linee": [
+{
+"fa": "ispira"
+},
+{
+"fa": "rinforza",
+"mazzi": [
+"sq",
+"sq"
+]
+}
+]
+},
+{
+"n": "31A",
+"tipo": "co",
+"us": [],
+"ge": [],
+"it": [
+201,
+202,
+203
+],
+"linee": [
+{
+"fa": "aereo",
+"k": "it_aa"
+},
+{
+"fa": "aereo",
+"k": "it_ar"
+},
+{
+"fa": "rinforza",
+"mazzi": [
+"S",
+"S"
+]
+}
+]
+},
+{
+"n": "31B",
+"tipo": "co",
+"us": [],
+"ge": [],
+"it": [
+204
+],
+"linee": [
+{
+"fa": "aereo",
+"k": "it_ar"
+},
+{
+"fa": "aereo",
+"k": "it_aa"
+},
+{
+"fa": "rinforza",
+"mazzi": [
+"S",
+"S"
+]
+}
+]
+},
+{
+"n": "46A",
+"tipo": "sp",
+"us": [],
+"ge": [],
+"it": [
+1
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 4,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"?",
+"?"
+]
+},
+"b": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "46B",
+"tipo": "sp",
+"us": [],
+"ge": [],
+"it": [
+2,
+4,
+7,
+8,
+9,
+10,
+11
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 4,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"A",
+"T"
+]
+},
+"b": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "47A",
+"tipo": "sp",
+"us": [],
+"ge": [],
+"it": [
+3,
+5
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 4,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"?",
+"?",
+"?"
+]
+},
+"b": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "47B",
+"tipo": "sp",
+"us": [],
+"ge": [],
+"it": [
+6
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"A",
+"T"
+]
+},
+"b": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "21A",
+"tipo": "sp",
+"us": [],
+"ge": [],
+"it": [
+201,
+202
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 4,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"A",
+"S",
+"U"
+]
+},
+"b": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "21B",
+"tipo": "sp",
+"us": [],
+"ge": [],
+"it": [
+203,
+204
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 4,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"T",
+"S",
+"U"
+]
+},
+"b": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "1A",
+"tipo": "te",
+"us": [],
+"ge": [],
+"lr": [
+1,
+2,
+3,
+4,
+6,
+7,
+8,
+9,
+201,
+202,
+203
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 4,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"?",
+"?",
+"?"
+]
+},
+"b": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "1B",
+"tipo": "te",
+"us": [],
+"ge": [],
+"lr": [
+5
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 4,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"F",
+"F",
+"?"
+]
+},
+"b": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "2A",
+"tipo": "te",
+"us": [],
+"ge": [],
+"lr": [
+10
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 4,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"D",
+"D",
+"F"
+]
+},
+"b": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "2B",
+"tipo": "te",
+"us": [],
+"ge": [],
+"lr": [
+11
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 4,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"D",
+"D",
+"?"
+]
+},
+"b": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "RE 2A",
+"tipo": "te",
+"us": [],
+"ge": [],
+"lr": [
+204
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 4,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"C",
+"C",
+"D"
+]
+},
+"b": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "3A",
+"tipo": "ma",
+"us": [],
+"ge": [],
+"lr": [
+1
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"?",
+"?"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "3B",
+"tipo": "ma",
+"us": [],
+"ge": [],
+"lr": [
+2,
+3,
+4,
+7,
+8
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"?",
+"?"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "4A",
+"tipo": "ma",
+"us": [],
+"ge": [],
+"lr": [
+5
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"F",
+"F"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "4B",
+"tipo": "ma",
+"us": [],
+"ge": [],
+"lr": [
+6
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"?",
+"?"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "5A",
+"tipo": "ma",
+"us": [],
+"ge": [],
+"lr": [
+9
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"?",
+"?"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "5B",
+"tipo": "ma",
+"us": [],
+"ge": [],
+"lr": [
+10
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"D",
+"F"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "6A",
+"tipo": "ma",
+"us": [],
+"ge": [],
+"lr": [
+11
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"D",
+"?"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "RE 3A",
+"tipo": "ma",
+"us": [],
+"ge": [],
+"lr": [
+201
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 4,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"?",
+"?"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "RE 3B",
+"tipo": "ma",
+"us": [],
+"ge": [],
+"lr": [
+202
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"?",
+"?"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "RE 4A",
+"tipo": "ma",
+"us": [],
+"ge": [],
+"lr": [
+203
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"F",
+"D"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "RE 4B",
+"tipo": "ma",
+"us": [],
+"ge": [],
+"lr": [
+204
+],
+"linee": [
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"C",
+"D"
+]
+},
+"b": {
+"fa": "ispira"
+}
+}
+]
+},
+{
+"n": "RE 14A",
+"tipo": "mm",
+"us": [],
+"ge": [],
+"lr": [
+201,
+202,
+203
+],
+"linee": [
+{
+"fa": "tira3",
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"?",
+"?"
+]
+},
+"b": {
+"fa": "ispira"
+},
+"c": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "RE 14B",
+"tipo": "mm",
+"us": [],
+"ge": [],
+"lr": [
+204
+],
+"linee": [
+{
+"fa": "tira3",
+"a": {
+"fa": "rinforza",
+"mazzi": [
+"C",
+"D"
+]
+},
+"b": {
+"fa": "ispira"
+},
+"c": {
+"fa": "comanda"
+}
+}
+]
+},
+{
+"n": "7",
+"tipo": "sm",
+"us": [],
+"ge": [],
+"lr": [
+3
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 3
+},
+{
+"se": "a_bordo+no_ob_vicino",
+"fa": "conduci",
+"voci": [
+[
+[
+"ob"
+],
+[
+"men_nemici",
+"men_amici",
+"copertura"
+]
+]
+]
+},
+{
+"se": "piedi_o_vicino",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"men_nemici",
+"men_amici"
+]
+],
+[
+[
+"ob"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+],
+"scendi": true
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "8",
+"tipo": "sm",
+"us": [],
+"ge": [],
+"lr": [
+4
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 3
+},
+{
+"se": "a_bordo+sicura",
+"fa": "conduci",
+"voci": [
+[
+"nc",
+[
+"men_nemici",
+"men_amici"
+]
+],
+[
+[
+"nc"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+]
+},
+{
+"se": "a_piedi+sicura",
+"fa": "muovi",
+"voci": [
+[
+"nc",
+[
+"men_nemici",
+"men_amici"
+]
+],
+[
+[
+"nc"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+]
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "9",
+"tipo": "sm",
+"us": [],
+"ge": [],
+"lr": [
+5
+],
+"linee": [
+{
+"fa": "davanti"
+},
+{
+"fa": "fuggi"
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"se": "no_strada_uscita",
+"fa": "naviga",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"liscia",
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "10",
+"tipo": "sm",
+"us": [],
+"ge": [],
+"lr": [
+7
+],
+"linee": [
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 3
+},
+{
+"fa": "dopo"
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "11",
+"tipo": "sm",
+"us": [],
+"ge": [],
+"lr": [
+8
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"se": "danno4",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 4
+},
+{
+"se": "a_piedi",
+"fa": "sali_su",
+"v": "v_pilota",
+"posto": 0,
+"raggio": 1,
+"poi": -1
+},
+{
+"se": "non_obiettivo",
+"fa": "conduci",
+"voci": [
+[
+"nc",
+[
+"men_nemici",
+"men_amici"
+]
+],
+[
+[
+"nc"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+]
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"ne",
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"nc"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+]
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "12A",
+"tipo": "sm",
+"us": [],
+"ge": [],
+"lr": [
+10
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"fa": "anticarro",
+"per": true
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"men_nemici",
+"men_amici"
+]
+],
+[
+[
+"ob"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "12B",
+"tipo": "sm",
+"us": [],
+"ge": [],
+"lr": [
+11
+],
+"linee": [
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 3
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "ricognizione"
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "RE 5A",
+"tipo": "sm",
+"us": [],
+"ge": [],
+"lr": [
+201
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "ricognizione"
+},
+{
+"se": "a_piedi",
+"fa": "sali_su",
+"v": "v_pilota",
+"posto": 1,
+"raggio": 0,
+"poi": 3
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"nemico"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"valore",
+"copertura"
+]
+],
+[
+"ob",
+[
+"vicino_nemico",
+"valore",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "tira",
+"fino": 3,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "RE 5B",
+"tipo": "sm",
+"us": [],
+"ge": [],
+"lr": [
+202
+],
+"linee": [
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 2
+},
+{
+"se": "non_obiettivo",
+"fa": "conduci",
+"voci": [
+[
+"ob",
+[
+"men_nemici",
+"men_amici"
+]
+],
+[
+[
+"ob"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+]
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"men_nemici",
+"men_amici"
+]
+],
+[
+[
+"ob"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+]
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "tira",
+"fino": 3,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "RE 6A",
+"tipo": "sm",
+"us": [],
+"ge": [],
+"lr": [
+203
+],
+"linee": [
+{
+"fa": "davanti",
+"se": "strutture3"
+},
+{
+"fa": "fuggi",
+"se": "strutture3"
+},
+{
+"se": "non_obiettivo",
+"fa": "conduci",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "tira",
+"fino": 3,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "13",
+"tipo": "se",
+"us": [],
+"ge": [],
+"lr": [
+3
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 4
+},
+{
+"se": "a_bordo+no_ob_vicino",
+"fa": "conduci",
+"voci": [
+[
+[
+"ob"
+],
+[
+"men_nemici",
+"men_amici",
+"copertura"
+]
+]
+]
+},
+{
+"se": "piedi_o_vicino",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"men_nemici",
+"men_amici"
+]
+],
+[
+[
+"ob"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+],
+"scendi": true
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "14",
+"tipo": "se",
+"us": [],
+"ge": [],
+"lr": [
+4
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 3
+},
+{
+"se": "a_bordo+sicura",
+"fa": "conduci",
+"voci": [
+[
+"nc",
+[
+"men_nemici",
+"men_amici"
+]
+],
+[
+[
+"nc"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+]
+},
+{
+"se": "a_piedi+sicura",
+"fa": "muovi",
+"voci": [
+[
+"nc",
+[
+"men_nemici",
+"men_amici"
+]
+],
+[
+[
+"nc"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "15",
+"tipo": "se",
+"us": [],
+"ge": [],
+"lr": [
+5
+],
+"linee": [
+{
+"fa": "davanti"
+},
+{
+"fa": "fuggi"
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"se": "no_strada_uscita",
+"fa": "naviga",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"liscia",
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "16",
+"tipo": "se",
+"us": [],
+"ge": [],
+"lr": [
+6
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"se": "a_piedi",
+"fa": "sali_su",
+"v": "v_pattuglia",
+"posto": 0,
+"raggio": 0,
+"poi": 3
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"se": "sicura",
+"fa": "conduci",
+"voci": [
+[
+"minacciato",
+[
+"valore",
+"men_amici"
+]
+],
+[
+"nc",
+[
+"valore",
+"men_amici"
+]
+],
+[
+"vei_nem",
+[
+"danneggiato",
+"men_amici"
+]
+],
+[
+[
+"minacciato",
+"nc",
+"vei_nem"
+],
+[
+"men_amici",
+"copertura"
+]
+]
+]
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"valore",
+"men_amici"
+]
+],
+[
+"nc",
+[
+"valore",
+"men_amici"
+]
+],
+[
+"vei_nem",
+[
+"danneggiato",
+"men_amici"
+]
+],
+[
+[
+"minacciato",
+"nc",
+"vei_nem"
+],
+[
+"men_amici",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "17",
+"tipo": "se",
+"us": [],
+"ge": [],
+"lr": [
+8
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"se": "danno4",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 4
+},
+{
+"se": "non_obiettivo",
+"fa": "conduci",
+"voci": [
+[
+"nc",
+[
+"men_nemici",
+"men_amici"
+]
+],
+[
+[
+"nc"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+]
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"nc"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "18A",
+"tipo": "se",
+"us": [],
+"ge": [],
+"lr": [
+9
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"vei_nem"
+],
+[
+"vicino_uscita",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "18B",
+"tipo": "se",
+"us": [],
+"ge": [],
+"lr": [
+10
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"se": "danno4",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 3
+},
+{
+"se": "non_obiettivo",
+"fa": "conduci",
+"voci": [
+[
+"ob",
+[
+"men_nemici",
+"men_amici",
+"copertura"
+]
+],
+[
+[
+"traguardo"
+],
+[]
+]
+]
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"men_nemici",
+"men_amici",
+"copertura"
+]
+],
+[
+[
+"traguardo"
+],
+[]
+]
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "19A",
+"tipo": "se",
+"us": [],
+"ge": [],
+"lr": [
+11
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 5
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "RE 7A",
+"tipo": "se",
+"us": [],
+"ge": [],
+"lr": [
+203
+],
+"linee": [
+{
+"fa": "davanti",
+"se": "strutture3"
+},
+{
+"fa": "fuggi",
+"se": "strutture3"
+},
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "RE 7B",
+"tipo": "se",
+"us": [],
+"ge": [],
+"lr": [
+204
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"fa": "controlla"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"men_amici",
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+[
+"ob"
+],
+[
+"men_amici",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "20A",
+"tipo": "at",
+"us": [],
+"ge": [],
+"lr": [
+2
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+"geniere",
+[]
+],
+[
+[
+"geniere"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+"vei_nem",
+[]
+],
+[
+[
+"vei_nem"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "anticarro",
+"per": true
+}
+]
+},
+{
+"n": "20B",
+"tipo": "at",
+"us": [],
+"ge": [],
+"lr": [
+4
+],
+"linee": [
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "cen",
+"raggio": 1,
+"poi": 2
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"ne",
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "anticarro",
+"per": true
+}
+]
+},
+{
+"n": "21A",
+"tipo": "at",
+"us": [],
+"ge": [],
+"lr": [
+7
+],
+"linee": [
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 2
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"4B!",
+[]
+],
+[
+"16B!",
+[]
+],
+[
+"17A!",
+[]
+]
+],
+"via": [
+"vicino:4B"
+]
+},
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "anticarro",
+"per": true
+}
+]
+},
+{
+"n": "21B",
+"tipo": "at",
+"us": [],
+"ge": [],
+"lr": [
+8
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"vei_nem"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "anticarro",
+"per": true
+}
+]
+},
+{
+"n": "22A",
+"tipo": "at",
+"us": [],
+"ge": [],
+"lr": [
+9
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"vei_nem"
+],
+[
+"vicino_uscita",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "anticarro",
+"per": true
+}
+]
+},
+{
+"n": "22B",
+"tipo": "at",
+"us": [],
+"ge": [],
+"lr": [
+10
+],
+"linee": [
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 4
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"vei_nem"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "anticarro",
+"per": true
+}
+]
+},
+{
+"n": "23A",
+"tipo": "at",
+"us": [],
+"ge": [],
+"lr": [
+11
+],
+"linee": [
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "des",
+"raggio": 1,
+"poi": 3
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "anticarro",
+"per": true
+}
+]
+},
+{
+"n": "RE 8A",
+"tipo": "at",
+"us": [],
+"ge": [],
+"lr": [
+204
+],
+"linee": [
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"ne",
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "anticarro",
+"per": true
+}
+]
+},
+{
+"n": "24A",
+"tipo": "ge",
+"us": [],
+"ge": [],
+"lr": [
+1,
+2
+],
+"linee": [
+{
+"fa": "demolisci"
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"valore",
+"men_amici",
+"copertura"
+]
+],
+[
+[
+"ob"
+],
+[
+"lontano_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "24B",
+"tipo": "ge",
+"us": [],
+"ge": [],
+"lr": [
+6
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"se": "a_piedi",
+"fa": "sali_su",
+"v": "v_pattuglia",
+"posto": 1,
+"raggio": 0,
+"poi": 2
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"vei_nem",
+[
+"danneggiato",
+"men_amici"
+]
+],
+[
+[
+"vei_nem"
+],
+[
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[]
+],
+[
+"vei_nem",
+[
+"danneggiato",
+"men_amici"
+]
+],
+[
+[
+"minacciato",
+"vei_nem"
+],
+[
+"lontano_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "25",
+"tipo": "ge",
+"us": [],
+"ge": [],
+"lr": [
+5
+],
+"linee": [
+{
+"fa": "davanti"
+},
+{
+"fa": "fuggi"
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+]
+},
+{
+"se": "no_strada_uscita",
+"fa": "naviga",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"liscia",
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "ripara"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "26A",
+"tipo": "ge",
+"us": [],
+"ge": [],
+"lr": [
+7
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"4B",
+[]
+],
+[
+[
+"4B"
+],
+[]
+]
+]
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"4B",
+[]
+],
+[
+[
+"4B"
+],
+[]
+]
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "dopo"
+},
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "attacca"
+}
+],
+"ini": 8
+},
+{
+"n": "26B",
+"tipo": "ge",
+"us": [],
+"ge": [],
+"lr": [
+11
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"se": "a_piedi",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 0
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca"
+}
+],
+"ini": 8
+},
+{
+"n": "27",
+"tipo": "ge",
+"us": [],
+"ge": [],
+"lr": [
+10
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"men_amici",
+"men_nemici"
+]
+]
+]
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"men_nemici",
+"men_amici"
+]
+],
+[
+[
+"ob"
+],
+[
+"men_nemici",
+"men_amici"
+]
+]
+]
+},
+{
+"fa": "ripara",
+"se": "a_bordo"
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca"
+}
+],
+"ini": 8
+},
+{
+"n": "RE 9A",
+"tipo": "ge",
+"us": [],
+"ge": [],
+"lr": [
+202
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"se": "no_strada",
+"fa": "naviga",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[
+"liscia",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[
+"copertura",
+"lontano_nemico"
+]
+]
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "attacca"
+},
+"b": {
+"fa": "ripara"
+}
+}
+]
+},
+{
+"n": "RE 9B",
+"tipo": "ge",
+"us": [],
+"ge": [],
+"lr": [
+203
+],
+"linee": [
+{
+"fa": "davanti",
+"se": "strutture3"
+},
+{
+"fa": "fuggi",
+"se": "strutture3"
+},
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "attacca"
+},
+"b": {
+"fa": "ripara"
+}
+}
+]
+},
+{
+"n": "RE 10A",
+"tipo": "ge",
+"us": [],
+"ge": [],
+"lr": [
+204
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"copertura"
+]
+],
+[
+[
+"ob"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "attacca"
+},
+"b": {
+"fa": "ripara"
+}
+}
+]
+},
+{
+"n": "28A",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"lr": [
+1,
+6,
+9
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "verso",
+"poi": [
+"copertura"
+]
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "28B",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"lr": [
+3
+],
+"linee": [
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"ne",
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+},
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 2
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "verso",
+"poi": [
+"copertura"
+]
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "29A",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"lr": [
+4
+],
+"linee": [
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "des",
+"raggio": 1,
+"poi": 2
+},
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "verso",
+"poi": [
+"copertura"
+]
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "29B",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"lr": [
+5
+],
+"linee": [
+{
+"fa": "davanti"
+},
+{
+"fa": "fuggi"
+},
+{
+"se": "no_strada_uscita",
+"fa": "naviga",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"liscia",
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "sopprimi",
+"per": true
+},
+"b": {
+"fa": "ripara"
+}
+}
+]
+},
+{
+"n": "30A",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"lr": [
+7
+],
+"linee": [
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "anticarro",
+"per": true
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "30B",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"lr": [
+10
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "tira3",
+"fino": 4,
+"fino2": 7,
+"a": {
+"fa": "verso",
+"poi": [
+"copertura"
+]
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+},
+"c": {
+"fa": "ripara"
+}
+}
+]
+},
+{
+"n": "31A",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"lr": [
+11
+],
+"linee": [
+{
+"se": "a_piedi",
+"fa": "sali",
+"posto": 2,
+"raggio": 1
+},
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "sopprimi",
+"per": true
+},
+"b": {
+"fa": "ripara"
+}
+}
+]
+},
+{
+"n": "RE 11A",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"lr": [
+201
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "verso",
+"poi": [
+"copertura"
+]
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "RE 11B",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"lr": [
+202
+],
+"linee": [
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "anticarro",
+"per": true
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "RE 12A",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"lr": [
+203
+],
+"linee": [
+{
+"fa": "davanti",
+"se": "strutture3"
+},
+{
+"fa": "fuggi",
+"se": "strutture3"
+},
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "anticarro",
+"per": true
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "RE 12B",
+"tipo": "mg",
+"us": [],
+"ge": [],
+"lr": [
+204
+],
+"linee": [
+{
+"fa": "ripara",
+"se": "danno3"
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"ne",
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "anticarro",
+"per": true
+},
+"b": {
+"fa": "sopprimi",
+"per": true
+}
+}
+]
+},
+{
+"n": "32A",
+"tipo": "sa",
+"us": [],
+"ge": [],
+"lr": [
+6
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"valore",
+"copertura"
+]
+],
+[
+"vei_nem",
+[
+"danneggiato",
+"men_amici"
+]
+],
+[
+[
+"minacciato",
+"vei_nem"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "32B",
+"tipo": "sa",
+"us": [],
+"ge": [],
+"lr": [
+7
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"4B!",
+[]
+],
+[
+"16B!",
+[]
+],
+[
+"17A!",
+[]
+]
+],
+"via": [
+"vicino:4B"
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "33A",
+"tipo": "sa",
+"us": [],
+"ge": [],
+"lr": [
+8
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"struttura",
+[]
+],
+[
+"minacciato",
+[
+"valore",
+"copertura"
+]
+],
+[
+[
+"struttura",
+"minacciato"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "33B",
+"tipo": "sa",
+"us": [],
+"ge": [],
+"lr": [
+9
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"vei_nem"
+],
+[
+"vicino_uscita",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "34A",
+"tipo": "sa",
+"us": [],
+"ge": [],
+"lr": [
+10
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 2
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"men_amici",
+"men_nemici"
+]
+]
+]
+},
+{
+"fa": "sopprimi",
+"per": true
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+[
+"ob"
+],
+[
+"copertura",
+"men_nemici"
+]
+]
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "34B",
+"tipo": "sa",
+"us": [],
+"ge": [],
+"lr": [
+11
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "des",
+"raggio": 1,
+"poi": 3
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+"blocco",
+[]
+]
+]
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"blocco"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "35A",
+"tipo": "es",
+"us": [],
+"ge": [],
+"lr": [
+1
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ne",
+[
+"nemico",
+"esplorata_nemico",
+"vicino_fuc"
+]
+],
+[
+[
+"ne"
+],
+[
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"vicino_fuc",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"vicino_fuc",
+"copertura"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "35B",
+"tipo": "es",
+"us": [],
+"ge": [],
+"lr": [
+2
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ne",
+[
+"valore"
+]
+],
+[
+[
+"ne"
+],
+[
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"vicino_fuc",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"vicino_fuc",
+"copertura"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "36",
+"tipo": "es",
+"us": [],
+"ge": [],
+"lr": [
+3
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 3
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"ne",
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ne",
+[
+"men_nemici"
+]
+],
+[
+[
+"ne"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "37",
+"tipo": "es",
+"us": [],
+"ge": [],
+"lr": [
+4
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "cen",
+"raggio": 1,
+"poi": 3
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"ne",
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ne",
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "38",
+"tipo": "es",
+"us": [],
+"ge": [],
+"lr": [
+5
+],
+"linee": [
+{
+"fa": "davanti"
+},
+{
+"fa": "fuggi"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia"
+]
+},
+{
+"fa": "ricognizione"
+},
+{
+"se": "no_strada_uscita",
+"fa": "naviga",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"liscia",
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "nascondi"
+}
+]
+},
+{
+"n": "39A",
+"tipo": "es",
+"us": [],
+"ge": [],
+"lr": [
+6
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "a_piedi",
+"fa": "sali_su",
+"v": "v_pattuglia",
+"posto": 2,
+"raggio": 0,
+"poi": 3
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 4
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "39B",
+"tipo": "es",
+"us": [],
+"ge": [],
+"lr": [
+8
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+"ne",
+[
+"valore"
+]
+],
+[
+[
+"ne"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ne",
+[
+"valore"
+]
+],
+[
+[
+"ne"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "40",
+"tipo": "es",
+"us": [],
+"ge": [],
+"lr": [
+7
+],
+"linee": [
+{
+"fa": "fuggi"
+},
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 2,
+"poi": 2
+},
+{
+"se": "piedi_o_danno3",
+"fa": "muovi",
+"voci": [
+[
+"4B",
+[]
+],
+[
+[
+"4B"
+],
+[]
+]
+],
+"via": [
+"esplorata"
+]
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"4B",
+[]
+],
+[
+[
+"4B"
+],
+[]
+]
+]
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "41A",
+"tipo": "es",
+"us": [],
+"ge": [],
+"lr": [
+9
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+"vei_nem",
+[
+"vicino_uscita"
+]
+],
+[
+[
+"vei_nem"
+],
+[
+"esplorata",
+"esplorata_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"chi": "vei",
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "41B",
+"tipo": "es",
+"us": [],
+"ge": [],
+"lr": [
+10
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 3
+},
+{
+"se": "non_obiettivo",
+"fa": "conduci",
+"voci": [
+[
+"ob",
+[
+"men_nemici",
+"men_amici",
+"copertura"
+]
+],
+[
+[
+"traguardo"
+],
+[]
+]
+]
+},
+{
+"se": "a_piedi+non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ne",
+[
+"men_nemici",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "42",
+"tipo": "es",
+"us": [],
+"ge": [],
+"lr": [
+11
+],
+"linee": [
+{
+"fa": "ricognizione"
+},
+{
+"se": "danno4",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 2,
+"poi": 3
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "tira",
+"fino": 7,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "43A",
+"tipo": "ce",
+"us": [],
+"ge": [],
+"lr": [
+2,
+8
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 8
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+[
+"ob"
+],
+[
+"copertura",
+"vicino_nemico"
+]
+]
+]
+}
+}
+]
+},
+{
+"n": "43B",
+"tipo": "ce",
+"us": [],
+"ge": [],
+"lr": [
+3
+],
+"linee": [
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "sin",
+"raggio": 1,
+"poi": 3
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 8
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+},
+"se": "a_bordo"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"lontano_nemico"
+]
+]
+]
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+[
+"ob"
+],
+[
+"copertura",
+"vicino_nemico"
+]
+]
+]
+}
+}
+]
+},
+{
+"n": "44A",
+"tipo": "ce",
+"us": [],
+"ge": [],
+"lr": [
+5
+],
+"linee": [
+{
+"fa": "davanti"
+},
+{
+"fa": "fuggi"
+},
+{
+"fa": "anticarro",
+"per": true,
+"max": 6
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 8
+},
+{
+"se": "no_strada_uscita",
+"fa": "naviga",
+"voci": [
+[
+"uscita",
+[]
+],
+[
+[
+"uscita"
+],
+[
+"liscia",
+"lontano_nemico",
+"copertura"
+]
+]
+],
+"via": [
+"liscia",
+"esplorata",
+"nemico",
+"esplorata_nemico",
+"copertura"
+]
+},
+{
+"fa": "nascondi"
+}
+]
+},
+{
+"n": "44B",
+"tipo": "ce",
+"us": [],
+"ge": [],
+"lr": [
+9
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 8
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"vei_nem"
+],
+[
+"vicino_uscita",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "nascondi"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "45A",
+"tipo": "ce",
+"us": [],
+"ge": [],
+"lr": [
+10
+],
+"linee": [
+{
+"se": "danno4",
+"fa": "esci",
+"poi": 2
+},
+{
+"se": "non_obiettivo",
+"fa": "conduci",
+"voci": [
+[
+"ob",
+[
+"men_nemici",
+"men_amici",
+"copertura"
+]
+],
+[
+[
+"traguardo"
+],
+[]
+]
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 8
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+[
+"ob"
+],
+[
+"copertura",
+"vicino_nemico"
+]
+]
+]
+}
+}
+]
+},
+{
+"n": "45B",
+"tipo": "ce",
+"us": [],
+"ge": [],
+"lr": [
+11
+],
+"linee": [
+{
+"se": "piedi_o_danno3",
+"fa": "cambia",
+"lato": "des",
+"raggio": 1,
+"poi": 3
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 8
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"uscita"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca",
+"per": true
+}
+}
+]
+},
+{
+"n": "RE 13A",
+"tipo": "ce",
+"us": [],
+"ge": [],
+"lr": [
+201
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"max": 8
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"vicino_nemico",
+"valore",
+"copertura"
+]
+]
+]
+},
+{
+"fa": "tira",
+"fino": 5,
+"a": {
+"fa": "nascondi"
+},
+"b": {
+"fa": "attacca"
+}
+}
+]
+},
+{
+"n": "RE 15A",
+"tipo": "gr",
+"us": [],
+"ge": [],
+"lr": [
+201
+],
+"linee": [
+{
+"fa": "granata"
+},
+{
+"se": "a_piedi",
+"fa": "sali_su",
+"v": "v_pattuglia",
+"posto": 2,
+"raggio": 0,
+"poi": 2
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "RE 15B",
+"tipo": "gr",
+"us": [],
+"ge": [],
+"lr": [
+202
+],
+"linee": [
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 2
+},
+{
+"se": "non_obiettivo",
+"fa": "conduci",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[
+"liscia",
+"copertura"
+]
+]
+]
+},
+{
+"se": "non_obiettivo",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[
+"copertura",
+"lontano_nemico"
+]
+]
+]
+},
+{
+"fa": "granata"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "RE 16A",
+"tipo": "gr",
+"us": [],
+"ge": [],
+"lr": [
+204
+],
+"linee": [
+{
+"fa": "controlla"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[
+"copertura"
+]
+],
+[
+[
+"ob"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"se": "",
+"fa": "conduci",
+"voci": [
+[
+"nc",
+[
+"men_amici",
+"men_nemici",
+"valore",
+"copertura"
+]
+],
+[
+[
+"nc"
+],
+[
+"copertura"
+]
+]
+]
+},
+{
+"fa": "granata"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "RE 19A",
+"tipo": "gu",
+"us": [],
+"ge": [],
+"lr": [
+201
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "mina",
+"chi": "vei"
+},
+{
+"fa": "mina",
+"chi": "nemico"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+[
+"nemico"
+],
+[]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "RE 19B",
+"tipo": "gu",
+"us": [],
+"ge": [],
+"lr": [
+203
+],
+"linee": [
+{
+"fa": "davanti",
+"se": "strutture3"
+},
+{
+"fa": "fuggi",
+"se": "strutture3"
+},
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"fa": "smina"
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "RE 20",
+"tipo": "gu",
+"us": [],
+"ge": [],
+"lr": [
+202
+],
+"linee": [
+{
+"fa": "demolisci",
+"chi": "str"
+},
+{
+"se": "",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[]
+]
+]
+},
+{
+"fa": "smina"
+},
+{
+"fa": "demolisci",
+"chi": "vei"
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 7
+},
+{
+"fa": "sopprimi",
+"per": true,
+"max": 8
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6,
+"chi": "dem"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[
+"copertura",
+"lontano_nemico"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "RE 17A",
+"tipo": "mi",
+"us": [],
+"ge": [],
+"lr": [
+201
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"se": "contr_ob_nemico"
+},
+{
+"fa": "attacca",
+"per": true,
+"max": 6
+},
+{
+"fa": "ricognizione"
+},
+{
+"se": "sicura",
+"fa": "muovi",
+"voci": [
+[
+"minacciato",
+[
+"valore",
+"copertura"
+]
+],
+[
+"ob",
+[
+"vicino_nemico",
+"valore",
+"copertura"
+]
+],
+[
+[
+"nemico"
+],
+[
+"da_esplorare"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "RE 17B",
+"tipo": "mi",
+"us": [],
+"ge": [],
+"lr": [
+202
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"se": "contr_ob_nemico"
+},
+{
+"se": "danno3",
+"fa": "esci",
+"poi": 3
+},
+{
+"se": "no_strada",
+"fa": "naviga",
+"voci": [
+[
+"ob",
+[]
+],
+[
+[
+"ob"
+],
+[
+"liscia",
+"copertura"
+]
+]
+],
+"via": [
+"copertura"
+]
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "RE 18A",
+"tipo": "mi",
+"us": [],
+"ge": [],
+"lr": [
+203
+],
+"linee": [
+{
+"fa": "davanti",
+"se": "strutture3"
+},
+{
+"fa": "fuggi",
+"se": "strutture3"
+},
+{
+"se": "non_obiettivo",
+"fa": "conduci",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"se": "",
+"fa": "naviga",
+"voci": [
+[
+[
+"traguardo"
+],
+[]
+]
+],
+"via": [
+"avanti"
+]
+},
+{
+"fa": "ricognizione"
+},
+{
+"fa": "attacca"
+}
+]
+},
+{
+"n": "RE 18B",
+"tipo": "mi",
+"us": [],
+"ge": [],
+"lr": [
+204
+],
+"linee": [
+{
+"fa": "attacca",
+"per": true,
+"se": "stessa"
+},
+{
+"fa": "anticarro",
+"per": true,
+"max": 7
+},
+{
+"fa": "ricognizione"
+},
+{
+"se": "a_piedi",
+"fa": "muovi",
+"voci": [
+[
+"ne",
+[
+"valore",
+"copertura"
+]
+],
+[
+[
+"ne"
+],
+[
+"copertura",
+"liscia"
+]
+]
+]
+},
+{
+"fa": "attacca"
+}
+]
 }
 ]
 }

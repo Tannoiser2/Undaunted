@@ -803,10 +803,10 @@ func _consiglio() -> void:
 	var visti := {}
 	for v in _voti:
 		var cmd: Dictionary = v[1]
-		if cmd["t"] != "az" or cmd["i"] >= Motore.SCAMBIA:
+		if cmd["t"] != "az" or cmd["i"] >= Motore.SCAMBIA or not cmd.has("c"):
 			continue
 		var a: String = _m.azione(cmd["c"], cmd["i"]).get("a", "")
-		if not a in ["muovi", "esplora", "infiltra", "controlla", "dirigi"]:
+		if not a in ["muovi", "esplora", "infiltra", "controlla", "dirigi", "guida", "naviga"]:
 			continue
 		var k: int = cmd["c"] >> 4
 		if not visti.has(k):

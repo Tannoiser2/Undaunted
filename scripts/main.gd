@@ -177,7 +177,7 @@ func _turno_ia(d: float) -> void:
 	if ia[g].passo(12):
 		pensa = false
 		if ia[g] is Bot and ia[g].scelta.has("c") and ia[g].scelta.get("i", 0) != M.RIPRENDI:
-			diario.append({"g": g, "s": "BOT, scheda %s, riga %s." % [Bot.NOMI[M.chiave(ia[g].scelta["c"]).substr(3, 2)], ["I", "II", "III", "IV", "V", "VI"][ia[g].ultima]]})
+			diario.append({"g": g, "s": "BOT, scheda %s, riga %s." % [Bot.NOMI[M.chiave(ia[g].scelta["c"]).substr(3, 2)], Bot.ROMANI[ia[g].ultima]]})
 		_esegui(ia[g].scelta)
 		attesa = 0.55
 
@@ -1021,8 +1021,8 @@ func _d_dettaglio() -> void:
 		y += 56
 	if modo != "locale":
 		UI.scritta(f, Rect2(20, y, 150, 46), "Computer:", 22, UI.c("inch"), UI.forte)
-		# le schede BOT ci sono per le missioni di Normandia
-		var nl := 4 if s["gioco"] == "normandia" else 3
+		# le schede BOT non ci sono per la missione 12 del Nordafrica e per le versioni «più»
+		var nl := 4 if (s["n"] as String).is_valid_int() and int(s["n"]) != 12 or s["gioco"] == "normandia" else 3
 		for i in nl:
 			UI.bottone(f, Rect2(140 + i * ((w - 170) / nl), y, (w - 170) / nl - 10, 46), ["Recluta", "Veterano", "Esperto", "BOT"][i], func():
 				livello = i
@@ -2065,46 +2065,57 @@ func _p_riserve(chiudi: Callable) -> void:
 			UI.scritta(n, Rect2(20 + i * (cw + 6), y + 38 + ch, cw, 24), "x%d" % m.in_riserva(g, k), 20, UI.c("inch"), UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
 	UI.bottone(n, Rect2(W / 2 - 130, H - 80 - 56, 220, 46), "Chiudi", chiudi, "forte", 24)
 
+var bot_scelta := "fu"
+
 ## le schede che guidano il BOT in questa missione
 func _p_bot(chiudi: Callable) -> void:
 	var g: int = m.S["solo"].find(1)
 	var fa: String = m.sc["faz"][g]
 	var n := UI.foglio(sopra, Rect2(16, 16, W - 32, H - 32), "Schede del BOT, %s" % m.faz(g))
 	var tipi: Array = []
-	for k in ["ps", "pg", "cs", "es", "fu", "ce", "mg", "mo"]:
+	for k in Bot.NOMI:
 		var ha: bool = m.S["p"][g]["riserva"].any(func(c): return M.chiave(c).substr(3, 2) == k) or m.S["p"][g]["mano"].any(func(c): return M.chiave(c).substr(3, 2) == k) \
 			or m.S["p"][g]["mazzo"].any(func(c): return c >= 0 and M.chiave(c).substr(3, 2) == k) or m.S["p"][g]["scarti"].any(func(c): return M.chiave(c).substr(3, 2) == k)
-		if ha and not Bot.scheda(k, int(m.sc["n"]), fa).is_empty():
+		if ha and not Bot.scheda(k, Bot.numero(m.sc), fa).is_empty():
 			tipi.append(k)
-	var col := 4
-	var righe := ceili(tipi.size() / float(col))
-	var cw := (W - 32 - 24 - (col - 1) * 10) / col
-	var ch := (H - 32 - 62 - 66 - (righe - 1) * 10) / righe
+	if not tipi.has(bot_scelta):
+		bot_scelta = tipi[0]
+	# a sinistra i soldati, a destra la scheda di quello scelto
+	var alto := H - 32 - 62 - 66
+	var bh := minf(60, alto / tipi.size() - 6)
 	for i in tipi.size():
-		var s := Bot.scheda(tipi[i], int(m.sc["n"]), fa)
-		var q := UI.pannello(n, Rect2(12 + (i % col) * (cw + 10), 60 + (i / col) * (ch + 10), cw, ch), Color(0.97, 0.95, 0.88), Color(0.16, 0.13, 0.09), 2, 12)
-		var testa := UI.pannello(q, Rect2(0, 0, cw, 38), UI.FAZ[fa], Color.TRANSPARENT, 0, 10)
-		UI.scritta(testa, Rect2(14, 0, cw - 80, 38), Bot.NOMI[tipi[i]], 24, Color(1, 0.98, 0.93), UI.stencil)
-		UI.scritta(testa, Rect2(cw - 74, 0, 60, 38), s["n"], 19, Color(1, 0.98, 0.93, 0.8), UI.macchina, HORIZONTAL_ALIGNMENT_RIGHT)
-		# corpo più grande che ci sta
-		var testi: Array = s["linee"].map(func(r):
-			var t := Bot.testo_riga(r)
-			return (t[0] + ": " if t[0] != "" else "") + t[1])
-		var corpo := 21
-		while corpo > 13:
-			var tot := 0.0
-			for t in testi:
-				tot += _alto_testo(t, cw - 70, corpo) + 12
-			if tot <= ch - 50:
-				break
-			corpo -= 1
-		var y := 46.0
-		for r in testi.size():
-			var a := _alto_testo(testi[r], cw - 70, corpo)
-			UI.scritta(q, Rect2(6, y, 40, a), ["I", "II", "III", "IV", "V", "VI"][r], corpo + 3, UI.FAZ[fa], UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
-			var b := UI.pannello(q, Rect2(48, y, cw - 58, a + 6), Color(UI.FAZ[fa], 0.13), Color.TRANSPARENT, 0, 4)
-			UI.scritta(b, Rect2(6, 3, cw - 70, a), testi[r], corpo, UI.c("inch"), UI.testo_f, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP, true)
-			y += a + 12
+		UI.bottone(n, Rect2(12, 62 + i * (bh + 6), 330, bh), Bot.NOMI[tipi[i]], func():
+			bot_scelta = tipi[i]
+			sporco = true, "forte" if tipi[i] == bot_scelta else "", 23)
+	var s := Bot.scheda(bot_scelta, Bot.numero(m.sc), fa)
+	var cw := W - 32 - 366
+	var q := UI.pannello(n, Rect2(354, 62, cw, alto), Color(0.97, 0.95, 0.88), Color(0.16, 0.13, 0.09), 2, 12)
+	var testa := UI.pannello(q, Rect2(0, 0, cw, 46), UI.FAZ[fa], Color.TRANSPARENT, 0, 10)
+	UI.scritta(testa, Rect2(18, 0, cw - 200, 46), Bot.NOMI[bot_scelta], 30, Color(1, 0.98, 0.93), UI.stencil)
+	UI.scritta(testa, Rect2(cw - 200, 0, 184, 46), "scheda " + s["n"], 21, Color(1, 0.98, 0.93, 0.85), UI.macchina, HORIZONTAL_ALIGNMENT_RIGHT)
+	var testi: Array = s["linee"].map(func(r):
+		var t := Bot.testo_riga(r)
+		var tutto: String = (t[0] + ": " if t[0] != "" else "") + t[1]
+		return tutto.left(1).to_upper() + tutto.substr(1))
+	if s.has("come"):
+		testi.push_front("%s: vale la scheda del %s" % [Bot.testo_riga({"se": s["come"][0], "fa": "ripara"})[0], Bot.NOMI[s["come"][1]]])
+	var corpo := 25
+	while corpo > 13:
+		var tot := 0.0
+		for t in testi:
+			tot += _alto_testo(t, cw - 100, corpo) + 14
+		if tot <= alto - 60:
+			break
+		corpo -= 1
+	var y := 56.0
+	for r in testi.size():
+		var a := _alto_testo(testi[r], cw - 100, corpo)
+		var k := r - (1 if s.has("come") else 0)
+		if k >= 0:
+			UI.scritta(q, Rect2(8, y, 60, a + 6), Bot.ROMANI[k], corpo + 3, UI.FAZ[fa], UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
+		var b := UI.pannello(q, Rect2(72, y, cw - 86, a + 6), Color(UI.FAZ[fa], 0.13), Color.TRANSPARENT if k >= 0 else UI.FAZ[fa], 0 if k >= 0 else 2, 4)
+		UI.scritta(b, Rect2(8, 3, cw - 100, a), testi[r], corpo, UI.c("inch"), UI.testo_f, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER, true)
+		y += a + 14
 	UI.bottone(n, Rect2((W - 32) / 2 - 110, H - 32 - 56, 220, 46), "Chiudi", chiudi, "forte", 24)
 
 func _alto_testo(t: String, w: float, corpo: int) -> float:
@@ -2477,6 +2488,7 @@ func _prova(s: String) -> void:
 								_scegli_azione(o)
 			if par.has("pannello"):
 				pannello_ap = par["pannello"]
+				bot_scelta = par.get("scheda", bot_scelta)
 	sporco = true
 	if par.has("foto"):
 		await get_tree().create_timer(float(par.get("dopo", "1.2"))).timeout

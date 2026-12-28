@@ -8,6 +8,11 @@ static var SCHEDE: Array = []
 
 var _saltate := {}
 var _round := -1
+var _piano: Array = []
+var _segue: Array = []
+var _dopo := {}           # carte da risolvere dopo tutte le altre -> riga da cui ripartire
+var _dopo_ora := -1
+var ultima_prova := 0
 var ultima := -1          # riga della scheda appena applicata
 
 static func carica() -> void:
@@ -17,21 +22,21 @@ static func carica() -> void:
 ## ci sono le schede per questa missione e questa parte?
 static func disponibile(sc: Dictionary, g: int) -> bool:
 	carica()
-	return sc["gioco"] == "normandia" and not scheda("fu", int(sc["n"]), sc["faz"][g]).is_empty()
+	return (sc["n"] as String).is_valid_int() and not scheda("sp" if sc["faz"][g] == "it" else ("te" if sc["faz"][g] == "lr" else "ps"), int(sc["n"]), sc["faz"][g]).is_empty()
 
 static func scheda(tipo: String, n: int, f: String) -> Dictionary:
 	carica()
-	if f == "lr" or f == "it":
-		# mancano le schede del Nordafrica: valgono le più generali
-		var gen: String = {"fu": "8A", "es": "17A", "mg": "7A", "mi": "7A", "ce": "24A", "gr": "8A", "at": "8A", "se": "8A", "sm": "8A", "ge": "8A"}.get(tipo, "")
-		for q in SCHEDE:
-			if q["n"] == gen:
-				return q
-		return {}
 	for q in SCHEDE:
 		if q["tipo"] == tipo and (q.get(f, []) as Array).any(func(k): return int(k) == n):
 			return q
 	return {}
+
+## numero della missione da cui prendere le schede: le versioni «più» e la missione 12 usano quelle più vicine
+static func numero(sc: Dictionary) -> int:
+	var s: String = sc["n"]
+	if not s.is_valid_int():
+		s = s.lstrip("P")
+	return 11 if int(s) == 12 and sc["gioco"] == "africa" else int(s)
 
 func decidi(m: Motore, g: int) -> Dictionary:
 	if m.S["fase"] == "iniziativa":
@@ -45,14 +50,48 @@ func inizia(m: Motore, g: int) -> void:
 	if _round != m.S["round"]:
 		_round = m.S["round"]
 		_saltate = {}
-	var l: Array = m.S["p"][g]["mano"].filter(func(c): return Motore.chiave(c).substr(3) != "ne" and not _saltate.has(c))
-	l.sort_custom(func(a, b): return Motore.tipo_di(a)["ini"] > Motore.tipo_di(b)["ini"])
-	for c in l:
-		var cmd := _carta(m, g, c)
+		_dopo = {}
+		_piano = []
+		_segue = []
+	# mosse già decise della stessa carta (scendi, muovi, sali)
+	while not _piano.is_empty():
+		var cmd := _mossa_piano(m, g, _piano.pop_front())
 		if not cmd.is_empty():
 			scelta = cmd
 			return
-		_saltate[c] = true
+		_piano = []
+	# la carta continua da un'altra riga («esci, poi III»)
+	if not _segue.is_empty():
+		var c: int = _segue[0]
+		var da: int = _segue[1]
+		_segue = []
+		var a: Dictionary = m.S["att"]
+		if not a.is_empty() and a["c"] == c and not a["fatto"]:
+			var cmd := _carta(m, g, c, da)
+			if not cmd.is_empty():
+				scelta = cmd
+				return
+	var l: Array = m.S["p"][g]["mano"].filter(func(c): return Motore.chiave(c).substr(3) != "ne" and not _saltate.has(c))
+	# senza più nemici in campo le schede non bastano: si va a prendere ciò che manca
+	if not m.S["u"].values().any(func(u): return u["g"] != g and u["st"] == 1):
+		super.inizia(m, g)
+		while not super.passo(1000):
+			pass
+		return
+	var voto := func(c): return _iniz(m, g, c) - (100 if _dopo.has(c) else 0)
+	l.sort_custom(func(a, b): return voto.call(a) > voto.call(b))
+	for c in l:
+		var cmd := _carta(m, g, c, _dopo.get(c, 0))
+		if not cmd.is_empty():
+			scelta = cmd
+			return
+		if not _dopo.has(c) or _dopo_ora != c:
+			_saltate[c] = true
+		_dopo_ora = -1
+
+func _iniz(m: Motore, g: int, c: int) -> int:
+	var s := scheda(_tipo(Motore.chiave(c)), numero(m.sc), m.sc["faz"][g])
+	return int(s.get("ini", Motore.tipo_di(c)["ini"]))
 
 func passo(_ms: int) -> bool:
 	return true
@@ -60,17 +99,26 @@ func passo(_ms: int) -> bool:
 func _tipo(k: String) -> String:
 	return {"cs": "cs", "fu": "fu", "es": "es", "mg": "mg"}.get(k.substr(3, 2), k.substr(3, 2))
 
-func _carta(m: Motore, g: int, c: int) -> Dictionary:
+func _carta(m: Motore, g: int, c: int, da := 0) -> Dictionary:
 	if m.soppressa(c):
 		return {"t": "az", "c": c, "i": Motore.RIPRENDI}
 	var k := Motore.chiave(c)
-	var s := scheda(_tipo(k), int(m.sc["n"]), m.sc["faz"][g])
+	var s := scheda(_tipo(k), numero(m.sc), m.sc["faz"][g])
+	if s.has("come") and _vera(m, g, c, s["come"][0]):
+		s = scheda(s["come"][1], numero(m.sc), m.sc["faz"][g])
 	if s.is_empty():
 		return {}
-	return _linee(m, g, c, s["linee"], 0)
+	return _linee(m, g, c, s["linee"], da)
 
 func _linee(m: Motore, g: int, c: int, linee: Array, da: int) -> Dictionary:
 	for i in range(da, linee.size()):
+		if linee[i]["fa"] == "dopo":
+			if not _dopo.has(c):
+				_dopo[c] = i + 1
+				_dopo_ora = c
+				return {}
+			continue
+		ultima_prova = i
 		var r := _riga(m, g, c, linee[i])
 		if not r.is_empty():
 			ultima = i
@@ -82,31 +130,135 @@ func _qui(m: Motore, c: int) -> int:
 	return m.pos_azione(Motore.tipo_di(c)["ped"])
 
 func _amici(m: Motore, g: int, t: int, tranne := "") -> Array:
-	return m.in_tessera(t).filter(func(b): return b != tranne and not (b as String).begins_with("v_") and m.S["u"][b]["g"] == g)
+	return m.S["u"].keys().filter(func(b): return b != tranne and m.S["u"][b]["st"] == 1 and m.S["u"][b]["t"] == t and m.S["u"][b]["g"] == g and m.S["nasc"] != b)
 
 func _fuc_nemici(m: Motore, g: int, t: int) -> int:
-	return _amici(m, 1 - g, t).filter(func(b): return (b as String).substr(3, 2) == "fu").size()
+	return _amici(m, 1 - g, t).filter(func(b): return _ha(b, "controlla")).size()
+
+## la pedina ha questa azione sulla sua carta?
+static func _ha(b: String, a: String) -> bool:
+	return Motore.D["tipi"][b]["az"].any(func(q): return q["a"] == a)
+
+## valore dell'obiettivo in una tessera, strutture comprese
+func _ob(m: Motore, t: int) -> int:
+	return m.S["ob"][t] + (Motore.D["strutture"][m.S["str"][t]][1] if m.S["str"][t] != "" else 0)
+
+## obiettivo che il bot non ha ancora in mano (per gli LRDG le strutture restano da distruggere)
+func _da_prendere(m: Motore, g: int, t: int) -> bool:
+	if g == 0 and m.S["str"][t] != "" and _ob(m, t) > 0:
+		return true
+	return _ob(m, t) > 0 and m.S["ct"][t][g] != 2
+
+func _vei(m: Motore, b: String) -> String:
+	return m.S["u"][b]["v"] if b != "" and m.S["u"][b]["st"] == 1 else ""
+
+func _danno(m: Motore, b: String) -> int:
+	var v := _vei(m, b)
+	return m.S["v"][v]["d"] if v != "" else -1
+
+## veicoli con nemici a bordo
+func _vei_nemici(m: Motore, g: int) -> Array:
+	return m.S["v"].keys().filter(func(v): return m.S["v"][v]["st"] == 1 and m.a_bordo(v).any(func(b): return m.S["u"][b]["g"] != g))
+
+## dove si vince: le strutture da distruggere o gli obiettivi da prendere, poi le uscite
+func _traguardo(m: Motore, g: int) -> Array:
+	var r: Array = []
+	for o in m._obiettivi(0):
+		if o["t"] == "punti" and m.punti(0) < o["n"]:
+			for t in m.S["ob"].size():
+				if _da_prendere(m, 0, t):
+					r.append(t)
+	return r if not r.is_empty() else _uscite(m)
+
+func _uscite(m: Motore) -> Array:
+	return range(m.adj.size()).filter(func(t): return m.sc["tessere"][t].has("fuga"))
+
+func _tessera(m: Motore, id: String) -> int:
+	for t in m.adj.size():
+		if (m.sc["tessere"][t]["id"] as String).substr(1) == id:
+			return t
+	return -1
+
+## c'è già una strada esplorata dal soldato a una di queste mete?
+func _strada(m: Motore, g: int, da: int, mete: Array) -> bool:
+	var visti := {da: true}
+	var coda := [da]
+	while not coda.is_empty():
+		var q: int = coda.pop_front()
+		if mete.has(q):
+			return true
+		for t in m.adj[q]:
+			if not visti.has(t) and m.S["ct"][t][g] > 0:
+				visti[t] = true
+				coda.append(t)
+	return false
 
 ## tessera al sicuro: il bot non la controlla, o ci sono altri suoi uomini, o nessuno che possa toglierla
 func _sicura(m: Motore, g: int, t: int, b: String) -> bool:
-	return m.S["ct"][t][g] != 2 or not _amici(m, g, t, b).is_empty() or _fuc_nemici(m, g, t) == 0
+	return m.S["ct"][t][g] != 2 or (m.africa() and _ob(m, t) == 0) or not _amici(m, g, t, b).is_empty() or _fuc_nemici(m, g, t) == 0
 
 func _minacciato(m: Motore, g: int, t: int) -> bool:
-	return m.S["ob"][t] > 0 and m.S["ct"][t][g] == 2 and _amici(m, g, t).is_empty() and _fuc_nemici(m, g, t) > 0
+	return _ob(m, t) > 0 and m.S["ct"][t][g] == 2 and _amici(m, g, t).is_empty() and _fuc_nemici(m, g, t) > 0
 
 func _vera(m: Motore, g: int, c: int, se: String) -> bool:
 	if se == "":
 		return true
+	if se.contains("+"):
+		return Array(se.split("+")).all(func(q): return _vera(m, g, c, q))
 	var S := m.S
 	var b: String = Motore.tipo_di(c)["ped"]
 	var t := _qui(m, c) if b != "" else -1
+	if b != "" and t < 0:
+		return false
+	if se.begins_with("danno") or se.begins_with("piedi_o_danno"):
+		var n := int(se.right(1))
+		return _danno(m, b) >= n or (se.begins_with("piedi") and _vei(m, b) == "" and S["u"][b]["st"] == 1)
+	var aut := {"leggero": "v_leggero", "camionetta": "v_camionetta"}
+	if aut.has(se.left(-1)):
+		return _vei(m, b) == aut[se.left(-1)] and S["u"][b]["p"] == int(se.right(1))
 	match se:
+		"a_bordo":
+			return _vei(m, b) != ""
+		"a_piedi":
+			return _vei(m, b) == ""
+		"carro":
+			return _vei(m, b) == "v_carro"
+		"camionetta":
+			return _vei(m, b) == "v_camionetta"
+		"carro_fuori":
+			return not S["v"].has("v_carro") or S["v"]["v_carro"]["st"] != 1
+		"carro_rotto":
+			return not S["v"].has("v_carro") or S["v"]["v_carro"]["st"] != 1 or S["v"]["v_carro"]["d"] >= 3
+		"leggero_rotto":
+			return not S["v"].has("v_leggero") or S["v"]["v_leggero"]["st"] != 1 or S["v"]["v_leggero"]["d"] >= 3
+		"ob_nemico_qui":
+			return _ob(m, t) > 0 and not m.nemici_in(g, t).is_empty()
+		"contr_ob_nemico":
+			return _ob(m, t) > 0 and S["ct"][t][g] == 2 and not m.nemici_in(g, t).is_empty()
+		"non_contr_nemico":
+			return not (_ob(m, t) > 0 and S["ct"][t][1 - g] == 2)
+		"non_su_nc":
+			return not _da_prendere(m, g, t)
+		"ne_esistono":
+			return not _voce(m, g, "ne", t).is_empty()
+		"no_ob_vicino":
+			return not _voce(m, g, "ob", t).any(func(q): return m.dist[t][q] <= 1)
+		"piedi_o_vicino":
+			return _vei(m, b) == "" or (_ob(m, t) == 0 and _voce(m, g, "ob", t).any(func(q): return m.dist[t][q] <= 1))
+		"no_strada":
+			return not _voce(m, g, "ob", t).is_empty() and not _strada(m, g, t, _voce(m, g, "ob", t))
+		"no_strada_uscita":
+			return not _strada(m, g, t, _uscite(m))
+		"mi_fuori":
+			return not S["u"].has("it_mi") or S["u"]["it_mi"]["st"] == 2
+		"strutture3":
+			return m.punti(0) >= 3
 		"controllata_nemico":
 			return (S["ct"][t][0] == 2 or S["ct"][t][1] == 2) and not m.nemici_in(g, t).is_empty()
 		"sicura":
 			return _sicura(m, g, t, b)
 		"non_obiettivo":
-			return S["ob"][t] == 0
+			return _ob(m, t) == 0
 		"sicura_non_nc":
 			return _sicura(m, g, t, b) and not (S["ob"][t] > 0 and S["ct"][t][g] != 2)
 		"stessa":
@@ -127,6 +279,8 @@ func _vera(m: Motore, g: int, c: int, se: String) -> bool:
 
 # ---------------------------------------------------------------------------- righe
 func _opz(m: Motore, g: int, c: int, a: String) -> Dictionary:
+	if a == "conduci":
+		a = "guida"
 	for o in m.opzioni_carta(g, c):
 		if o["a"] == a:
 			return o
@@ -138,9 +292,68 @@ func _riga(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
 	match r["fa"]:
 		"controlla", "ricognizione", "nascondi", "comanda":
 			var o := _opz(m, g, c, r["fa"])
+			# si controlla solo ciò che dà punti
+			if r["fa"] == "controlla" and not o.is_empty() and (_ob(m, _qui(m, c)) == 0 or (g == 0 and m.S["ob"][_qui(m, c)] == 0)):
+				return {}
 			return {} if o.is_empty() else {"t": "az", "c": c, "i": o["i"]}
-		"attacca", "sopprimi":
+		"attacca", "sopprimi", "anticarro", "mitraglia", "demolisci":
 			return _fuoco(m, g, c, r)
+		"tira3":
+			var tre: Array = [_riga(m, g, c, r["a"]), _riga(m, g, c, r["b"]), _riga(m, g, c, r["c"])]
+			var n := rng.randi_range(1, 10)
+			var q := 0 if n <= int(r.get("fino", 3)) else (1 if n <= int(r.get("fino2", 6)) else 2)
+			for k in 3:
+				if not tre[(q + k) % 3].is_empty():
+					return tre[(q + k) % 3]
+			return {}
+		"ripara":
+			var o := _opz(m, g, c, "ripara")
+			if o.is_empty():
+				return {}
+			var v := _vei(m, Motore.tipo_di(c)["ped"])
+			return {"t": "az", "c": c, "i": o["i"], "x": v if o["l"].has(v) else o["l"][0]}
+		"naviga":
+			return _naviga(m, g, c, r)
+		"conduci":
+			return _muovi(m, g, c, r, Motore.tipo_di(c)["ped"], ["guida"])
+		"esci":
+			if _vei(m, Motore.tipo_di(c)["ped"]) == "" or not _libero(m, g, c):
+				return {}
+			_segue = [c, int(r["poi"])]
+			return {"t": "vei", "c": c, "m": "scendi", "v": "", "p": 0}
+		"cambia", "sali", "sali_su":
+			return _sali(m, g, c, r)
+		"balza":
+			return _balza(m, g, c)
+		"davanti":
+			var b: String = Motore.tipo_di(c)["ped"]
+			var v := _vei(m, b)
+			if v == "" or m.S["u"][b]["p"] == 0 or _danno(m, b) > 2 or m.equipaggio(v)[0] != "":
+				return {}
+			var altra: bool = m.S.get("isp", []).has(c) or m.S["p"][g]["mano"].any(func(k): return k != c and k >> 4 == c >> 4)
+			if not altra or not _uscite(m).any(func(t): return m.dist[m.S["u"][b]["t"]][t] <= 2):
+				return {}
+			_segue = [c, 1]
+			return {"t": "vei", "c": c, "m": "sposta", "v": v, "p": 0}
+		"fuggi":
+			for a in ["guida", "muovi", "esplora", "infiltra"]:
+				var o := _opz(m, g, c, a)
+				if o.is_empty():
+					continue
+				var vie: Array = o["l"].filter(func(w): return not w.is_empty() and w[-1] == -1)
+				if not vie.is_empty():
+					vie.sort_custom(func(x, y): return x.size() < y.size())
+					return {"t": "az", "c": c, "i": o["i"], "x": vie[0]}
+			return {}
+		"sorveglia":
+			return _sorveglia(m, g, c, r)
+		"bomba", "granata":
+			return _scoppio(m, g, c, r)
+		"aereo":
+			var o := _opz(m, g, c, "aereo")
+			return {} if o.is_empty() or not o["l"].has(r["k"]) else {"t": "az", "c": c, "i": o["i"], "x": [r["k"]]}
+		"mina", "smina":
+			return _mina(m, g, c, r)
 		"tira":
 			# un tiro di dado decide; se una sola delle azioni è possibile si fa quella
 			var a := _riga(m, g, c, r["a"])
@@ -188,37 +401,255 @@ func _riga(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
 func _pop(m: Motore, g: int, t: int) -> int:
 	return _amici(m, 1 - g, t).size() - _amici(m, g, t).size()
 
-const PERICOLO := {"mg": 5, "mo": 4, "ce": 3, "fu": 2, "es": 1}
+const PERICOLO := {"mg": 6, "mo": 5, "at": 5, "ge": 5, "gu": 5, "sa": 5, "cn": 5, "mi": 4, "ce": 4, "gr": 3, "pi": 3, "sm": 3, "se": 3, "cr": 2, "fu": 2, "me": 2, "es": 1}
+
+func _peri(b: String) -> int:
+	return PERICOLO.get(b.substr(3, 2), 0)
 
 func _fuoco(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
+	var b: String = Motore.tipo_di(c)["ped"]
+	var t := _qui(m, c) if b != "" else -1
+	var chi: String = r.get("chi", "")
+	var qui: bool = r.get("se", "").contains("stessa") or r.get("se", "").contains("nemico_qui") or r.get("se", "") in ["controllata_nemico", "solo_nemico", "radio_nemico", "contr_ob_nemico"]
+	var voci: Array = []          # [opzione, bersaglio]
+	for o in m.opzioni_carta(g, c):
+		if o["a"] != r["fa"]:
+			continue
+		for q in o["l"]:
+			var v: bool = (q["b"] as String).begins_with("v_")
+			var su: String = q["o"] if v else (q["b"] if q["b"] != "str" else "")
+			if q["b"] == "str":
+				if chi == "vei":
+					continue
+			elif v:
+				if su == "" and not (r["fa"] == "demolisci" and m.S["v"][q["b"]]["g"] != g):
+					continue
+				if su != "" and m.S["u"][su]["g"] == g:
+					continue
+			elif m.S["u"][su]["g"] == g:
+				continue
+			if r.has("max") and q["s"] > int(r["max"]):
+				continue
+			if r["fa"] == "sopprimi" and su != "" and m.S["u"][su]["s"] == 1:
+				continue
+			if qui and q["b"] != "str" and m.pos(q["b"]) != t:
+				continue
+			var va := true
+			match chi:
+				"fu": va = su.substr(3, 2) == "fu"
+				"es": va = su.substr(3, 2) == "es"
+				"dem": va = su != "" and _ha(su, "demolisci")
+				"vei": va = v
+				"piedi": va = not v
+				"str": va = q["b"] == "str"
+				"fronte": va = v and su != "" and m.S["u"][su]["p"] == 0
+				"retro": va = v and su != "" and m.S["u"][su]["p"] == 2
+			if va:
+				voci.append([o, q])
+	if voci.is_empty():
+		return {}
+	var per: bool = r.get("per", false)       # prima il più pericoloso, poi il più facile
+	var best: Array = []
+	var bv := -1e9
+	for x in voci:
+		var q: Dictionary = x[1]
+		var su: String = q["o"] if q["o"] != "" else q["b"]
+		var p: int = 9 if q["b"] == "str" else _peri(su)
+		var v: float = (p * 100 - q["s"] if per else p - q["s"] * 100) + q["p"] * 0.9 + rng.randf() * 0.05
+		if v > bv:
+			bv = v
+			best = x
+	return {"t": "az", "c": c, "i": best[0]["i"], "x": {"b": best[1]["b"], "o": best[1]["o"]}, "pr": best[1]["p"]}
+
+# ---------------------------------------------------------------------------- veicoli
+## può ancora salire o scendere con questa carta?
+func _libero(m: Motore, g: int, c: int) -> bool:
+	return not m.opzioni_veicolo(g, c).is_empty()
+
+func _posto_libero(m: Motore, g: int, v: String, r: Dictionary) -> int:
+	var vv: Dictionary = m.S["v"][v]
+	if vv["st"] != 1:
+		return -1
+	var e := m.equipaggio(v)
+	if e.any(func(q): return q != "" and m.S["u"][q]["g"] != g):
+		return -1
+	if r.has("posto"):
+		return int(r["posto"]) if e[int(r["posto"])] == "" else -1
+	for p in {"sin": [0, 1, 2], "des": [2, 1, 0], "cen": [1, 0, 2]}[r["lato"]]:
+		if e[p] == "":
+			return p
+	return -1
+
+## scendere da un veicolo malconcio e salire su uno buono, qui o a poca distanza
+func _sali(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
+	var b: String = Motore.tipo_di(c)["ped"]
+	if m.pos(b) < 0 or not _libero(m, g, c):
+		return {}
+	var mio := _vei(m, b)
+	var t := m.pos(b)
+	var scelte: Array = []
+	for v in m.S["v"]:
+		if v == mio or m.S["v"][v]["st"] != 1 or (r.has("v") and r["v"] != v) or (r["fa"] != "sali" and m.S["v"][v]["d"] > 2):
+			continue
+		var p := _posto_libero(m, g, v, r)
+		var d: int = m.dist[t][m.S["v"][v]["t"]]
+		if p >= 0 and d <= int(r["raggio"]):
+			scelte.append([d, m.S["v"][v]["d"], v, p])
+	scelte.sort()
+	for s in scelte:
+		var dv: int = m.S["v"][s[2]]["t"]
+		if s[0] > 0 and mio == "":
+			var o := _passi(m, g, c)
+			if o.is_empty() or not o["l"].any(func(w): return not w.is_empty() and w[-1] == dv):
+				continue
+		var l: Array = []
+		if mio != "":
+			l.append(["scendi"])
+		if s[0] > 0:
+			l.append(["muovi", dv])
+		l.append(["sali", s[2], s[3]])
+		_piano = l.slice(1).map(func(q): return [c] + q)
+		if s[0] == 0 and int(r.get("poi", -1)) >= 0 and r["fa"] == "sali_su":
+			_segue = [c, int(r["poi"])]
+		elif s[0] == 0:
+			_segue = [c, 0]        # appena salito può ancora agire
+		var cmd := _mossa_piano(m, g, [c] + l[0])
+		if not cmd.is_empty():
+			return cmd
+		_piano = []
+		_segue = []
+	if r["fa"] == "cambia" and mio != "":
+		_segue = [c, int(r["poi"])]
+		return {"t": "vei", "c": c, "m": "scendi", "v": "", "p": 0}
+	return {}
+
+func _passi(m: Motore, g: int, c: int) -> Dictionary:
+	for a in ["muovi", "esplora", "infiltra"]:
+		var o := _opz(m, g, c, a)
+		if not o.is_empty():
+			return o
+	return {}
+
+func _mossa_piano(m: Motore, g: int, q: Array) -> Dictionary:
+	var c: int = q[0]
+	match q[1]:
+		"scendi":
+			return {"t": "vei", "c": c, "m": "scendi", "v": "", "p": 0}
+		"sali":
+			if m.opzioni_veicolo(g, c).any(func(o): return o["m"] == "sali" and o["v"] == q[2] and o["p"] == q[3]):
+				return {"t": "vei", "c": c, "m": "sali", "v": q[2], "p": q[3]}
+		"muovi":
+			var o := _passi(m, g, c)
+			if not o.is_empty():
+				return _via(o, c, q[2])
+	return {}
+
+## un obiettivo libero a una tessera: ci si va subito, scendendo dal veicolo se serve
+func _balza(m: Motore, g: int, c: int) -> Dictionary:
+	var b: String = Motore.tipo_di(c)["ped"]
+	var t := m.pos(b)
+	if t < 0:
+		return {}
+	var l: Array = m.adj[t].filter(func(q): return _da_prendere(m, g, q) and m.S["ct"][q][g] > 0 and m.nemici_in(g, q).is_empty())
+	l = _ordina(m, g, c, l, ["valore"])
+	if l.is_empty():
+		return {}
+	if _vei(m, b) != "":
+		if not _libero(m, g, c):
+			return {}
+		_piano = [[c, "muovi", l[0]]]
+		return {"t": "vei", "c": c, "m": "scendi", "v": "", "p": 0}
+	var o := _passi(m, g, c)
+	return {} if o.is_empty() else _via(o, c, l[0])
+
+func _naviga(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
+	var o := _opz(m, g, c, "naviga")
+	if o.is_empty():
+		return {}
+	var da: int = o["da"]
+	var raggio: Array = range(m.adj.size()).filter(func(t): return m.dist[da][t] <= o["x"] and t != da and m.S["ct"][t][g] == 0 and not m.accidentata(t))
+	var t := _dove(m, g, c, r["voci"], raggio, da)
+	if t < 0:
+		return {}
+	# la strada più corta, passo per passo
+	var via: Array = []
+	var qui := da
+	while qui != t:
+		var l: Array = m.adj[qui].filter(func(q): return m.dist[q][t] == m.dist[qui][t] - 1)
+		if l.is_empty():
+			return {}
+		qui = t if l.has(t) else _ordina(m, g, c, l, r.get("via", []))[0]
+		via.append(qui)
+	if via.size() > o["x"]:
+		return {}
+	return {"t": "az", "c": c, "i": o["i"], "x": via}
+
+func _sorveglia(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
+	var o := _opz(m, g, c, "sorveglia")
+	if o.is_empty():
+		return {}
+	var mete := _uscite(m) if r["mete"] == "uscita" else range(m.adj.size()).filter(func(t): return _da_prendere(m, g, t))
+	if mete.is_empty():
+		mete = _vei_nemici(m, g).map(func(v): return m.S["v"][v]["t"])
+	if mete.is_empty():
+		return {}
+	var voti := {}
+	for t in o["l"]:
+		var v := 0.0
+		if mete.has(t):
+			v = 100.0 + _ob(m, t)
+		else:
+			# collega un soldato a una meta?
+			var best := 99
+			for b in m.S["u"]:
+				var u: Dictionary = m.S["u"][b]
+				if u["g"] == g and u["st"] == 1:
+					for q in mete:
+						best = mini(best, m.dist[u["t"]][t] + m.dist[t][q])
+			v = 50.0 - best * 3 - (5 if m.accidentata(t) else 0)
+		voti[t] = v + rng.randf()
+	var l: Array = voti.keys()
+	l.sort_custom(func(x, y): return voti[x] > voti[y])
+	return {"t": "az", "c": c, "i": o["i"], "x": l.slice(0, o["x"])}
+
+func _scoppio(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
 	var o := _opz(m, g, c, r["fa"])
 	if o.is_empty():
 		return {}
-	var t := _qui(m, c)
-	var l: Array = o["l"].filter(func(q):
-		if (q["b"] as String).begins_with("v_") or m.S["u"][q["b"]]["g"] == g:
-			return false
-		if r.has("max") and q["s"] > int(r["max"]):
-			return false
-		if r.get("chi", "") == "fu" and (q["b"] as String).substr(3, 2) != "fu":
-			return false
-		if r["fa"] == "sopprimi" and m.S["u"][q["b"]]["s"] == 1:
-			return false
-		return not (r.get("se", "") in ["stessa", "stessa_fuc", "controllata_nemico", "solo_nemico", "radio_nemico"] and m.pos(q["b"]) != t))
-	if l.is_empty():
-		return {}
-	var per: bool = r.get("per", false)       # prima il più pericoloso, poi il più facile
-	var voto := func(q):
-		var p: int = PERICOLO.get((q["b"] as String).substr(3, 2), 0)
-		return (p * 100 - q["s"] if per else p - q["s"] * 100) + rng.randf()
-	var best = l[0]
-	var bv := -1e9
-	for q in l:
-		var v: float = voto.call(q)
+	var best := -1
+	var bv := 0.0
+	for t in o["l"]:
+		var nem: Array = _amici(m, 1 - g, t)
+		if nem.is_empty():
+			continue
+		var v := 0.0
+		if r["fa"] == "bomba":
+			v = _pop(m, g, t) * 10.0
+			if r["su"] == "dem":
+				v = -100.0
+				if nem.any(func(b): return _ha(b, "demolisci")):
+					v = 60.0 - 4 * _lontano(m, t, _voce(m, g, "ob", t)) + _pop(m, g, t)
+		else:
+			v = nem.size() * 10.0 + nem.map(_peri).max() - m.copertura(t, -1)
+		v += rng.randf() * 0.5
 		if v > bv:
 			bv = v
-			best = q
-	return {"t": "az", "c": c, "i": o["i"], "x": {"b": best["b"], "o": best["o"]}, "pr": best["p"]}
+			best = t
+	return {} if best < 0 else {"t": "az", "c": c, "i": o["i"], "x": best}
+
+func _mina(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
+	var o := _opz(m, g, c, "mina")
+	if o.is_empty():
+		return {}
+	var l: Array = []
+	if r["fa"] == "smina":
+		l = o["l"].filter(func(q): return (q[1] as String).begins_with("via"))
+	elif r["chi"] == "vei":
+		var dove: Array = _vei_nemici(m, g).map(func(v): return m.S["v"][v]["t"])
+		l = o["l"].filter(func(q): return q[1] == "c" and dove.has(q[0]))
+	else:
+		l = o["l"].filter(func(q): return q[1] == "u" and _amici(m, 1 - g, q[0]).any(func(b): return m.S["u"][b]["v"] == ""))
+	return {} if l.is_empty() else {"t": "az", "c": c, "i": o["i"], "x": l[rng.randi() % l.size()]}
 
 func _via(o: Dictionary, c: int, t: int) -> Dictionary:
 	for w in o["l"]:
@@ -228,22 +659,49 @@ func _via(o: Dictionary, c: int, t: int) -> Dictionary:
 
 # ---------------------------------------------------------------------------- mete
 ## tessere che corrispondono a una voce («minacciato», «nc», ...)
-func _voce(m: Motore, g: int, s: String) -> Array:
+func _voce(m: Motore, g: int, s: String, da := -1) -> Array:
 	var S := m.S
+	if s.contains("@"):
+		# non più lontano di adesso da una tessera
+		var rif := _tessera(m, s.get_slice("@", 1))
+		return _voce(m, g, s.get_slice("@", 0), da).filter(func(t): return rif < 0 or da < 0 or m.dist[t][rif] <= m.dist[da][rif])
+	match s:
+		"uscita":
+			return _uscite(m)
+		"traguardo":
+			return _traguardo(m, g)
+		"vei_nem":
+			return _vei_nemici(m, g).map(func(v): return S["v"][v]["t"])
+		"nemico", "es_nem", "geniere":
+			var l: Array = []
+			for b in S["u"]:
+				var u: Dictionary = S["u"][b]
+				if u["st"] == 1 and S["nasc"] != b and ((s == "nemico" and u["g"] != g) or (s == "es_nem" and u["g"] != g and (b as String).substr(3, 2) == "es") or (s == "geniere" and b == "lr_ge")):
+					l.append(u["t"])
+			return l
+		"vei_nem_av", "nem_av":
+			var l := _voce(m, g, "vei_nem" if s == "vei_nem_av" else "nemico", da)
+			var mete := _traguardo(m, g)
+			l.sort_custom(func(x, y): return _lontano(m, x, mete) < _lontano(m, y, mete))
+			return l.slice(0, 1)
+		"struttura":
+			return range(m.adj.size()).filter(func(t): return S["str"][t] != "" and _ob(m, t) > 0)
+		"blocco":
+			return range(m.adj.size()).filter(func(t): return (S["str"][t] as String).begins_with("blocco"))
 	var r: Array = []
 	var prim := 0
 	for t in S["ob"].size():
-		prim = maxi(prim, S["ob"][t])
+		prim = maxi(prim, _ob(m, t))
 	for t in S["ob"].size():
-		var ob: bool = S["ob"][t] > 0
+		var ob := _ob(m, t) > 0
 		var ok := false
 		match s:
 			"minacciato": ok = _minacciato(m, g, t)
-			"nc": ok = ob and S["ct"][t][g] != 2
+			"nc": ok = _da_prendere(m, g, t)
 			"ne": ok = ob and S["ct"][t][g] == 0
 			"ob": ok = ob
 			"ob_nemico": ok = ob and S["ct"][t][1 - g] > 0
-			"primario": ok = ob and S["ob"][t] == prim
+			"primario": ok = ob and _ob(m, t) == prim
 			"fuc_nemico": ok = _fuc_nemici(m, g, t) > 0
 			"ingresso_nemico":
 				for i in m.sc["ingressi"]:
@@ -264,7 +722,7 @@ func _dove(m: Motore, g: int, c: int, voci: Array, raggio: Array, da: int) -> in
 		if v[0] is Array:
 			# avvicinarsi alla prima meta esistente fra quelle elencate
 			for s in v[0]:
-				var mete := _voce(m, g, s)
+				var mete := _voce(m, g, s, da)
 				if s == "nc" or s == "ne":
 					var libere := mete.filter(func(t): return _amici(m, g, t).is_empty())
 					if not libere.is_empty():
@@ -289,7 +747,7 @@ func _dove(m: Motore, g: int, c: int, voci: Array, raggio: Array, da: int) -> in
 				if not l.is_empty():
 					break
 		else:
-			var mete := _voce(m, g, v[0])
+			var mete := _voce(m, g, v[0], da)
 			l = raggio.filter(func(t): return mete.has(t))
 		l = _ordina(m, g, c, l, v[1])
 		if not l.is_empty():
@@ -306,7 +764,7 @@ func _ordina(m: Motore, g: int, c: int, l: Array, poi: Array) -> Array:
 		for s in poi:
 			var v := 0.0
 			match s:
-				"valore": v = S["ob"][t]
+				"valore": v = _ob(m, t)
 				"copertura": v = m.copertura(t, -1)
 				"scoperta": v = -m.copertura(t, -1)
 				"men_amici": v = -_amici(m, g, t).size()
@@ -318,7 +776,19 @@ func _ordina(m: Motore, g: int, c: int, l: Array, poi: Array) -> Array:
 				"esplorata": v = 1.0 if S["ct"][t][g] > 0 else 0.0
 				"da_esplorare": v = 1.0 if S["ct"][t][g] == 0 else 0.0
 				"esplorata_nemico": v = 1.0 if S["ct"][t][1 - g] > 0 else 0.0
-				"obiettivo": v = S["ob"][t]
+				"obiettivo": v = _ob(m, t)
+				"liscia": v = 0.0 if m.accidentata(t) else 1.0
+				"vicino_uscita": v = -_lontano(m, t, _uscite(m))
+				"avanti": v = -_lontano(m, t, _traguardo(m, g))
+				"pericoloso":
+					for b in _amici(m, 1 - g, t):
+						v = maxf(v, _peri(b))
+				"danneggiato":
+					for q in _vei_nemici(m, g):
+						if S["v"][q]["t"] == t:
+							v = maxf(v, S["v"][q]["d"])
+				"vicino:geniere": v = -_lontano(m, t, _voce(m, g, "geniere"))
+				"vicino:4B", "vicino:20B": v = -_lontano(m, t, [_tessera(m, s.get_slice(":", 1))]) if _tessera(m, s.get_slice(":", 1)) >= 0 else 0
 				"primario": v = 1.0 if _voce(m, g, "primario").has(t) else 0.0
 				"ingresso": v = -_lontano(m, t, _voce(m, g, "ingresso_nemico"))
 				"vicino_nemico", "lontano_nemico", "vicino_fuc", "vicino_miei":
@@ -339,9 +809,14 @@ func _ordina(m: Motore, g: int, c: int, l: Array, poi: Array) -> Array:
 		return false)
 	return l
 
-func _muovi(m: Motore, g: int, c: int, r: Dictionary, b: String) -> Dictionary:
+func _muovi(m: Motore, g: int, c: int, r: Dictionary, b: String, come := ["muovi", "esplora", "infiltra"]) -> Dictionary:
+	if r.get("scendi", false) and _vei(m, b) != "":
+		if not _libero(m, g, c):
+			return {}
+		_segue = [c, ultima_prova]
+		return {"t": "vei", "c": c, "m": "scendi", "v": "", "p": 0}
 	var o := {}
-	for a in ["muovi", "esplora", "infiltra"]:
+	for a in come:
 		if o.is_empty():
 			o = _opz(m, g, c, a)
 	if o.is_empty():
@@ -408,7 +883,8 @@ func _rinforza(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
 	for d in r["mazzi"]:
 		var per := {}
 		for k in riserva:
-			per.get_or_add(m.squadra(Motore.chiave(k)) if m.squadra(Motore.chiave(k)) != "" else "S", []).append(k)
+			for z in _mazzetti(m, Motore.chiave(k)):
+				per.get_or_add(z, []).append(k)
 		if per.is_empty():
 			break
 		var s: String = d
@@ -421,12 +897,25 @@ func _rinforza(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
 		scelte.append(Motore.chiave(k))
 	return {} if scelte.is_empty() else {"t": "az", "c": c, "i": o["i"], "x": scelte.slice(0, o["x"])}
 
+static func _mazzetti(m: Motore, k: String) -> Array:
+	if k.left(2) == "lr":
+		var r: Array = []
+		if _ha(k, "demolisci"):
+			r.append("D")
+		if _ha(k, "controlla"):
+			r.append("C")
+		if k.substr(3) in ["se", "sm", "ge"]:
+			r.append("F")
+		return r if not r.is_empty() else ["X"]
+	var sq := m.squadra(k)
+	return [sq if sq != "" else ("U" if m.africa() else "S")]
+
 ## la Guida di Plotone rinforza, poi fa muovere un Fuciliere, un Cecchino o una Mitragliatrice
 func _guida(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
 	var o := _opz(m, g, c, "dirigi")
 	if o.is_empty():
 		return {}
-	var n := int(m.sc["n"])
+	var n := numero(m.sc)
 	for tipo in ["fu", "ce"]:
 		var s := scheda(tipo, n, m.sc["faz"][g])
 		if s.is_empty():
@@ -463,47 +952,95 @@ func _vera_per(m: Motore, g: int, b: String, se: String) -> bool:
 	return false
 
 # ---------------------------------------------------------------------------- le schede in italiano
-const NOMI := {"fu": "Fuciliere", "es": "Esploratore", "mg": "Mitragliere", "cs": "Caposquadra", "ps": "Sergente di Plotone", "pg": "Guida di Plotone", "mo": "Mortaio", "ce": "Cecchino"}
+const ROMANI := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"]
+const NOMI := {"fu": "Fuciliere", "es": "Esploratore", "mg": "Mitragliere", "cs": "Caposquadra", "ps": "Sergente di Plotone", "pg": "Guida di Plotone", "mo": "Mortaio", "ce": "Cecchino",
+	"sp": "Sergente di Plotone", "ca": "Caposquadra", "cc": "Capocarro", "co": "Capo Commando", "ar": "Aereo da Ricognizione", "aa": "Aereo d'Assalto", "at": "Fuciliere Anticarro", "cr": "Carrista", "pi": "Pilota Carrista",
+	"cn": "Cannoniere", "mi": "Mitragliere d'Assalto", "me": "Meccanico", "te": "Tenente", "ma": "Maresciallo", "mm": "Maresciallo Capo", "sm": "Sergente Maggiore", "se": "Sergente", "ge": "Geniere", "sa": "Sabotatore",
+	"gr": "Granatiere", "gu": "Guastatore"}
 const T_SE := {"controllata_nemico": "Tessera controllata (da chiunque) con nemici sopra", "sicura": "Tessera al sicuro", "non_obiettivo": "La tessera non è un obiettivo",
 	"sicura_non_nc": "Tessera al sicuro e non è un obiettivo da prendere", "stessa": "Nemico sulla stessa tessera", "stessa_fuc": "Fucilieri nemici sulla tessera",
 	"solo_nemico": "Nemici sulla tessera e nessun altro Fuciliere amico", "nessun_ob_esplorato": "Nessun obiettivo ancora esplorato", "ob_non_esplorato": "C'è un obiettivo non esplorato",
+	"a_bordo": "A bordo di un veicolo", "a_piedi": "A piedi", "carro": "Nel Carro Medio", "camionetta": "Sulla Camionetta", "carro_fuori": "Il Carro Medio è distrutto", "carro_rotto": "Il Carro Medio ha 3 o più danni",
+	"leggero_rotto": "L'Autocarro Leggero ha 3 o più danni", "ob_nemico_qui": "Obiettivo con nemici sopra", "contr_ob_nemico": "Obiettivo controllato con nemici sopra", "non_contr_nemico": "Obiettivo non in mano al nemico",
+	"non_su_nc": "Non è già su un obiettivo da prendere", "ne_esistono": "Ci sono obiettivi da esplorare", "no_ob_vicino": "Nessun obiettivo entro 1 tessera", "no_strada": "Manca una strada esplorata fino all'obiettivo",
+	"no_strada_uscita": "Manca una strada esplorata fino all'uscita", "mi_fuori": "Il Mitragliere d'Assalto è fuori combattimento", "strutture3": "3 strutture distrutte", "piedi_o_vicino": "A piedi, o in un veicolo accanto a un obiettivo",
 	"radio": "Tessera della radio controllata, senza Fucilieri nemici", "radio_nemico": "Tessera della radio con Fucilieri nemici"}
 const T_VOCE := {"minacciato": "obiettivo minacciato", "nc": "obiettivo da controllare", "ne": "obiettivo da esplorare", "ob": "obiettivo", "ob_nemico": "obiettivo esplorato dal nemico",
-	"primario": "obiettivo principale", "fuc_nemico": "Fucilieri nemici", "ingresso_nemico": "ingresso nemico"}
+	"primario": "obiettivo principale", "fuc_nemico": "Fucilieri nemici", "ingresso_nemico": "ingresso nemico", "uscita": "uscita", "traguardo": "traguardo (strutture o obiettivi, poi l'uscita)", "vei_nem": "veicolo nemico",
+	"nemico": "nemico", "es_nem": "Esploratore nemico", "geniere": "Geniere", "vei_nem_av": "veicolo nemico più avanti", "nem_av": "nemico più avanti", "struttura": "struttura", "blocco": "blocco stradale"}
 const T_POI := {"valore": "valore", "copertura": "copertura", "scoperta": "meno copertura", "men_amici": "meno amici", "men_nemici": "meno nemici", "piu_nemici": "più nemici", "piu_fuc": "più Fucilieri nemici",
 	"senza_fuc": "senza Fucilieri amici", "nemico": "nemici presenti", "esplorata": "esplorata", "da_esplorare": "da esplorare", "esplorata_nemico": "esplorata dal nemico", "obiettivo": "obiettivo",
-	"primario": "principale", "ingresso": "ingresso nemico", "vicino_nemico": "vicino al nemico", "lontano_nemico": "lontano dal nemico", "vicino_fuc": "vicino ai Fucilieri nemici", "vicino_miei": "vicino ai propri Fucilieri"}
+	"primario": "principale", "ingresso": "ingresso nemico", "vicino_nemico": "vicino al nemico", "lontano_nemico": "lontano dal nemico", "vicino_fuc": "vicino ai Fucilieri nemici", "vicino_miei": "vicino ai propri Fucilieri", "liscia": "terreno non accidentato", "vicino_uscita": "vicino all'uscita", "avanti": "più avanti verso il traguardo",
+	"pericoloso": "il più pericoloso", "danneggiato": "il più danneggiato", "vicino:geniere": "vicino al Geniere", "vicino:4B": "vicino a 4B", "vicino:20B": "vicino a 20B"}
 
 static func _nome_voce(s: String) -> String:
+	if s.contains("@"):
+		return "%s, non più lontano da %s" % [_nome_voce(s.get_slice("@", 0)), s.get_slice("@", 1)]
 	return T_VOCE[s] if T_VOCE.has(s) else ("tessera " + s.trim_suffix("!").replace(",", ", ") + (" se da esplorare" if s.ends_with("!") else ""))
 
 static func _poi(l: Array) -> String:
 	return "" if l.is_empty() else " (" + ", poi ".join(l.map(func(q): return T_POI[q])) + ")"
 
 static func _mazzi(l: Array) -> String:
-	return ", ".join(l.map(func(q): return {"?": "un mazzetto a caso", "S": "specialisti", "sq": "la sua squadra"}.get(q, "squadra " + q)))
+	return ", ".join(l.map(func(q): return {"?": "un mazzetto a caso", "S": "specialisti", "sq": "la sua squadra", "U": "aerei e carte senza squadra", "D": "chi demolisce", "C": "chi controlla", "F": "chi guida"}.get(q, "squadra " + q)))
+
+static func _nome_se(s: String) -> String:
+	if s.begins_with("piedi_o_danno"):
+		return "A piedi o in un veicolo con %s o più danni" % s.right(1)
+	if s.begins_with("danno"):
+		return "In un veicolo con %s o più danni" % s.right(1)
+	if s.left(-1) in ["leggero", "camionetta"] and T_SE.has(s) == false:
+		return "%s, posto %s" % ["Autocarro Leggero" if s.left(-1) == "leggero" else "Camionetta", ["davanti", "al centro", "dietro"][int(s.right(1))]]
+	return T_SE[s]
+
+const T_CHI := {"es": "l'Esploratore nemico", "dem": "chi può demolire", "vei": "un veicolo nemico", "piedi": "chi è a piedi", "fronte": "chi guida un veicolo", "retro": "chi sta dietro in un veicolo", "str": "la struttura", "fu": "i Fucilieri"}
+const T_LATO := {"sin": "primo posto libero", "des": "ultimo posto libero", "cen": "posto centrale, se libero"}
 
 ## testo di una riga: [condizione, azione]
 static func testo_riga(r: Dictionary) -> Array:
-	var se: String = T_SE.get(r.get("se", ""), "")
+	var se := " e ".join(Array((r.get("se", "") as String).split("+", false)).map(_nome_se))
 	var s := ""
 	match r["fa"]:
 		"controlla": s = "Controlla" if r.get("se", "") != "radio" else "aumenta di 1 il valore dell'obiettivo"
 		"ricognizione": s = "Ricognizione, se ha una Nebbia di Guerra"
 		"nascondi": s = "Nascondi"
 		"comanda": s = "Comanda 2"
-		"attacca", "sopprimi":
+		"attacca", "sopprimi", "anticarro", "mitraglia", "demolisci":
 			if r.has("max"):
-				se = "%s con difesa totale di %d o meno" % ["Fucilieri nemici" if r.get("chi", "") == "fu" else ("Nemico" if r["fa"] == "attacca" else "Nemico non soppresso"), int(r["max"])]
-			s = ("Attacca" if r["fa"] == "attacca" else "Sopprimi") + (" il più pericoloso" if r.get("per", false) else "")
+				se += (" e " if se != "" else "") + "%s con difesa totale di %d o meno" % [{"anticarro": "veicolo nemico", "sopprimi": "nemico non soppresso"}.get(r["fa"], "Fucilieri nemici" if r.get("chi", "") == "fu" else "nemico"), int(r["max"])]
+				se = se.left(1).to_upper() + se.substr(1)
+			s = {"attacca": "Attacca", "sopprimi": "Sopprimi", "anticarro": "Anticarro", "mitraglia": "Mitraglia", "demolisci": "Demolisci"}[r["fa"]]
+			if r.has("chi"):
+				s += " " + T_CHI[r["chi"]]
+			elif r.get("per", false) and r["fa"] != "demolisci":
+				s += " il più pericoloso"
+		"tira3":
+			s = "Dado 1-%d: %s. %d-%d: %s. %d-10: %s" % [int(r.get("fino", 3)), testo_riga(r["a"])[1], int(r.get("fino", 3)) + 1, int(r.get("fino2", 6)), testo_riga(r["b"])[1], int(r.get("fino2", 6)) + 1, testo_riga(r["c"])[1]]
+		"ripara": s = "Ripara"
+		"esci": s = "Scendi, poi continua dalla riga " + ROMANI[int(r["poi"])]
+		"cambia": s = "sali su un veicolo amico o vuoto con 2 danni al massimo, entro %d tessere (%s). Se non c'è, scendi e continua dalla riga %s" % [int(r["raggio"]), T_LATO[r["lato"]], ROMANI[int(r["poi"])]]
+		"sali": s = "Sali su un veicolo amico o vuoto entro %d tessere, posto %s" % [int(r["raggio"]), ["davanti", "al centro", "dietro"][int(r["posto"])]]
+		"sali_su": s = "Sali su %s se è entro %d tessere e il posto %s è libero" % [Motore.nome_pedina(r["v"]), int(r["raggio"]), ["davanti", "al centro", "dietro"][int(r["posto"])]]
+		"balza":
+			se = "Obiettivo da prendere a 1 tessera, senza nemici"
+			s = "Scendi e muovi lì"
+		"davanti": s = "se un'altra carta uguale può portare il veicolo in salvo, passa al posto di guida"
+		"fuggi": s = "Fuga: in veicolo se guida, altrimenti a piedi"
+		"dopo": s = "Rimanda questa carta: si risolve dopo tutte le altre"
+		"sorveglia": s = "Sorveglia: " + ("uscite" if r["mete"] == "uscita" else "obiettivi") + " da esplorare, poi le tessere che collegano i suoi uomini"
+		"bomba": s = "Bomba sulla tessera " + ("più affollata di nemici" if r["su"] == "folla" else "di chi può demolire, il più vicino a un obiettivo")
+		"granata": s = "Granata sulla tessera con più nemici entro 2"
+		"aereo": s = "Fa entrare " + Motore.D["tipi"][r["k"]]["nome"] + ", se è in riserva"
+		"mina": s = "Posa una mina " + ("anticarro verso un veicolo nemico vicino" if r["chi"] == "vei" else "antiuomo verso un nemico vicino")
+		"smina": s = "Togli una mina vicina"
 		"tira":
 			s = "Dado 1-%d: %s. %d-10: %s" % [int(r["fino"]), testo_riga(r["a"])[1], int(r["fino"]) + 1, testo_riga(r["b"])[1]]
-		"muovi":
+		"muovi", "conduci", "naviga":
 			var l: Array = []
 			for i in r["voci"].size():
 				var v: Array = r["voci"][i]
 				l.append("%s) %s%s" % ["ABCD"[i], "più vicino a: " + ", ".join((v[0] as Array).map(_nome_voce)) if v[0] is Array else _nome_voce(v[0]), _poi(v[1])])
-			s = "Muovi verso\n" + "\n".join(l)
+			s = {"muovi": "Muovi", "conduci": "Guida il veicolo", "naviga": "Naviga"}[r["fa"]] + " verso\n" + "\n".join(l)
 		"verso": s = "Muovi verso il nemico più pericoloso" + _poi(r["poi"])
 		"allontana": s = "Muovi in una tessera vicina esplorata" + _poi(r["poi"])
 		"rinforza": s = "Rinforza: " + _mazzi(r["mazzi"])

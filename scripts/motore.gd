@@ -304,7 +304,7 @@ func solo(g: int) -> bool:
 ## Caposquadra del BOT: le prossime due carte della sua squadra si giocano due volte
 func _cmd_ispira2(c: int) -> bool:
 	var g: int = S["turno"]
-	if g < 0 or not solo(g) or not _giocabile(g, c) or not chiave(c).substr(3).begins_with("cs"):
+	if g < 0 or not solo(g) or not _giocabile(g, c) or not azioni_carta(chiave(c)).any(func(q): return q["a"] == "ispira"):
 		return false
 	var p: Dictionary = S["p"][g]
 	var sq := squadra(chiave(c))
@@ -1208,7 +1208,7 @@ func opzioni_veicolo(g: int, c: int) -> Array:
 	var a: Dictionary = S["att"]
 	var gia: bool = not a.is_empty() and a["c"] == c
 	if gia:
-		if a["libero"]:
+		if a["libero"] and not solo(g):
 			return r
 	elif not S["p"][g]["mano"].has(c) or S["u"][b]["s"] == 1:
 		return r
