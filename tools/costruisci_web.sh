@@ -13,9 +13,10 @@ test -f build/web/index.pck
 cp -r web/js web/css web/telefono.html build/web/
 cp assets/font/*.ttf build/web/font/
 # immagini per la pagina d'avvio e per i telefoni
-for d in carte pedine tessere segnalini; do mkdir -p build/web/img/$d; cp assets/$d/*.webp build/web/img/$d/; done
+for d in carte pedine tessere segnalini tavole; do mkdir -p build/web/img/$d; cp assets/$d/*.webp build/web/img/$d/; done
 cp ludoteca/copertina.webp build/web/img/
 cp dati/dati.json build/web/dati.json
+cp dati/callisto.json build/web/callisto.json
 # numero di versione (data e ora) per non far usare al browser i file vecchi
 V=$(date -u +%Y%m%d%H%M)
 sed -i "s/__VERSIONE__/$V/g" build/web/index.html

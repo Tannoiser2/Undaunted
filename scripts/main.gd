@@ -564,7 +564,7 @@ func _nuova() -> void:
 	m.nuova(sc_id, -1, M.aiuto_per(sc_id) if equilibrio and campagna.get("attiva", false) != true else [])
 	m.muto = false
 	posti = []
-	var nomi_ia := {"us": "Ten. Harper", "ge": "Lt. Brandt", "lr": "Cap. Wilder", "it": "Ten. Morelli"}
+	var nomi_ia := {"us": "Ten. Harper", "ge": "Lt. Brandt", "lr": "Cap. Wilder", "it": "Ten. Morelli", "br": "Sorv. Yolonda", "lf": "Cap. Wagner"}
 	for g in 2:
 		var tipo := "ia"
 		var nome: String = nomi_ia[m.sc["faz"][g]]
@@ -598,7 +598,7 @@ func _fai_ia(nuova: bool) -> void:
 			ia.append(Bot.new(2))
 			so[g] = 1
 		else:
-			ia.append(IA.new(mini(livello, 2)))
+			ia.append(IA.per(m, mini(livello, 2)))
 	if nuova:
 		m.prepara_solo(so)
 
@@ -689,7 +689,7 @@ func _chiedi_consiglio() -> void:
 	var g := _io()
 	if g < 0:
 		return
-	c_ia = IA.new(2)
+	c_ia = IA.per(m, 2)
 	if m.S["fase"] == "turno":
 		c_ia.inizia(m, g)
 	else:
@@ -825,7 +825,13 @@ func _evidenzia() -> void:
 					mappa.ev_pedine[_visto(w["b"])] = {"c": C_VERDE, "s": ""}
 		"bersaglio":
 			for w in o["l"]:
-				if w["b"] == "str":
+				if w["b"] == "str" and m.cal():
+					mappa.ev_tessere[int(w["o"])] = C_ROSSO
+				elif w["b"] == "porta":
+					var pp: Array = m.S["porte"][int(w["o"])]
+					var da := m.pos(M.tipo_di(sel["c"])["ped"])
+					mappa.ev_tessere[pp[1] if pp[0] == da else pp[0]] = C_ROSSO
+				elif w["b"] == "str":
 					mappa.ev_tessere[m.pos(M.tipo_di(sel["c"])["ped"])] = C_ROSSO
 				else:
 					mappa.ev_pedine[w["b"]] = {"c": C_ROSSO, "s": "%d%%" % roundi(w["p"] * 100)}
@@ -851,6 +857,15 @@ func _evidenzia() -> void:
 				for t in o["l"]:
 					if not x.has(t):
 						mappa.ev_tessere[t] = C_VERDE
+		"traccia":
+			mappa.ev_via = x
+			if x.size() < o["x"]:
+				for t in o["l"]:
+					if x.has(t):
+						continue
+					var ok: bool = x.any(func(q): return m.adj[q].has(t)) if not x.is_empty() else o["da"].any(func(q): return q == t or m.adj[q].has(t))
+					if ok:
+						mappa.ev_tessere[t] = C_VERDE
 		"mina":
 			for q in o["l"]:
 				if q[1] == sel["tipo"]:
@@ -866,7 +881,9 @@ func _clic_tessera(t: int) -> void:
 	if schermo != "tavolo" or not replay.is_empty():
 		return
 	var g := _io()
-	if t >= 0 and not sel.has("o") and m.S["fase"] != "posa" and _avv == "":
+	if t >= 0 and not sel.has("o") and m.S["fase"] != "posa" and _avv == "" and m.cal():
+		_avviso(_info_spazio(t))
+	elif t >= 0 and not sel.has("o") and m.S["fase"] != "posa" and _avv == "":
 		var q: Dictionary = m.sc["tessere"][t]
 		var cop: int = M.D["tessere"][q["id"]][0]
 		var info := "Tessera %s: copertura %s" % [m.nome_tessera(t), "3, o 1 da un'altra collina" if cop == 9 else str(cop)]
@@ -916,9 +933,15 @@ func _clic_tessera(t: int) -> void:
 			if o["l"].has(t):
 				_manda(t)
 		"bersaglio":
-			if mappa.ev_tessere.has(t):
+			if mappa.ev_tessere.has(t) and m.cal():
+				var da := m.pos(M.tipo_di(sel["c"])["ped"])
+				for w in o["l"]:
+					if (w["b"] == "str" and int(w["o"]) == t) or (w["b"] == "porta" and (m.S["porte"][int(w["o"])][0] == t or m.S["porte"][int(w["o"])][1] == t) and t != da):
+						_manda({"b": w["b"], "o": w["o"]})
+						return
+			elif mappa.ev_tessere.has(t):
 				_manda({"b": "str", "o": ""})
-		"naviga", "sorveglia":
+		"naviga", "sorveglia", "traccia":
 			if sel["x"].has(t):
 				sel["x"].erase(t)
 				_evidenzia()
@@ -988,7 +1011,43 @@ func _clic_pedina(b: String) -> void:
 				return
 	_avviso(_info(b))
 
+## Callisto: com'è fatto uno spazio
+func _info_spazio(t: int) -> String:
+	var q: Dictionary = m.sc["tessere"][t]
+	var l: Array = ["Spazio %s" % m.nome_tessera(t)]
+	l.append("rialzato" if q.get("el", 0) else "in basso")
+	l.append("copertura %d" % m.copertura(t, -1))
+	if q.get("imp", 0):
+		l.append("vietato a mezzi e mech")
+	if m.S["ob"][t] > 0:
+		l.append("vale %d punt%s" % [m.S["ob"][t], "o" if m.S["ob"][t] == 1 else "i"])
+	if m.S["str"][t] != "":
+		l.append("%s (difesa %d)" % [M.NOMI_STR_C[m.S["str"][t]].to_lower(), M.D["str_cal"][m.S["str"][t]][0]])
+	if m.S["civ"][t] != "":
+		l.append({"civile": "civili da mettere in salvo", "prigioniero": "il prigioniero"}[m.S["civ"][t]])
+	if q.has("equip"):
+		l.append({"laser": "torretta laser", "radio": "torre radio", "porte": "comandi delle porte"}[q["equip"]] + " (equipaggiamento)")
+	if q.get("uscita", 0):
+		l.append("uscita per i mech")
+	if q.has("spawn"):
+		l.append("ingresso %s, forza %s" % [M.NOMI_FAZ[q["spawn"][0]], " e ".join(q["spawn"][1].map(str))])
+	return ", ".join(l) + "."
+
 func _info(b: String) -> String:
+	if m.cal():
+		var w: Dictionary = m.S["u"][b]
+		var s2 := "%s (%s): difesa %d%s, nello spazio %s (copertura %d)." % [M.nome_pedina(b), m.faz(w["g"]), M.D["pedine"][b]["dif"], " corazzata" if M.corazzata(b) else "", m.nome_tessera(w["t"]), m.copertura(w["t"], -1)]
+		if M.D["pedine"][b].get("bonus", 0) > 0:
+			s2 += " Dà +%d di difesa al personale amico nel suo spazio." % M.D["pedine"][b]["bonus"]
+		if M.D["pedine"][b].get("tr", 0) > 0:
+			s2 += " Trasporta fino a %d unità di personale." % M.D["pedine"][b]["tr"]
+		if w.get("spento", 0):
+			s2 += " È spento: si riaccende quando la LFA controlla il suo spazio."
+		elif w["s"] == 1:
+			s2 += " È soppresso: la prossima carta serve solo a riprendersi."
+		if w["g"] == _punto_vista():
+			s2 += " Carte rimaste: %d." % m.vita(b)
+		return s2
 	var u: Dictionary = m.S["u"][b]
 	var t: int = u["t"]
 	var c: int = M.D["tessere"][m.sc["tessere"][t]["id"]][0]
@@ -1017,8 +1076,15 @@ func _clic_posa(t: int) -> void:
 var _avv := ""
 var _avv_t := 0.0
 func _avviso(s: String) -> void:
-	_avv = s
+	_avv = cal_testo(s)
 	sporco = true
+
+## a Callisto si parla di spazi e di Interferenze
+func cal_testo(s: String) -> String:
+	if m == null or not m.cal():
+		return s
+	return s.replace("Nebbia di Guerra", "Interferenza").replace("Nebbie di Guerra", "Interferenze").replace("le tessere verdi", "gli spazi verdi").replace("la tessera verde", "lo spazio verde") \
+		.replace("Tessera", "Spazio").replace("tessere", "spazi").replace("tessera", "spazio").replace("ai Fucilieri", "alle squadre")
 
 # ============================================================================ disegno
 func _svuota(n: Control) -> void:
@@ -1039,9 +1105,9 @@ func ridisegna() -> void:
 		"menu", "entra":
 			UI.tema = "normandia"
 		"scenari", "dettaglio", "campagna", "stanza":
-			UI.tema = "normandia" if gruppo == "normandia" else "africa"
+			UI.tema = "normandia" if gruppo == "normandia" else ("callisto" if gruppo == "callisto" else "africa")
 	fondo.texture = UI.tex("sfondi/" + UI.tema)
-	fondo.modulate = Color(0.95, 0.95, 0.95) if UI.tema == "normandia" else Color(0.72, 0.64, 0.55)
+	fondo.modulate = Color(0.95, 0.95, 0.95) if UI.tema != "africa" else Color(0.72, 0.64, 0.55)
 	match schermo:
 		"menu":
 			_d_menu()
@@ -1083,7 +1149,7 @@ func _d_menu() -> void:
 		f.rotation = [-0.06, 0.05, 0.04, -0.05][i]
 	var cw := minf(W * 0.5, 860.0)
 	var cx := (W - cw) / 2
-	_logo(radice, Rect2(cx, H * 0.05, cw, 190), "Normandia  -  Nord Africa  -  Rinforzi")
+	_logo(radice, Rect2(cx, H * 0.05, cw, 190), "Normandia  -  Nord Africa  -  Rinforzi  -  Callisto")
 	var y := H * 0.05 + 214
 	if salvato != "":
 		var d = JSON.parse_string(salvato)
@@ -1093,20 +1159,21 @@ func _d_menu() -> void:
 			y += 74
 	var bw := (cw - 14) / 2
 	var voci := [["Normandia", "12 missioni, estate 1944", "us_00", func(): _apri_scenari("normandia")], ["Nord Africa", "12 missioni nel deserto", "lr_00", func(): _apri_scenari("africa")],
-		["Rinforzi", "Missioni 201-204: mine e commando", "lr_14", func(): _apri_scenari("rinforzi")], ["Varianti +", "11 missioni africane ampliate", "it_12", func(): _apri_scenari("piu")]]
-	var bh := clampf((H - y - 230) / 2, 96, 210)
-	for i in 4:
-		var r := Rect2(cx + (i % 2) * (bw + 14), y + (i / 2) * (bh + 12), bw, bh)
+		["Rinforzi", "Missioni 201-204: mine e commando", "lr_14", func(): _apri_scenari("rinforzi")], ["Varianti +", "11 missioni africane ampliate", "it_12", func(): _apri_scenari("piu")],
+		["Callisto 2200", "8 missioni: Breakers contro LFA, sulle lune di Giove", "lf_33", func(): _apri_scenari("callisto")]]
+	var bh := clampf((H - y - 230) / 3, 86, 190)
+	for i in voci.size():
+		var r := Rect2(cx + (i % 2) * (bw + 14), y + (i / 2) * (bh + 12), bw if i < 4 else cw, bh)
 		var n := UI.pannello(radice, r, UI.c("carta"), UI.c("inch"), 2, 5, 8)
 		var ritaglio := Control.new()
 		ritaglio.clip_contents = true
 		ritaglio.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		UI.metti(n, ritaglio, Rect2(4, 4, bh * 0.95, bh - 8))
 		UI.figura(ritaglio, Rect2(-bh * 0.18, -4, bh * 1.3, bh * 1.8), "carte/" + voci[i][2])
-		UI.scritta(n, Rect2(bh + 10, bh * 0.14, bw - bh - 22, bh * 0.42), voci[i][0], 34, UI.c("inch"), UI.stencil)
-		UI.scritta(n, Rect2(bh + 10, bh * 0.56, bw - bh - 22, bh * 0.3), voci[i][1], 21, UI.c("tenue"), UI.testo_f)
+		UI.scritta(n, Rect2(bh + 10, bh * 0.14, r.size.x - bh - 22, bh * 0.42), voci[i][0], 34, UI.c("inch"), UI.stencil)
+		UI.scritta(n, Rect2(bh + 10, bh * 0.56, r.size.x - bh - 22, bh * 0.3), voci[i][1], 21, UI.c("tenue"), UI.testo_f)
 		UI.zona(n, Rect2(Vector2.ZERO, r.size), voci[i][3])
-	y += 2 * (bh + 12) + 4
+	y += 3 * (bh + 12) + 4
 	UI.bottone(radice, Rect2(cx, y, bw, 58), "Tutorial passo passo", func(): _vai("tutorial"), "forte", 26)
 	UI.bottone(radice, Rect2(cx + bw + 14, y, bw, 58), "Regolamento", func(): _apri_regole("menu"), "forte", 26)
 	y += 70
@@ -1131,6 +1198,7 @@ func _lista(gr: String) -> Array:
 			"normandia": return id[0] == "N"
 			"africa": return id[0] == "A" and id[1] == "0"
 			"rinforzi": return id[0] == "A" and id[1] == "2"
+			"callisto": return id[0] == "C"
 		return id[0] == "A" and id[1] == "P")
 
 func _barra(titolo: String, indietro: Callable) -> void:
@@ -1139,7 +1207,7 @@ func _barra(titolo: String, indietro: Callable) -> void:
 	UI.scritta(n, Rect2(180, 8, W - 360, 54), titolo.to_upper(), 36, UI.c("chiaro"), UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _d_scenari() -> void:
-	_barra({"normandia": "Normandia 1944", "africa": "Nord Africa 1940-42", "rinforzi": "Rinforzi", "piu": "Nord Africa, varianti +"}[gruppo], func(): _vai("menu"))
+	_barra({"normandia": "Normandia 1944", "africa": "Nord Africa 1940-42", "rinforzi": "Rinforzi", "piu": "Nord Africa, varianti +", "callisto": "Callisto 2200"}[gruppo], func(): _vai("menu"))
 	var l := _lista(gruppo)
 	var col := 4 if l.size() > 4 else 2
 	var righe := ceili(float(l.size()) / col)
@@ -1593,9 +1661,14 @@ func _d_tavolo() -> void:
 	mappa.size = area.size
 	if cambiata:
 		mappa.adatta()
-	UI.bottone(radice, Rect2(area.end.x - 168, area.position.y + 10, 158, 44), "Vista 2D" if mappa is Mappa3D else "Vista 3D", func():
-		_cambia_vista(not mappa is Mappa3D)
-		_conserva("vista", "3d" if mappa is Mappa3D else "2d"), "scuro", 21)
+	if m.cal():
+		# Callisto per ora si gioca sulla tavola disegnata
+		if mappa is Mappa3D:
+			_cambia_vista.call_deferred(false)
+	else:
+		UI.bottone(radice, Rect2(area.end.x - 168, area.position.y + 10, 158, 44), "Vista 2D" if mappa is Mappa3D else "Vista 3D", func():
+			_cambia_vista(not mappa is Mappa3D)
+			_conserva("vista", "3d" if mappa is Mappa3D else "2d"), "scuro", 21)
 	_d_testata(top)
 	if ha_vei:
 		_d_veicoli(Rect2(0, top, sinistra, H - top - basso), pv)
@@ -1755,6 +1828,16 @@ func _celle(k: String) -> Array:
 	var r1 := 526.0
 	var r2 := 591.0
 	var l: Array
+	if t.has("lay"):
+		# Callisto: righe da una o due azioni
+		var rr: Array = [r1, r2] if t["lay"].size() == 2 else [(r1 + r2) / 2]
+		for i in t["lay"].size():
+			if t["lay"][i] == 1:
+				l.append([60, 396, rr[i]])
+			else:
+				l.append([12, 226, rr[i]])
+				l.append([234, 446, rr[i]])
+		return l.map(func(q): return Rect2(q[0], q[2] - 29, q[1] - q[0], 57))
 	if t["cmd"] and n == 2:
 		l = [[106, 350, r1], [106, 350, r2]]
 	elif t["cmd"]:
@@ -1849,6 +1932,10 @@ func _d_colonna(r: Rect2, io: int) -> void:
 		UI.scritta(n, Rect2(22, ch * 0.55, w - 20, 120), "Tocca una carta della mano: qui compare in grande e i suoi riquadri diventano i comandi.", 21, UI.c("chiaro"), UI.macchina, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, true)
 
 func _nome_extra(c: int, o: Dictionary) -> String:
+	if o["i"] >= M.TRASP:
+		return "%s %d con %d passegger%s" % [M.NOMI_AZ[o["a"]], o["x"], o["con"].size(), "o" if o["con"].size() == 1 else "i"]
+	if o["i"] == M.EQUIP:
+		return {"laser": "Torretta laser: Attacca 2", "radio": "Torre radio: Dirigi 1", "porte": "Apri una porta"}.get(o.get("eq", ""), "Equipaggiamento")
 	match o["i"]:
 		M.RIPARO:
 			return "Al riparo (in riserva)"
@@ -1894,6 +1981,9 @@ func _d_messaggio(area: Rect2, io: int) -> void:
 	_avv = ""
 
 func _istruzione() -> String:
+	return cal_testo(_istruzione0())
+
+func _istruzione0() -> String:
 	var o: Dictionary = sel["o"]
 	match o["m"]:
 		"passi":
@@ -1920,6 +2010,10 @@ func _istruzione() -> String:
 			return "Tocca fino a %d tessere, ovunque." % o["x"]
 		"mina":
 			return "Scegli il tipo di mina, poi tocca un segno + sul confine."
+		"traccia":
+			return "Tocca fino a %d spazi collegati fra loro, il primo vicino a un'unità della squadra: su quelli nuovi posi un segnalino e prendi un'Interferenza." % o["x"]
+		"porta":
+			return "Scegli la porta da aprire."
 	return ""
 
 ## pulsanti che completano la scelta sulla mappa e strisce di carte
@@ -1942,9 +2036,13 @@ func _d_scelta(area: Rect2) -> void:
 				for w in o["l"]:
 					if w["b"] == sel["b"] and w["p"][-1] == -1:
 						b.append(["Fuggi dal campo", func(): _manda(w), "rosso"])
-		"naviga", "sorveglia":
+		"naviga", "sorveglia", "traccia":
 			if not sel["x"].is_empty():
 				b.append(["Conferma", func(): _manda(sel["x"]), "forte"])
+		"porta":
+			for i in o["l"]:
+				var pp: Array = m.S["porte"][i]
+				b.append(["Porta %s-%s" % [m.nome_tessera(pp[0]), m.nome_tessera(pp[1])], func(): _manda(i), "forte"])
 		"mina":
 			for t in sel["tipi"]:
 				b.append([{"u": "Antiuomo", "c": "Anticarro", "viau": "Togli antiuomo", "viac": "Togli anticarro"}[t], func():
@@ -2661,7 +2759,7 @@ func _prova(s: String) -> void:
 		"dettaglio":
 			sc_id = a[1]
 			livello = int(par.get("livello", str(livello)))
-			gruppo = "normandia" if sc_id[0] == "N" else "africa"
+			gruppo = "normandia" if sc_id[0] == "N" else ("callisto" if sc_id[0] == "C" else "africa")
 			_vai("dettaglio")
 		"regole":
 			_apri_regole("menu")
@@ -2683,7 +2781,7 @@ func _prova(s: String) -> void:
 			livello = int(par.get("livello", str(livello)))
 			_nuova()
 			var giri := int(a[2]) if a.size() > 2 else 0
-			var cons := IA.new(1, 3)
+			var cons := IA.per(m, 1, 3)
 			while giri > 0 and m.S["fase"] != "fine":
 				var ev := m.esegui(cons.decidi(m, _attori()[0]))
 				storia.append({"S": _foto(), "ev": ev.filter(func(e): return e["e"] != "testo")})

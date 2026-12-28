@@ -1,0 +1,50 @@
+FORMATO: carta: mazzo(D) riserva(S). Interference: 2 D per giocatore (2p: 2), resto S (quante in totale? verificare carte)
+S1 "We'll take it by force if we have to" Gateway Epsilon. ini LFA. Ob: entrambi Controllo 5 punti o neutralizza 3.
+ BR F1: Supervisor D; SqL B D; Ripper B D+4S; Survey Tech B D+2S; Nailgunner B D+2S
+ BR F2: SqL C D; Ripper C D+4S; SurveyTech C D+2S; Nailgunner C D+2S
+ LFA F1: Captain D; Sergeant Y D; CorpSec Y D+4S; Scout Y D+2S; Commander A D; Gunner A 2S; Navigator A 2S
+ LFA F2: Sergeant Z D; CorpSec Z D+4S; Scout Z D+2S; Commander V D; Gunner V 2S; Navigator V 2S
+S2 "You're not welcome here" Ice Dig Site Gamma 9. ini BR. Ob: Controllo 7 o neutralizza 3.
+ BR F1: Supervisor D; SqL A D; Hewer A D+4S; Scanner A D+2S; Blaster A D+2S
+ BR F2: SqL C D; Ripper C D+4S; SurveyTech C D+2S; Nailgunner C D+2S
+ LFA F1: Captain D; Sgt Y D; CorpSec Y D+4S; Stalker Y D+1S; Commander H D; Gunner H 2S; Navigator H 2S
+ LFA F2: Sgt Z D; CorpSec Z D+4S; Stalker Z D+1S; Commander V D; Gunner V 2S; Navigator V 2S
+S3 "The Reprisal" Hab Zone 33-C. ini LFA. BR: libera 6 civili o neutr 3. LFA: distruggi 3 edifici o neutr 3.
+ Speciale: BR controlla spazio con civile -> rimuovi civile (liberato). LFA vince distruggendo 3 edifici. Civili non rimpiazzati.
+ BR F1: Supervisor D; SqL A D; Hewer A D+4S; Scanner A D+2S; Blaster A D+2S; Drill Crew D+2S
+ BR F2: SqL C D; Ripper C D+4S; SurveyTech C D+2S; Nailgunner C D+2S; Disrupter D+2S
+ LFA F1: Captain D; Sgt Y D; CorpSec Y D+4S; Merc Y D+3S; Commander C D; Gunner C 2S; Nav C 2S; Commander H D; Gunner H 2S; Nav H 2S
+ LFA F2: Drone D; Sgt Z D; CorpSec Z D+4S; Merc Z D+3S; Commander V D; Gunner V 2S; Nav V 2S; Commander A D; Gunner A 2S; Nav A 2S
+ Icone: pit trap, building, civilian, additional units (BR)
+S4 "This won't be a short war" Facility Zeta. ini LFA. Entrambi: 4 punti vittoria = 1 per unita nemica neutralizzata + 1 per punto obiettivo controllato (non se struttura distrutta). Bunker.
+ BR F1: Supervisor D; SqL A D; SqL B S; Hewer A D+4S; Scanner A D+2S; Blaster A 3S; Ripper B 5S; SurveyTech B 3S; Nailgunner B 3S; Disrupter D+2S; Hauler Crew 3S
+ BR F2: SqL C D; SqL D S; Ripper C D+4S; SurveyTech C 3S; Nailgunner C D+2S; Hewer C 5S; Scanner D 3S; Blaster D 3S; Drill Crew D+2S
+ LFA F1: Captain D; Sgt Y D; CorpSec Y D+4S; Scout Y D+2S; Merc Y 4S; Stalker Y 2S; Commander L D; Gunner L 2S; Nav L 2S; Commander H S; Gunner H 2S; Nav H 2S; Commander A S; Gunner A 2S; Nav A 2S
+ LFA F2: Drone D; Sgt Z D; CorpSec Z D+4S; Scout Z D+2S; Merc Z 4S; Stalker Z 2S; Commander C D; Gunner C 2S; Nav C 2S; Commander V S; Gunner V 2S; Nav V 2S
+S5 "Breakout" Platform T6 (orbita). ini BR. BR: porta il prigioniero in spazio con capsula intatta o neutr 5. LFA: distruggi 2 capsule o neutr 5.
+ Speciale: prigioniero; 3 capsule (strutture, ATTACK veicolo-icona). Unita BR che esce dallo spazio del prigioniero puo portarlo. Porte (DOORS da equipaggiamento o ATTACK).
+ BR F1: Supervisor D; SqL A D; SqL B S; Hewer A D+4S; Scanner A D+2S; Blaster A D+2S; Ripper B 5S; SurveyTech B 3S; Nailgunner B 3S
+ BR F2: SqL C D; SqL D S; Ripper C D+4S; SurveyTech C D+2S; Nailgunner C D+2S; Hewer D 5S; Scanner D 3S; Blaster D 3S; Disruptor D+2S
+ LFA F1: Captain D; Sgt Y D; CorpSec Y 5S; Scout Y 3S; Merc Y D+3S; Stalker Y D+1S; Commander A D; Gunner A 2S; Nav A 2S; Commander V S; Gunner V 2S; Nav V 2S
+ LFA F2: Drone S; Sgt Z D; CorpSec Z 5S; Scout Z 3S; Merc Z D+3S; Stalker Z D+1S; Commander H D; Gunner H 2S; Nav H 2S; Commander C S; Gunner C 2S; Nav C 2S
+ Icone: additional units (LFA), escape pod, prisoner, door
+S6 "Dust them off" CMU Decommissioning Plant. ini BR. BR: neutralizza 3 mech LFA. LFA: fuga con 2 mech o neutr 3.
+ Speciale: tutti i mech LFA iniziano disattivati (soppressi); non rinforzabili; bersagliabili. Unita LFA che controlla spazio attiva i mech disattivati li. Equipaggiamento (laser): ATTACK 2 (2 dadi, mech? icona veicolo?) ... "ATTACK 2 2 [i]" = 2 dadi, gittata 2, vs personale. Fuga: azione di movimento che sposterebbe lo standee da spazio con icona uscita; solo mech LFA. Fuggito: rimuovi tutte le sue carte.
+ BR F1: Supervisor D; SqL A S; SqL B D; Hewer A 5S; Scanner A 3S; Blaster A 3S; Ripper B D+4S; SurveyTech B D+2S; Nailgunner B D+2S
+ BR F2: SqL C D; SqL D S; Ripper C D+4S; SurveyTech C D+2S; Nailgunner C D+2S; Hewer D 5S; Scanner D 3S; Blaster D 3S; Hauler Crew D+2S
+ LFA F1: Captain D; Sgt Y D; CorpSec Y D+4S; Scout Y D+2S; Merc Y D+3S; Stalker Y 2S; Commander L S; Gunner L 2S; Nav L 2S; Commander H S; Gunner H 2S; Nav H 2S; Commander A S; Gunner A 2S; Nav A 2S
+ LFA F2: Sgt Z D; CorpSec Z D+4S; Scout Z D+2S; Merc Z D+3S; Stalker Z 2S; Commander C S; Gunner C 2S; Nav C 2S; Commander V S; Gunner V 2S; Nav V 2S
+ Icone: mech A/L/H/C/V sulla mappa (disattivati)
+S7 "We must control the stars" Gateway Alpha 1. ini LFA. Entrambi: controllo 6 o neutr 5.
+ Speciale: equip laser ATTACK 2 dadi gittata 2 (icona personale+veicolo?: "2 (2) [2:]" = attacco 2, vs personale e mezzi? gittata 2). Equip radio: GUIDE.
+ BR F1: Supervisor D; SqL A D; SqL B S; Hewer A D+4S; Scanner A D+2S; Blaster A D+2S; Ripper B 5S; SurveyTech B 3S; Nailgunner B 3S; Hauler Crew D+2S
+ BR F2: SqL C D; SqL D S; Ripper C D+4S; SurveyTech C D+2S; Nailgunner C D+2S; Hewer D 5S; Scanner D 3S; Blaster D 3S; Disruptor 3S; Drill Crew D+2S
+ LFA F1: Captain D; Drone S; Sgt Y D; CorpSec Y D+4S; Scout Y D+2S; Merc Y 4S; Stalker Y 2S; Commander L D; Gunner L 2S; Nav L 2S; Commander A D; Gunner A 2S; Nav A 2S
+ LFA F2: Sgt Z D; CorpSec Z D+4S; Scout Z D+2S; Merc Z 4S; Stalker Z 2S; Commander C D; Gunner C 2S; Nav C 2S; Commander V D; Gunner V 2S; Nav V 2S; Commander H S; Gunner H 2S; Nav H 2S
+S8 "Of surface and space" Crater Hills + Cyclon 1A. ini LFA. Entrambi: controllo 7 o neutr 5.
+ Speciale: due aree separate (stazione LFA / Crater Hills): niente movimento o attacchi fra le aree. 2 spazi della stazione con comms che sostengono LFA Forza 2 (su Callisto): se una distrutta -> tutte le unita LFA F2 soppresse subito. 2 comms su Callisto per BR Forza 1 (sulla stazione): distrutta -> BR F1 tutte soppresse. Comms difesa 6.
+ BR F1: Supervisor D; SqL A D; SqL B S; Hewer A D+4S; Scanner A D+2S; Blaster A D+2S; Ripper B 5S; SurveyTech B 3S; Nailgunner B 3S; Drill Crew D+2S; Hauler Crew 3S
+ BR F2: SqL C D; SqL D S; Ripper C D+4S; SurveyTech C D+2S; Nailgunner C D+2S; Hewer D 5S; Scanner D 3S; Blaster D 3S; Disruptor 3S
+ LFA F1: Captain D; Drone S; Sgt Y D; CorpSec Y 5S; Scout Y D+2S; Merc Y D+3S; Stalker Y 2S; Commander L D; Gunner L 2S; Nav L 2S; Commander V S; Gunner V 2S; Nav V 2S
+ LFA F2: Sgt Z D; CorpSec Z 5S; Scout Z D+2S; Merc Z D+3S; Stalker Z 2S; Commander H D; Gunner H 2S; Nav H 2S; Commander A D; Gunner A 2S; Nav A 2S; Commander C S; Gunner C 2S; Nav C 2S
+ Icone: control/scouted/additional units entrambi, comms, pit trap, door

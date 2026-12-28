@@ -48,12 +48,40 @@ func tex(p: String) -> Texture2D:
 # ============================================================================ geometria
 var girata := false        # mappe più alte che larghe: girate di un quarto, con le pedine sempre dritte
 var margine_sotto := 0.0
+# Callisto: una tavola unica a spazi irregolari (coordinate dei poligoni a scala 1400)
+const TAV := 1400.0
+var _poli: Array = []      # PackedVector2Array per spazio
+var _sc_poli := ""
+func tavola() -> bool:
+	return m != null and m.sc.has("tavola")
+func _prepara_poli() -> void:
+	if _sc_poli == m.sc["id"]:
+		return
+	_sc_poli = m.sc["id"]
+	_poli = []
+	for q in m.sc.get("tessere", []):
+		var a := PackedVector2Array()
+		for v in q.get("p", []):
+			a.append(Vector2(v[0], v[1]))
+		_poli.append(a)
 func angolo(t: int) -> Vector2:
+	if tavola():
+		return mezzo(t) - Vector2(L, L) * 0.5
 	var q = m.sc["tessere"][t]
 	return Vector2(q["r"], -q["c"]) * L if girata else Vector2(q["c"], q["r"]) * L
 func mezzo(t: int) -> Vector2:
+	if tavola():
+		var c = m.sc["tessere"][t]["c"]
+		return Vector2(c[0], c[1])
 	return angolo(t) + Vector2(L, L) * 0.5
 func _riquadro() -> Rect2:
+	if tavola():
+		_prepara_poli()
+		var r := Rect2(_poli[0][0], Vector2.ZERO)
+		for a in _poli:
+			for v in a:
+				r = r.expand(v)
+		return r.grow(30)
 	var r := Rect2(angolo(0), Vector2(L, L))
 	for t in m.sc["tessere"].size():
 		r = r.merge(Rect2(angolo(t), Vector2(L, L)))
@@ -71,6 +99,13 @@ func adatta() -> void:
 	var prima := girata
 	var alt := size.y - margine_sotto
 	girata = false
+	if tavola():
+		var rr := _riquadro()
+		rot = 0.0
+		zoom = minf(size.x / rr.size.x, alt / rr.size.y)
+		centro = rr.get_center() + Vector2(0, margine_sotto * 0.5 / zoom)
+		queue_redraw()
+		return
 	var r := _riquadro()
 	var z1 := minf(size.x / (r.size.x + 24), alt / (r.size.y + 24))
 	var z2 := minf(size.x / (r.size.y + 24), alt / (r.size.x + 24))
@@ -125,6 +160,20 @@ func _posti() -> Dictionary:
 		# prima il giocatore 0 poi il giocatore 1, sempre nello stesso ordine
 		l.sort_custom(func(a, b): return str(_g(a)) + a < str(_g(b)) + b)
 		var n := l.size()
+		if tavola():
+			# attorno al punto più interno dello spazio, in file da tre
+			var c := mezzo(t)
+			var rag: float = m.sc["tessere"][t].get("rag", 60.0)
+			var d := clampf(rag * (1.05 if n == 1 else (0.8 if n <= 2 else 0.62)), 42.0, 76.0)
+			var col := mini(n, 3)
+			var righe := ceili(float(n) / col)
+			for i in n:
+				var riga := i / col
+				var in_riga := mini(col, n - riga * col)
+				var x := ((i % col) - (in_riga - 1) * 0.5) * d * 1.04
+				var y := (riga - (righe - 1) * 0.5) * d * 0.98
+				r[l[i]] = {"p": c + Vector2(x, y + 8), "d": d, "z": i}
+			continue
 		var c := angolo(t)
 		var col := 2 if n <= 4 else 3
 		var d: float = [0.0, 0.58, 0.47, 0.44, 0.44, 0.34, 0.34][mini(n, 6)] if n <= 6 else 0.29
@@ -193,6 +242,9 @@ func _draw() -> void:
 	var pulsa := 0.5 + 0.5 * sin(_tempo * 4.0)
 	var n: int = m.sc["tessere"].size()
 	var r := _riquadro()
+	if tavola():
+		_disegna_tavola(tr, pulsa)
+		return
 	# ombra del tavolo di gioco
 	for t in n:
 		draw_rect(Rect2(angolo(t) + Vector2(5, 7), Vector2(L, L)), Color(0, 0, 0, 0.35))
@@ -269,6 +321,62 @@ func _draw() -> void:
 		_effetto(e)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 
+## Callisto: la tavola originale, gli spazi evidenziati, strutture, porte, civili, segnalini e pedine
+func _disegna_tavola(tr: Transform2D, pulsa: float) -> void:
+	_prepara_poli()
+	draw_texture_rect(tex(m.sc["tavola"]), Rect2(0, 0, TAV, TAV), false)
+	var n: int = _poli.size()
+	for t in ev_tessere:
+		var c: Color = ev_tessere[t]
+		draw_colored_polygon(_poli[t], Color(c, 0.16 + 0.14 * pulsa))
+		var a: PackedVector2Array = _poli[t].duplicate()
+		a.append(a[0])
+		draw_polyline(a, Color(c, 0.95), 5.0)
+	for t in n:
+		var c := mezzo(t)
+		var rag: float = m.sc["tessere"][t].get("rag", 60.0)
+		if S["str"][t] != "":
+			var w := clampf(rag * 0.7, 40, 64)
+			_cerchio_tex(tex("segnalini/c_" + S["str"][t]), c + Vector2(rag * 0.55, -rag * 0.55), w)
+		if S.has("civ") and S["civ"][t] != "":
+			var w := clampf(rag * 0.62, 36, 56)
+			_cerchio_tex(tex("segnalini/c_" + S["civ"][t]), c + Vector2(-rag * 0.55, rag * 0.55), w)
+	for q in S.get("porte", []):
+		if q.size() >= 4:
+			var p := Vector2(q[2], q[3])
+			var tx := tex("segnalini/c_porta")
+			if tx:
+				var w := 74.0
+				var h := w * tx.get_size().y / tx.get_size().x
+				draw_texture_rect(tx, Rect2(p - Vector2(w, h) * 0.5, Vector2(w, h)), false)
+	for i in ev_via.size():
+		if ev_via[i] >= 0:
+			draw_circle(mezzo(ev_via[i]), 18, Color(0.35, 0.95, 1.0, 0.95))
+			_testo_c(str(i + 1), mezzo(ev_via[i]), 24, Color(0.02, 0.1, 0.14), font_t)
+	var l := _vis.keys()
+	l.sort_custom(func(a, b): return _vis[a]["z"] < _vis[b]["z"])
+	for b in l:
+		_pedina(b, pulsa)
+	for t in n:
+		_segni_tav(t)
+	for e in _eff:
+		_effetto(e)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func _segni_tav(t: int) -> void:
+	var c := mezzo(t)
+	var rag: float = m.sc["tessere"][t].get("rag", 60.0)
+	var k := 0
+	for g in 2:
+		var st: int = S["ct"][t][g]
+		if st > 0:
+			var d := 40.0 if st == 2 else 30.0
+			var p := c + Vector2(-rag * 0.62 + k * 36, -rag * 0.62)
+			if st == 2:
+				draw_circle(p, d * 0.5 + 3, Color(1, 1, 1, 0.9))
+			_cerchio_tex(tex("segnalini/%s_%d" % [m.sc["faz"][g], st]), p, d)
+			k += 1
+
 ## bandierina dell'obiettivo (bordata col colore di chi lo tiene) e segnalini di esplorazione e controllo
 func _segni(t: int) -> void:
 	var a := angolo(t)
@@ -315,7 +423,18 @@ func _pedina(b: String, pulsa: float) -> void:
 	if ev_pedine.has(b):
 		draw_circle(p, d * 0.5 + 6 + 3 * pulsa, ev_pedine[b]["c"])
 	var nascosta: bool = S["nasc"] == b
-	_cerchio_tex(tex("pedine/" + b + ("_s" if giu else "")), p, d, Color(1, 1, 1, 0.55) if nascosta else Color.WHITE)
+	if tavola() and Motore.corazzata(b):
+		# figurina (mech o mezzo): base rossa se soppressa
+		var tx := tex("pedine/" + b)
+		if tx:
+			var sz := tx.get_size()
+			var h := d * 1.25
+			var w := h * sz.x / sz.y
+			if giu:
+				draw_circle(p + Vector2(0, h * 0.38), d * 0.46, Color(0.85, 0.12, 0.1, 0.85))
+			draw_texture_rect(tx, Rect2(p - Vector2(w / 2, h * 0.55), Vector2(w, h)), false, Color(0.75, 0.75, 0.75) if giu else Color.WHITE)
+	else:
+		_cerchio_tex(tex("pedine/" + b + ("_s" if giu else "")), p, d, Color(1, 1, 1, 0.55) if nascosta else Color.WHITE)
 	if vei:
 		# chi è a bordo, nei tre posti
 		var e := m.equipaggio(b) if m.S == S else _equip(b)
@@ -403,11 +522,19 @@ func _clic(p: Vector2) -> void:
 	if meglio != "":
 		pedina_cliccata.emit(meglio)
 		return
+	tessera_cliccata.emit(_tessera_a(q))
+
+func _tessera_a(q: Vector2) -> int:
+	if tavola():
+		_prepara_poli()
+		for t in _poli.size():
+			if Geometry2D.is_point_in_polygon(q, _poli[t]):
+				return t
+		return -1
 	for t in m.sc["tessere"].size():
 		if Rect2(angolo(t), Vector2(L, L)).has_point(q):
-			tessera_cliccata.emit(t)
-			return
-	tessera_cliccata.emit(-1)
+			return t
+	return -1
 
 func bordo_vicino(p: Vector2) -> int:
 	var q := a_mappa(p)
@@ -417,11 +544,7 @@ func bordo_vicino(p: Vector2) -> int:
 	return -1
 
 func tessera_in(p: Vector2) -> int:
-	var q := a_mappa(p)
-	for t in m.sc["tessere"].size():
-		if Rect2(angolo(t), Vector2(L, L)).has_point(q):
-			return t
-	return -1
+	return _tessera_a(a_mappa(p))
 
 var ultimo_clic := Vector2.ZERO
 

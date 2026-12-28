@@ -327,7 +327,40 @@ static func regole() -> Array:
 			{"h1": "Altre scelte"},
 			{"p": "Forze equilibrate: nella scheda della missione puoi scegliere questa opzione al posto della preparazione del libro. La parte che di solito perde comincia con qualche carta in più, l'altra con qualche Nebbia di Guerra in più. Non vale nella campagna."},
 			{"h1": "Online e telefoni"},
-			{"p": "Online: apri la stanza e manda il link. TV e telefoni: la TV fa da tavolo, ogni giocatore inquadra il codice della sua parte e gioca le carte dal telefono. I posti liberi li prende il computer. La partita si salva da sola e si riprende dal menu."}]}]
+			{"p": "Online: apri la stanza e manda il link. TV e telefoni: la TV fa da tavolo, ogni giocatore inquadra il codice della sua parte e gioca le carte dal telefono. I posti liberi li prende il computer. La partita si salva da sola e si riprende dal menu."}]},
+		{"t": "Callisto: il gioco", "b": [
+			{"h1": "Undaunted 2200: Callisto"},
+			{"p": "Anno 2200, luna Callisto: i minatori del sindacato IMU, i Breakers (giallo), combattono le forze di sicurezza della Lunar Frontier Authority, la LFA (azzurro). Le regole di base sono quelle di sempre: pesca 4 carte, offerta per l'iniziativa, turni in cui giochi le carte una alla volta.", "f": ["carte/br_09", "carte/lf_21"], "fh": 6.5},
+			{"h1": "Le differenze principali"},
+			{"p": "Si gioca su una tavola unica divisa in spazi irregolari, non su tessere. Al posto della Nebbia di Guerra ci sono le carte Interferenza (si offrono per l'iniziativa e si tolgono con RICOGNIZIONE)."},
+			{"p": "CONTROLLA può farlo chiunque abbia l'azione sulla carta, nello spazio dove si trova: non puoi solo se il nemico controlla lo spazio e ha un'unità lì. Le unità che entrano in campo compaiono nello spazio col simbolo della loro forza (1 o 2)."},
+			{"p": "Un'unità che non ha più carte nel mazzo, in mano o negli scarti è neutralizzata: la pedina lascia il campo e le sue carte escono dalla riserva."},
+			{"h1": "Forze e squadre"},
+			{"p": "Ogni parte ha due forze, con lettere di squadra: Breakers A, B, C, D; LFA Y e Z e i mech Artemis (A), Lyssa (L), Hades (H), Centurion (C) e Vulcan (V). Le azioni con la lettera valgono solo per quella squadra."}]},
+		{"t": "Callisto: la tavola", "b": [
+			{"h1": "Spazi"},
+			{"p": "Due spazi sono vicini se hanno in comune un tratto di confine. Le distanze si contano passando da uno spazio vicino all'altro. Tocca uno spazio per leggerne le caratteristiche."},
+			{"p": "Spazi rialzati (bordo tratteggiato): decidono il dado degli attacchi. Copertura: il numero +X si somma alla difesa di chi è attaccato lì. Divieto rosso: mezzi e mech non entrano."},
+			{"p": "Ponti: la passerella rialzata si raggiunge solo dai due spazi che la sostengono; sotto si passa. Porte: chiuse non si attraversano; si aprono con i comandi delle porte o abbattendole (difesa 8). Attraverso una porta non si spara mai."},
+			{"h1": "Strutture e segnalini"},
+			{"p": "Edifici (difesa 5), bunker (8), capsule di salvataggio (6), torri comms (6) e trappole (4) si distruggono con gli attacchi contro i mezzi (icona corazzata): si somma la distanza, non la copertura. Alcune danno copertura in più a chi sta nello spazio; le trappole vietano lo spazio a mezzi e mech.", "f": ["segnalini/c_edificio", "segnalini/c_bunker", "segnalini/c_capsula", "segnalini/c_comms", "segnalini/c_trappola"], "fh": 3.0},
+			{"p": "Equipaggiamento: un'unità di personale in uno spazio che controlla, con l'icona dell'equipaggiamento, può usare la carta per l'azione dell'equipaggiamento (torretta laser, torre radio, comandi delle porte) invece di quelle stampate."}]},
+		{"t": "Callisto: le azioni", "b": [
+			{"p": "MUOVI X: fino a X spazi esplorati o controllati. ESPLORA X: fino a X spazi, anche nuovi; per ogni segnalino posato prendi un'Interferenza. DIRIGI X: muovi un'altra unità di personale amica (della squadra indicata) fino a X spazi esplorati."},
+			{"p": "TRACCIA X: scegli fino a X spazi collegati, il primo vicino a un'unità della squadra, e posa un segnalino in quelli nuovi, prendendo un'Interferenza per ciascuno. Nessuno si muove."},
+			{"p": "RINFORZA X: fino a X carte dalla riserva agli scarti. COMANDA X: peschi X carte da giocare subito. ISPIRA X: riprendi in mano fino a X carte già giocate (della squadra indicata). RICOGNIZIONE: elimini un'Interferenza dalla mano e peschi una carta."},
+			{"p": "Mezzi da trasporto (Trivella, Cingolato): muovendosi possono portare con sé fino a 3 unità di personale amiche e pronte che stanno nel loro spazio. Mezzi e mech pronti danno il loro bonus di difesa al personale amico nello stesso spazio (Centurion +2)."}]},
+		{"t": "Callisto: il combattimento", "b": [
+			{"h1": "Bersagli e dadi"},
+			{"p": "Ogni attacco dice contro chi vale: l'esagono pieno contro il personale, quello col bordo contro mezzi e mech (e strutture); il numero è quanti dadi tiri. Il mirino è la gittata massima, l'esplosione indica un attacco ad area: colpisci tutti i nemici di quel tipo nello spazio scelto, uno per volta."},
+			{"p": "Difesa totale: difesa della pedina + copertura dello spazio + strutture o mezzi che proteggono + distanza. Il dado dipende dall'altezza: da rialzato verso il basso d12, alla stessa altezza d10, dal basso verso un rialzato d8. Basta un dado uguale o più alto della difesa; nessuna faccia vince da sola."},
+			{"h1": "Risultati"},
+			{"p": "ATTACCA: il nemico perde una carta di quell'unità, dalla mano, poi dal mazzo, poi dagli scarti (di un mech prima il navigatore, poi l'artigliere). IMPULSO: come ATTACCA, e in più il bersaglio è scaraventato in uno spazio vicino. SOPPRIMI: l'unità (anche un mech) è soppressa."}]},
+		{"t": "Callisto: le missioni", "b": [
+			{"p": "1 Lo prenderemo con la forza. 2 Qui non siete i benvenuti (ponti sulle fosse di ghiaccio). 3 La rappresaglia: i Breakers salvano 6 civili controllando i loro spazi, la LFA distrugge 3 edifici. 4 Non sarà una guerra breve: punti vittoria per le unità neutralizzate e per i bunker controllati."},
+			{"p": "5 Evasione: i Breakers portano il prigioniero (lo trascina chi lascia il suo spazio) a una capsula intatta; la LFA distrugge 2 capsule. 6 Rimetterli in sesto: i mech LFA sono spenti finché la LFA non controlla il loro spazio e fuggono dagli spazi d'uscita; i Breakers ne neutralizzano 3."},
+			{"p": "7 Dobbiamo controllare le stelle (torretta laser e torre radio). 8 Di superficie e di spazio: due tavole separate; distruggere una torre comms nemica sopprime tutte le unità avversarie dall'altra parte."},
+			{"p": "In ogni missione l'obiettivo di ciascuna parte è scritto in alto: basta raggiungerne uno per vincere subito."}]}]
 
 static func esito_campagna(gruppo: String, d: int) -> String:
 	if d == 0:

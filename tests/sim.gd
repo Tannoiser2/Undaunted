@@ -20,7 +20,7 @@ func _init() -> void:
 		for r in rip:
 			var m := Motore.new()
 			m.nuova(sc["id"], r + 1)
-			var ia := [IA.new(l0, r * 7 + 1), IA.new(l1, r * 7 + 2)]
+			var ia := [IA.per(m, l0, r * 7 + 1), IA.per(m, l1, r * 7 + 2)]
 			var giri := 0
 			while m.S["fase"] != "fine" and m.S["round"] < 80:
 				giri += 1

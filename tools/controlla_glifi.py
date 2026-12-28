@@ -20,6 +20,13 @@ for f in [R + '/web/shell.html', R + '/web/telefono.html', R + '/web/js/telefono
     testi += re.findall(r">([^<>{}]+)<", src)
     testi += re.findall(r"'((?:[^'\\\n]|\\.)*)'", src)
     testi += re.findall(r'`([^`]*)`', src)
+import json
+def _tutte(v):
+    if isinstance(v, str): testi.append(v)
+    elif isinstance(v, list): [_tutte(x) for x in v]
+    elif isinstance(v, dict): [_tutte(x) for x in v.values()]
+for f in [R + '/dati/callisto.json']:
+    _tutte(json.load(open(f, encoding='utf-8')))
 caratteri = set(''.join(testi)) - set('\n\t\r^\\')
 errori = 0
 for font in sorted(glob.glob(R + '/assets/font/*.ttf')):

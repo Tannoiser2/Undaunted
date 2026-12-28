@@ -6,12 +6,13 @@ import { suona, sbloccaAudio } from './suoni.js';
 
 const q = new URLSearchParams(location.search);
 const app = document.getElementById('app');
-const FAZ = { us: ['USA', '#1f6d3a'], ge: ['Germania', '#12616b'], lr: ['LRDG', '#9e7317'], it: ['Italia', '#452a18'] };
+const FAZ = { us: ['USA', '#1f6d3a'], ge: ['Germania', '#12616b'], lr: ['LRDG', '#9e7317'], it: ['Italia', '#452a18'], br: ['Breakers', '#d49905'], lf: ['LFA', '#0094ad'] };
 const L = 200;
-const ALRIPARO = 30, RIPRENDI = 40, SCAMBIA = 20, VEIC = 10;
+const ALRIPARO = 30, RIPRENDI = 40, SCAMBIA = 20, VEIC = 10, EQUIP = 50, TRASP = 60;
 const NOMI = { muovi: 'Muovi', attacca: 'Attacca', controlla: 'Controlla', esplora: 'Esplora', ricognizione: 'Ricognizione', nascondi: 'Nascondi', sopprimi: 'Sopprimi', rinforza: 'Rinforza',
   ispira: 'Ispira', comanda: 'Comanda', dirigi: 'Dirigi', infiltra: 'Infiltra', punta: 'Punta', bombarda: 'Bombarda', ripara: 'Ripara', anticarro: 'Anticarro', demolisci: 'Demolisci',
-  mitraglia: 'Mitraglia', sorveglia: 'Sorveglia', naviga: 'Naviga', guida: 'Guida', mina: 'Mina', granata: 'Granata', bomba: 'Bomba', aereo: 'Supporto Aereo' };
+  mitraglia: 'Mitraglia', sorveglia: 'Sorveglia', naviga: 'Naviga', guida: 'Guida', mina: 'Mina', granata: 'Granata', bomba: 'Bomba', aereo: 'Supporto Aereo',
+  traccia: 'Traccia', impulso: 'Impulso', porte: 'Porte' };
 
 let D = null;             // dati.json
 let rete = null;
@@ -54,7 +55,11 @@ async function entra() {
   errore = '';
   salva('undaunted_nome', nome);
   try {
-    if (!D) D = await (await fetch('dati.json')).json();
+    if (!D) {
+      D = await (await fetch('dati.json')).json();
+      // Callisto 2200: carte e missioni in un file a parte
+      try { const c = await (await fetch('callisto.json')).json(); Object.assign(D.tipi, c.tipi); Object.assign(D.pedine, c.pedine); D.scenari = D.scenari.concat(c.scenari); } catch (e) { /* senza Callisto */ }
+    }
     if (!rete) { rete = creaRete(); await rete.init(); }
     const host = await rete.get(`${RADICE}/${codice}/host`);
     if (!host) throw new Error('Stanza non trovata: controlla il codice.');
@@ -80,7 +85,7 @@ function ricevi(testo) {
   const nuovaMappa = !dati || dati.sc !== d.sc;
   dati = d; P = p; sel = null; inviato = false;
   if (nuovaMappa) vista = null;
-  document.body.className = scen().gioco === 'africa' ? 'africa' : '';
+  document.body.className = scen().gioco === 'africa' ? 'africa' : (scen().gioco === 'callisto' ? 'callisto' : '');
   document.documentElement.style.setProperty('--faz', FAZ[scen().faz[io()]]?.[1] || '#1f6d3a');
   for (const e of d.ev || []) if (e.e === 'dadi') suona(e.ok ? 'colpo' : 'tocca');
   if (tocca() && !primaMio) { suona('turno'); try { navigator.vibrate?.(120); } catch (e) { /* ok */ } }
@@ -106,12 +111,16 @@ function manda(cmd) {
 const ordina = (x) => manda(x === undefined ? { t: 'az', c: sel.c, i: sel.o.i } : { t: 'az', c: sel.c, i: sel.o.i, x });
 
 // ---------------------------------------------------------------- mappa
-const angolo = (t) => { const z = scen().tessere[t]; return [z.c * L, z.r * L]; };
+const tav = () => !!scen().tavola;
+const angolo = (t) => { const z = scen().tessere[t]; if (tav()) return [z.c[0] - L / 2, z.c[1] - L / 2]; return [z.c * L, z.r * L]; };
 const mezzo = (t) => { const [x, y] = angolo(t); return [x + L / 2, y + L / 2]; };
+const dentro = (x, y, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+const parola = (s) => (tav() ? s.replace('le tessere verdi', 'gli spazi verdi').replace('la tessera verde', 'lo spazio verde').replace('la tessera', 'lo spazio').replace('tessere', 'spazi').replace('tessera', 'spazio') : s);
 let _adj = {};
 function adj(t) {
   const k = dati.sc; if (!_adj[k]) {
     const T = scen().tessere;
+    if (tav()) { _adj[k] = T.map((z) => z.adj); return _adj[k][t]; }
     _adj[k] = T.map((a, i) => T.map((b, j) => j).filter((j) => { const b = T[j]; const c = Math.abs(a.c - b.c), r = Math.abs(a.r - b.r); return i !== j && ((c === 1 && r < 0.99) || (r === 1 && c < 0.99)); }));
   }
   return _adj[k][t];
@@ -132,7 +141,16 @@ function evidenze() {
   if (o.m === 'passi') { for (const w of o.l) if (w.length > x.length && x.every((k, i) => w[i] === k) && w[x.length] >= 0) t[w[x.length]] = '#73f266'; }
   else if (o.m === 'meta') { for (const w of o.l) if (w.length && w[w.length - 1] >= 0) t[w[w.length - 1]] = '#73f266'; }
   else if (o.m === 'dirigi') { for (const w of o.l) { if (sel.b) { if (w.b === sel.b && w.p[w.p.length - 1] >= 0) t[w.p[w.p.length - 1]] = '#73f266'; } else p[visto(w.b)] = ['#73f266', '']; } }
-  else if (o.m === 'bersaglio') { for (const w of o.l) { if (w.b === 'str') { const u = S.u[carta(sel.c).ped]; t[u.t] = '#ff5233'; } else p[w.b] = ['#ff5233', Math.round(w.p * 100) + '%']; } }
+  else if (o.m === 'bersaglio') {
+    for (const w of o.l) {
+      const da = S.u[carta(sel.c).ped]?.t;
+      if (w.b === 'str' && tav()) t[Number(w.o)] = '#ff5233';
+      else if (w.b === 'porta') { const pp = S.porte[Number(w.o)]; t[pp[0] === da ? pp[1] : pp[0]] = '#ff5233'; }
+      else if (w.b === 'str') t[da] = '#ff5233';
+      else p[w.b] = ['#ff5233', Math.round(w.p * 100) + '%'];
+    }
+  }
+  else if (o.m === 'traccia') { if (x.length < o.x) for (const k of o.l) if (!x.includes(k) && (!x.length || x.some((z) => adj(z).includes(k)))) t[k] = '#73f266'; }
   else if (o.m === 'tessera') for (const k of o.l) t[k] = '#ffd140';
   else if (o.m === 'unita') for (const b of o.l) p[visto(b)] = ['#73f266', ''];
   else if (o.m === 'naviga') { if (x.length < o.x) { for (const k of adj(o.da)) t[k] = '#73f266'; for (const z of x) for (const k of adj(z)) t[k] = '#73f266'; } for (const z of x) delete t[z]; }
@@ -141,7 +159,46 @@ function evidenze() {
   return { t, p, bordi };
 }
 
+// Callisto: la tavola originale (1400 x 1400) con gli spazi disegnati sopra
+function svgTavola() {
+  const S = dati.pub, sc = scen(), T = sc.tessere;
+  if (!vista) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const z of T) for (const [x, y] of z.p) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } vista = { x: x0 - 20, y: y0 - 20, w: x1 - x0 + 40, h: y1 - y0 + 40 }; }
+  const ev = evidenze();
+  const img = (f, x, y, w, h, extra = '') => `<image href="img/${f}.webp" x="${x}" y="${y}" width="${w}" height="${h}" ${extra}/>`;
+  let s = `<svg viewBox="${vista.x} ${vista.y} ${vista.w} ${vista.h}" preserveAspectRatio="xMidYMid meet">` + img(sc.tavola, 0, 0, 1400, 1400);
+  for (const t in ev.t) s += `<polygon points="${T[t].p.map((q) => q.join(',')).join(' ')}" fill="${ev.t[t]}" fill-opacity=".28" stroke="${ev.t[t]}" stroke-width="6"/>`;
+  T.forEach((z, t) => {
+    const [cx, cy] = z.c, r = z.rag || 60;
+    if (S.str[t]) s += img(`segnalini/c_${S.str[t]}`, cx + r * 0.55 - 26, cy - r * 0.55 - 26, 52, 52);
+    if (S.civ && S.civ[t]) s += img(`segnalini/c_${S.civ[t]}`, cx - r * 0.55 - 24, cy + r * 0.55 - 24, 48, 48);
+    let k = 0;
+    for (let g = 0; g < 2; g++) if (S.ct[t][g] > 0) { const d = S.ct[t][g] === 2 ? 40 : 30; s += img(`segnalini/${sc.faz[g]}_${S.ct[t][g]}`, cx - r * 0.62 + k * 36 - d / 2, cy - r * 0.62 - d / 2, d, d); k++; }
+  });
+  for (const q of S.porte || []) s += img('segnalini/c_porta', q[2] - 37, q[3] - 9, 74, 18);
+  (sel?.x && Array.isArray(sel.x) ? sel.x : []).forEach((t, i) => { if (t >= 0) { const [x, y] = T[t].c; s += `<circle cx="${x}" cy="${y}" r="20" fill="#59f2ff"/><text x="${x}" y="${y + 9}" text-anchor="middle" font-size="26" font-family="Stencil" fill="#04202a">${i + 1}</text>`; } });
+  const per = {};
+  for (const b in S.u) { const u = S.u[b]; if (u.st === 1 && u.t >= 0) (per[u.t] ||= []).push(b); }
+  const mia = sel ? carta(sel.c)?.ped : '';
+  for (const t in per) {
+    const l = per[t].sort((a, b) => S.u[a].g - S.u[b].g || (a < b ? -1 : 1));
+    const n = l.length, z = T[t], r = z.rag || 60, d = Math.max(42, Math.min(76, r * (n === 1 ? 1.05 : n <= 2 ? 0.8 : 0.62))), col = Math.min(n, 3), righe = Math.ceil(n / col);
+    l.forEach((b, i) => {
+      const rr = Math.floor(i / col), nr = Math.min(col, n - rr * col);
+      const cx = z.c[0] + (i % col - (nr - 1) / 2) * d * 1.04, cy = z.c[1] + 8 + (rr - (righe - 1) / 2) * d * 0.98;
+      const giu = S.u[b].s === 1, arm = D.pedine[b]?.arm === 1;
+      const e = ev.p[b]; const c = e ? e[0] : (mia === b ? '#ffe65a' : '');
+      s += `<g class="ped" data-b="${b}">${c ? `<circle cx="${cx}" cy="${cy}" r="${d / 2 + 7}" fill="${c}"/>` : ''}`;
+      if (arm) s += (giu ? `<circle cx="${cx}" cy="${cy + d * 0.45}" r="${d * 0.46}" fill="#d81e19d9"/>` : '') + img(`pedine/${b}`, cx - d * 0.6, cy - d * 0.7, d * 1.2, d * 1.3, 'preserveAspectRatio="xMidYMid meet"');
+      else s += `<circle cx="${cx + 2}" cy="${cy + 4}" r="${d / 2}" fill="#0007"/>` + img(`pedine/${b}${giu ? '_s' : ''}`, cx - d / 2, cy - d / 2, d, d);
+      if (e && e[1]) s += `<rect x="${cx - 32}" y="${cy - d / 2 - 22}" width="64" height="32" fill="#04161cf0" stroke="${e[0]}" stroke-width="2"/><text x="${cx}" y="${cy - d / 2 + 3}" text-anchor="middle" font-size="25" font-family="Stencil" fill="#e8fbff">${e[1]}</text>`;
+      s += '</g>';
+    });
+  }
+  return s + '</svg>';
+}
+
 function svgMappa() {
+  if (tav()) return svgTavola();
   const S = dati.pub, sc = scen(), T = sc.tessere;
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   T.forEach((_, t) => { const [x, y] = angolo(t); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + L); y1 = Math.max(y1, y + L); });
@@ -200,8 +257,12 @@ function toccaTessera(t) {
   if (o.m === 'meta') { const w = o.l.find((k) => k.length && k[k.length - 1] === t); if (w) ordina(w); return; }
   if (o.m === 'dirigi' && sel.b) { const w = o.l.find((k) => k.b === sel.b && k.p[k.p.length - 1] === t); if (w) ordina(w); return; }
   if (o.m === 'tessera') { if (o.l.includes(t)) ordina(t); return; }
-  if (o.m === 'bersaglio') { if (ev.t[t]) ordina({ b: 'str', o: '' }); return; }
-  if (o.m === 'naviga' || o.m === 'sorveglia') {
+  if (o.m === 'bersaglio') {
+    if (!ev.t[t]) return;
+    if (tav()) { const da = S.u[carta(sel.c).ped]?.t; const w = o.l.find((k) => (k.b === 'str' && Number(k.o) === t) || (k.b === 'porta' && t !== da && S.porte[Number(k.o)].slice(0, 2).includes(t))); if (w) ordina({ b: w.b, o: w.o }); return; }
+    ordina({ b: 'str', o: '' }); return;
+  }
+  if (o.m === 'naviga' || o.m === 'sorveglia' || o.m === 'traccia') {
     if (sel.x.includes(t)) sel.x = sel.x.filter((k) => k !== t); else if (ev.t[t]) { sel.x.push(t); if (sel.x.length >= o.x) return ordina(sel.x); }
     return disegna();
   }
@@ -237,6 +298,7 @@ function scegliAzione(o) {
 // ---------------------------------------------------------------- disegno
 function celle(k) {
   const t = D.tipi[k], n = t.az.length, a = 526, b = 591; let l;
+  if (t.lay) { l = []; const rr = t.lay.length === 2 ? [a, b] : [(a + b) / 2]; t.lay.forEach((q, i) => { if (q === 1) l.push([60, 396, rr[i]]); else { l.push([12, 226, rr[i]]); l.push([234, 446, rr[i]]); } }); return l; }
   if (t.cmd && n === 2) l = [[106, 350, a], [106, 350, b]]; else if (t.cmd) l = [[88, 226, a], [234, 370, a], [106, 350, b]]; else l = [[12, 226, a], [234, 446, a], [12, 226, b], [234, 446, b]];
   if (k === 'lr_sa') l = [l[0], l[1], l[3]]; if (k === 'it_ce') l = [l[0], l[1], [60, 400, b]];
   return l;
@@ -253,6 +315,8 @@ function istruzione() {
     case 'naviga': return `Tocca fino a ${o.x} tessere collegate.`;
     case 'sorveglia': return `Tocca fino a ${o.x} tessere.`;
     case 'mina': return 'Scegli il tipo e tocca un segno +.';
+    case 'traccia': return `Tocca fino a ${o.x} spazi collegati fra loro.`;
+    case 'porta': return 'Scegli la porta da aprire.';
   }
   return '';
 }
@@ -269,7 +333,7 @@ function disegna() {
   else if (inviato) info = 'Ordine inviato...';
   else if (mio && S.fase === 'iniziativa') info = "Iniziativa: tocca la carta da offrire. Il valore più alto comincia.";
   else if (mio && S.fase === 'posa') info = S.turno === 0 ? 'Tocca la tessera in cui nascondere il Guastatore.' : `Posa le mine: antiuomo ${S.posa.u}, anticarro ${S.posa.c}.`;
-  else if (mio && sel?.o) info = istruzione();
+  else if (mio && sel?.o) info = parola(istruzione());
   else if (mio) info = 'Tocca a te: scegli una carta, o chiudi il turno.';
   else if (S.fase === 'iniziativa') info = "Aspetta la scelta dell'avversario.";
   h += `<div class="info ${mio ? 'mio' : ''}">${esc(info)}</div>`;
@@ -287,7 +351,8 @@ function disegna() {
     if (o.m === 'passi' && x.length && o.l.some((w) => w.length === x.length && w.every((k, i) => k === x[i]))) b.push(['Fermati qui', 'verde', () => ordina(sel.x)]);
     if (o.m === 'passi' || o.m === 'meta') { const f = o.l.find((w) => w[w.length - 1] === -1 && (o.m === 'meta' || (w.length === x.length + 1 && x.every((k, i) => w[i] === k)))); if (f) b.push(['Fuggi dal campo', 'rosso', () => ordina(f)]); if (!x.length && o.l.some((w) => !w.length)) b.push(['Schiera e resta', 'verde', () => ordina([])]); }
     if (o.m === 'dirigi' && sel.b) { const f = o.l.find((w) => w.b === sel.b && w.p[w.p.length - 1] === -1); if (f) b.push(['Fuggi dal campo', 'rosso', () => ordina(f)]); }
-    if ((o.m === 'naviga' || o.m === 'sorveglia') && x.length) b.push(['Conferma', 'verde', () => ordina(sel.x)]);
+    if ((o.m === 'naviga' || o.m === 'sorveglia' || o.m === 'traccia') && x.length) b.push(['Conferma', 'verde', () => ordina(sel.x)]);
+    if (o.m === 'porta') for (const i of o.l) { const pp = dati.pub.porte[i]; b.push([`Porta ${pp[0] + 1}-${pp[1] + 1}`, 'verde', () => ordina(i)]); }
     if (o.m === 'mina') for (const t of sel.tipi) b.push([{ u: 'Antiuomo', c: 'Anticarro', viau: 'Togli antiuomo', viac: 'Togli anticarro' }[t], sel.tipo === t ? 'verde' : '', () => { sel.tipo = t; disegna(); }]);
     b.push(['Annulla', '', () => { sel = { c: sel.c }; disegna(); }]);
   } else if (mio && S.fase === 'turno') b.push(['Fine turno', 'rosso', () => manda({ t: 'fine' })]);
@@ -301,7 +366,7 @@ function disegna() {
     h += '</div><div class="voci">';
     if (mio && ini) voci.push([`Offri: ${c.ini}`, 'rosso', () => manda({ t: 'ini', c: c.c })]);
     else if (mio) {
-      for (const o of c.o) if (o.i >= n) voci.push([o.i === ALRIPARO ? 'Al riparo (in riserva)' : o.i === RIPRENDI ? 'Riprenditi' : o.i === SCAMBIA ? 'Scambia posto' : `${NOMI[o.a]}${o.x ? ' ' + o.x : ''}${o.i >= VEIC ? ' (veicolo)' : ''}`, o.i === RIPRENDI ? 'rosso' : o.i < SCAMBIA ? 'verde' : '', () => scegliAzione(o)]);
+      for (const o of c.o) if (o.i >= n) voci.push([o.i === ALRIPARO ? 'Al riparo (in riserva)' : o.i === RIPRENDI ? 'Riprenditi' : o.i === SCAMBIA ? 'Scambia posto' : o.i === EQUIP ? ({ laser: 'Torretta laser', radio: 'Torre radio', porte: 'Apri una porta' }[o.eq] || 'Equipaggiamento') : o.i >= TRASP ? `${NOMI[o.a]} ${o.x} con passeggeri` : `${NOMI[o.a]}${o.x ? ' ' + o.x : ''}${o.i >= VEIC ? ' (veicolo)' : ''}`, o.i === RIPRENDI ? 'rosso' : o.i < SCAMBIA || o.i >= EQUIP ? 'verde' : '', () => scegliAzione(o)]);
       for (const v of c.v) { const p = ['guida', 'centro', 'retro'][v.p]; voci.push([{ sali: `Sali: ${nomePedina(v.v)}, ${p}`, scendi: 'Scendi dal veicolo', sposta: `Spostati: ${p}` }[v.m], 'scuro', () => manda({ t: 'vei', c: c.c, m: v.m, v: v.v, p: v.p })]); }
     }
     voci.push(['Chiudi', '', () => { sel = null; disegna(); }]);
@@ -354,7 +419,7 @@ function collegaMappa() {
     const pe = sotto?.closest?.('.ped');
     if (pe) return toccaPedina(pe.dataset.b);
     const p = a(e.clientX, e.clientY);
-    const t = scen().tessere.findIndex((_, i) => { const [x, y] = angolo(i); return p.x >= x && p.x < x + L && p.y >= y && p.y < y + L; });
+    const t = scen().tessere.findIndex((z, i) => { if (tav()) return dentro(p.x, p.y, z.p); const [x, y] = angolo(i); return p.x >= x && p.x < x + L && p.y >= y && p.y < y + L; });
     if (t >= 0) toccaTessera(t);
   };
   el.addEventListener('pointerup', su); el.addEventListener('pointercancel', su);

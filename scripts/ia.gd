@@ -41,6 +41,12 @@ var _mira_mia := {}        # valore di un colpo sui miei reparti, probabilità c
 var _esposti := {}
 var _ne_avevo := {}
 
+## l'avversario adatto al gioco della missione
+static func per(m: Motore, l := 1, seme := -1) -> IA:
+	if m.cal():
+		return load("res://scripts/ia_callisto.gd").new(l, seme)
+	return IA.new(l, seme)
+
 func _init(l := 1, seme := -1) -> void:
 	livello = l
 	if seme >= 0:

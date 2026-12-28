@@ -27,6 +27,8 @@ static func carica() -> void:
 
 ## ci sono le schede per questa missione e questa parte?
 static func disponibile(sc: Dictionary, g: int) -> bool:
+	if sc["gioco"] == "callisto":
+		return false
 	carica()
 	return not scheda("sp" if sc["faz"][g] == "it" else ("te" if sc["faz"][g] == "lr" else "ps"), numero(sc), sc["faz"][g]).is_empty()
 

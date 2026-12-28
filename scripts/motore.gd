@@ -16,8 +16,11 @@ const NOMI_AZ := {"muovi": "Muovi", "attacca": "Attacca", "controlla": "Controll
 	"nascondi": "Nascondi", "sopprimi": "Sopprimi", "rinforza": "Rinforza", "ispira": "Ispira", "comanda": "Comanda", "dirigi": "Dirigi",
 	"infiltra": "Infiltra", "punta": "Punta", "bombarda": "Bombarda", "ripara": "Ripara", "anticarro": "Anticarro", "demolisci": "Demolisci",
 	"mitraglia": "Mitraglia", "sorveglia": "Sorveglia", "naviga": "Naviga", "guida": "Guida", "mina": "Mina", "granata": "Granata",
-	"bomba": "Bomba", "aereo": "Supporto Aereo"}
-const NOMI_FAZ := {"us": "USA", "ge": "Germania", "lr": "LRDG", "it": "Italia"}
+	"bomba": "Bomba", "aereo": "Supporto Aereo", "traccia": "Traccia", "impulso": "Impulso", "porte": "Porte"}
+const NOMI_FAZ := {"us": "USA", "ge": "Germania", "lr": "LRDG", "it": "Italia", "br": "Breakers", "lf": "LFA"}
+const NOMI_STR_C := {"edificio": "Edificio", "bunker": "Bunker", "capsula": "Capsula di salvataggio", "comms": "Torre comms", "trappola": "Trappola", "porta": "Porta"}
+const EQUIP := 50       # equipaggiamento dello spazio (Callisto)
+const TRASP := 60       # movimento di un mezzo con i passeggeri (Callisto): 60 + numero dell'azione
 const NOMI_STR := {"hangar": "Hangar", "barili": "Barili di carburante", "aereo": "Aereo a terra", "camion": "Camion parcheggiato"}
 const RIPARO := 30      # mettersi al riparo
 const RIPRENDI := 40    # unità soppressa che si riprende
@@ -40,6 +43,17 @@ static func prepara() -> void:
 	if not D.is_empty():
 		return
 	D = interi(JSON.parse_string(FileAccess.get_file_as_string("res://dati/dati.json")))
+	# Undaunted 2200: Callisto (dati/callisto.json, costruito da tools/costruisci_callisto.py): i tipi vanno in coda,
+	# così le carte delle partite salvate dei giochi precedenti non cambiano numero
+	var cal = JSON.parse_string(FileAccess.get_file_as_string("res://dati/callisto.json")) if FileAccess.file_exists("res://dati/callisto.json") else null
+	if cal is Dictionary:
+		cal = interi(cal)
+		for k in cal["tipi"]:
+			D["tipi"][k] = cal["tipi"][k]
+		for k in cal["pedine"]:
+			D["pedine"][k] = cal["pedine"][k]
+		D["str_cal"] = cal["strutture"]
+		D["scenari"].append_array(cal["scenari"])
 	for k in D["tipi"]:
 		TI[k] = TL.size()
 		TL.append(k)
@@ -83,6 +97,27 @@ func carica_scenario(id: String) -> void:
 	var n: int = sc["tessere"].size()
 	adj = []
 	dist = []
+	if sc["gioco"] == "callisto":
+		# tavola a spazi irregolari: i confini sono nei dati; la gittata non passa mai per le porte
+		var porta := {}
+		for q in sc["porte"]:
+			porta[mini(q[0], q[1]) * 1000 + maxi(q[0], q[1])] = true
+		for i in n:
+			adj.append(sc["tessere"][i]["adj"])
+		for i in n:
+			var d: Array = []
+			d.resize(n)
+			d.fill(99)
+			d[i] = 0
+			var coda: Array = [i]
+			while not coda.is_empty():
+				var q: int = coda.pop_front()
+				for j in adj[q]:
+					if d[j] == 99 and not porta.has(mini(q, j) * 1000 + maxi(q, j)):
+						d[j] = d[q] + 1
+						coda.append(j)
+			dist.append(d)
+		return
 	for i in n:
 		var a: Array = []
 		var ti = sc["tessere"][i]
@@ -142,6 +177,22 @@ func nuova(id: String, seme := -1, aiuto := []) -> void:
 	for q in sc["pedine"]:
 		S["u"][q[0]]["t"] = q[1]
 		S["u"][q[0]]["st"] = 1
+	if cal():
+		S["civ"] = []
+		for t in sc["tessere"]:
+			S["civ"].append(t.get("civ", ""))
+			if t.get("str", "") == "bunker":
+				S["ob"][S["civ"].size() - 1] += 1
+		S["porte"] = sc["porte"].duplicate(true)
+		for g in 2:
+			S["p"][g]["dist"] = {}
+			S["p"][g]["salvi"] = 0
+		# Callisto 6: i mech della LFA cominciano spenti (soppressi, non si rinforzano)
+		if regola("mech_spenti"):
+			for q in sc["pedine"]:
+				if D["pedine"][q[0]].get("arm", 0) == 1 and q[0].begins_with("lf"):
+					S["u"][q[0]]["s"] = 1
+					S["u"][q[0]]["spento"] = 1
 	for v in sc["veicoli"]:
 		S["v"][v["id"]] = {"g": v["g"], "t": v["t"], "d": v["danni"], "st": 1, "ob": v["ob"]}
 		for i in 3:
@@ -234,6 +285,33 @@ func _mescola(a: Array) -> void:
 func africa() -> bool:
 	return sc["gioco"] == "africa"
 
+## Undaunted 2200: Callisto
+func cal() -> bool:
+	return sc["gioco"] == "callisto"
+
+## pedina corazzata (mezzo o mech di Callisto)
+static func corazzata(b: String) -> bool:
+	return D["pedine"].has(b) and D["pedine"][b].get("arm", 0) == 1
+
+## tipi di carta di un'unità (i mech di Callisto ne hanno tre: navigatore, artigliere, comandante)
+static var _tipi_ped := {}
+static func tipi_unita(b: String) -> Array:
+	if not _tipi_ped.has(b):
+		var l: Array = []
+		for i in TL.size():
+			if D["tipi"][TL[i]]["ped"] == b:
+				l.append(i)
+		_tipi_ped[b] = l
+	return _tipi_ped[b]
+
+func porta_chiusa(a: int, b: int) -> bool:
+	if not cal():
+		return false
+	for q in S["porte"]:
+		if (q[0] == a and q[1] == b) or (q[0] == b and q[1] == a):
+			return true
+	return false
+
 func regola(k: String) -> bool:
 	return sc["regole"].has(k)
 
@@ -243,10 +321,14 @@ func _e(d: Dictionary) -> void:
 		ev.append(d)
 func _dico(g: int, testo: String) -> void:
 	if not muto:
+		if cal():
+			testo = testo.replace("Nebbia di Guerra", "Interferenza").replace("Nebbie di Guerra", "Interferenze")
 		ev.append({"e": "testo", "g": g, "s": testo})
 func faz(g: int) -> String:
 	return NOMI_FAZ[sc["faz"][g]]
 func nome_tessera(t: int) -> String:
+	if cal():
+		return str(t + 1)
 	return (sc["tessere"][t]["id"] as String).substr(1)
 
 # ============================================================================ round e turni
@@ -365,6 +447,14 @@ func pos(b: String) -> int:
 	return u["t"] if u["st"] == 1 else -1
 
 func ingresso(b: String) -> int:
+	if cal():
+		# Callisto: lo spazio col simbolo della forza dell'unità
+		var fo: int = sc["forza"].get(b, 1)
+		for t in sc["tessere"].size():
+			var sp = sc["tessere"][t].get("spawn", [])
+			if not sp.is_empty() and sp[0] == b.left(2) and sp[1].has(fo):
+				return t
+		return -1
 	var f := b.left(2)
 	var u := b.substr(3)
 	var sq: String = D["pedine"][b]["sq"]
@@ -407,7 +497,7 @@ func punti(g: int) -> int:
 	for t in S["ct"].size():
 		if S["ct"][t][g] == 2:
 			n += S["ob"][t]
-			if g == 1 and S["str"][t] != "":
+			if g == 1 and S["str"][t] != "" and not cal():
 				n += D["strutture"][S["str"][t]][1]
 	return n
 
@@ -417,8 +507,8 @@ func dettaglio_punti() -> Array:
 	for t in S["ct"].size():
 		var chi := 0 if S["ct"][t][0] == 2 else (1 if S["ct"][t][1] == 2 else -1)
 		if S["ob"][t] > 0:
-			r.append(["Tessera %s" % nome_tessera(t), S["ob"][t], chi])
-		if S["str"][t] != "":
+			r.append(["%s %s" % ["Spazio" if cal() else "Tessera", nome_tessera(t)], S["ob"][t], chi])
+		if S["str"][t] != "" and not cal():
 			var v: int = D["strutture"][S["str"][t]][1]
 			if v > 0:
 				# le strutture valgono per l'Italia se controlla la tessera, per gli LRDG solo quando le distruggono
@@ -430,6 +520,12 @@ func dettaglio_punti() -> Array:
 
 ## avanzamento verso l'obiettivo: [«3/5», «punti»]
 func stato_obiettivo(g: int) -> Array:
+	if cal():
+		var r: Array = []
+		var ob: Dictionary = sc["ob"][g]
+		for o in (ob["l"] if ob["t"] == "una" else [ob]):
+			r.append(_stato_cal(g, o))
+		return [" · ".join(r.map(func(q): return q[0])), " o ".join(r.map(func(q): return q[1]))]
 	var l := _obiettivi(g)
 	var o: Dictionary = l[0]
 	for q in l:
@@ -480,12 +576,38 @@ func stato_obiettivo(g: int) -> Array:
 			return ["%d/%d" % [fatti, tot], "veicoli fermati"]
 	return ["", ""]
 
+func _stato_cal(g: int, o: Dictionary) -> Array:
+	var neut: Array = S["p"][g]["neut"]
+	match o["t"]:
+		"punti":
+			return ["%d/%d" % [punti(g), o["n"]], "punti"]
+		"neutralizza":
+			if o.has("mech"):
+				return ["%d/%d" % [neut.filter(func(b): return corazzata(b)).size(), o["n"]], "mech neutralizzati"]
+			return ["%d/%d" % [neut.size(), o["n"]], "neutralizzati"]
+		"fuga":
+			return ["%d/%d" % [S["p"][g]["fuggite"].size(), o["n"]], "mech in salvo"]
+		"civili":
+			return ["%d/%d" % [S["p"][g]["salvi"], o["n"]], "civili in salvo"]
+		"distruggi":
+			return ["%d/%d" % [S["p"][g]["dist"].get(o["s"], 0), o["n"]], {"edificio": "edifici", "capsula": "capsule"}.get(o["s"], "strutture") + " distrutt" + ("i" if o["s"] == "edificio" else "e")]
+		"pv":
+			return ["%d/%d" % [neut.size() + punti(g), o["n"]], "punti vittoria"]
+		"prigioniero":
+			return ["%d/1" % (1 if raggiunto(g, o) else 0), "prigioniero in salvo"]
+	return ["", ""]
+
 func collina(t: int) -> bool:
 	return D["tessere"][sc["tessere"][t]["id"]][0] == 9
 func accidentata(t: int) -> bool:
 	return D["tessere"][sc["tessere"][t]["id"]][1] == 1
 ## copertura della tessera contro un attacco che parte da una certa tessera (-1 = dall'alto)
 func copertura(t: int, da: int, dall_alto := false) -> int:
+	if cal():
+		var k: int = sc["tessere"][t].get("cov", 0)
+		if S["str"][t] != "":
+			k += D["str_cal"][S["str"][t]][1]
+		return k
 	var c: int = D["tessere"][sc["tessere"][t]["id"]][0]
 	if c == 9:
 		return 1 if dall_alto or (da >= 0 and collina(da)) else 3
@@ -493,6 +615,12 @@ func copertura(t: int, da: int, dall_alto := false) -> int:
 
 ## valore da raggiungere col dado
 func serve(az: String, da: int, b: String) -> int:
+	if cal():
+		var t := pos(b)
+		var v: int = D["pedine"][b]["dif"] + copertura(t, da) + dist[da][t]
+		if not corazzata(b):
+			v += scudo(t, S["u"][b]["g"])
+		return v
 	if az == "demolisci":
 		return D["strutture"][S["str"][da]][0] if b == "str" else D["veicoli"][b]["cor"]
 	var vei := b.begins_with("v_")
@@ -504,6 +632,23 @@ func serve(az: String, da: int, b: String) -> int:
 		"bomba":
 			return base + copertura(t, -1)
 	return base + copertura(t, da) + dist[da][t]
+
+## Callisto: dado da 8, 10 o 12 facce secondo l'altezza di chi spara e del bersaglio; nessuna faccia vince sempre
+func facce(da: int, t: int) -> int:
+	var a: int = sc["tessere"][da].get("el", 0)
+	var b: int = sc["tessere"][t].get("el", 0)
+	return 12 if a > b else (8 if a < b else 10)
+static func prob_f(dadi: int, valore: int, f: int) -> float:
+	var p := clampf(float(f - valore + 1) / f, 0.0, 1.0)
+	return 1.0 - pow(1.0 - p, dadi)
+## bonus di difesa dato al personale amico da un mezzo o mech pronto nello stesso spazio (Callisto)
+func scudo(t: int, g: int) -> int:
+	var k := 0
+	for q in S["u"]:
+		var u: Dictionary = S["u"][q]
+		if u["g"] == g and u["st"] == 1 and u["t"] == t and u["s"] == 0 and corazzata(q):
+			k = maxi(k, D["pedine"][q].get("bonus", 0))
+	return k
 
 static func probabilita(dadi: int, valore: int) -> float:
 	var p := clampf((11 - valore) / 10.0, 0.1, 1.0)
@@ -517,8 +662,15 @@ func dadi(az: String, x: int, b: String, da: int, bersaglio: String) -> int:
 ## carte che restano a un'unità (senza la riserva)
 func vita(b: String) -> int:
 	var n := 0
-	var k: int = TI[b]
 	var p: Dictionary = S["p"][S["u"][b]["g"]]
+	if cal():
+		var ks := tipi_unita(b)
+		for z in ["mano", "scarti", "mazzo", "gioco"]:
+			for c in p[z]:
+				if ks.has(c >> 4):
+					n += 1
+		return n
+	var k: int = TI[b]
 	for z in ["mano", "scarti", "mazzo", "gioco"]:
 		for c in p[z]:
 			if c >> 4 == k:
@@ -539,6 +691,10 @@ func azioni_carta(k: String) -> Array:
 
 func azione(c: int, i: int) -> Dictionary:
 	var k := chiave(c)
+	if i >= TRASP and i < TRASP + 10:
+		return azioni_carta(k)[i - TRASP] if i - TRASP < azioni_carta(k).size() else {}
+	if i == EQUIP:
+		return az_equip(tipo_di(c)["ped"])
 	if i < VEIC:
 		return azioni_carta(k)[i] if i < azioni_carta(k).size() else {}
 	if i < SCAMBIA:
@@ -654,7 +810,27 @@ func opzioni_carta(g: int, c: int) -> Array:
 	var t := tipo_di(c)
 	var b: String = t["ped"]
 	if soppressa(c):
-		r.append({"i": RIPRENDI, "a": "riprendi", "x": 0, "m": "no", "l": []})
+		# Callisto 6: un mech spento si riaccende solo se la LFA controlla il suo spazio
+		if not S["u"][b].get("spento", 0):
+			r.append({"i": RIPRENDI, "a": "riprendi", "x": 0, "m": "no", "l": []})
+	elif cal():
+		var az := azioni_carta(chiave(c))
+		for i in az.size():
+			var o := _opzione(g, c, i, az[i], b)
+			if not o.is_empty():
+				r.append(o)
+			# mezzo che porta passeggeri
+			if b != "" and az[i]["a"] in ["muovi", "esplora"] and D["pedine"][b].get("tr", 0) > 0 and not passeggeri(b).is_empty() and not o.is_empty():
+				var o2 := o.duplicate()
+				o2["i"] = TRASP + i
+				o2["con"] = passeggeri(b)
+				r.append(o2)
+		var e := az_equip(b)
+		if not e.is_empty():
+			var o := _opzione(g, c, EQUIP, e, b)
+			if not o.is_empty():
+				o["eq"] = sc["tessere"][pos(b)]["equip"]
+				r.append(o)
 	else:
 		var az := azioni_carta(chiave(c))
 		for i in az.size():
@@ -685,6 +861,78 @@ func _opzione(g: int, c: int, i: int, az: Dictionary, b: String) -> Dictionary:
 			return {}
 	var schiera := b != "" and pos(b) < 0
 	var p: Dictionary = S["p"][g]
+	if cal():
+		match a:
+			"attacca", "sopprimi", "impulso":
+				if az.get("area", 0) == 1:
+					o["m"] = "tessera"
+					for t in adj.size():
+						if (not az.has("r") or dist[da][t] <= az["r"]) and dist[da][t] < 99 and not _bersagli_area(g, az, da, t).is_empty():
+							o["l"].append(t)
+				else:
+					o["m"] = "bersaglio"
+					o["l"] = _bersagli_cal(g, a, az, da)
+				if az.has("r"):
+					o["r"] = az["r"]
+				return {} if o["l"].is_empty() else o
+			"controlla":
+				if not puo_controllare(g, da):
+					return {}
+				o["l"] = [da]
+				return o
+			"dirigi":
+				o["m"] = "dirigi"
+				for q in S["u"]:
+					var u: Dictionary = S["u"][q]
+					if u["g"] == g and u["st"] == 1 and u["s"] == 0 and not corazzata(q) and (not az.has("sq") or _sq_ok(az["sq"], u_sq(q))):
+						for w in percorsi(q, u["t"], x, "muovi"):
+							o["l"].append({"b": q, "p": w})
+				return {} if o["l"].is_empty() else o
+			"traccia":
+				o["m"] = "traccia"
+				var base: Array = []
+				for q in S["u"]:
+					var u: Dictionary = S["u"][q]
+					if u["g"] == g and u["st"] == 1 and (not az.has("sq") or _sq_ok(az["sq"], u_sq(q))):
+						base.append(u["t"])
+				if base.is_empty():
+					return {}
+				o["da"] = base
+				for t in adj.size():
+					for q in base:
+						if dist_mossa(q, t) <= x:
+							o["l"].append(t)
+							break
+				if not o["l"].any(func(t): return S["ct"][t][g] == 0):
+					return {}
+				return o
+			"porte":
+				o["m"] = "porta"
+				for j in S["porte"].size():
+					o["l"].append(j)
+				return {} if o["l"].is_empty() else o
+			"rinforza":
+				o["m"] = "riserva"
+				var visti := {}
+				for k in p["riserva"]:
+					var kk := chiave(k)
+					if kk.ends_with("_ne") or visti.has(kk):
+						continue
+					if az.has("sq") and not _sq_ok(az["sq"], squadra(kk)):
+						continue
+					var pd: String = D["tipi"][kk]["ped"]
+					if pd != "" and S["u"][pd].get("spento", 0):
+						continue
+					visti[kk] = true
+					o["l"].append(kk)
+				return {} if o["l"].is_empty() else o
+			"ispira":
+				o["m"] = "gioco"
+				for k in p["gioco"]:
+					if k == c or (az.has("sq") and not _sq_ok(az["sq"], squadra(chiave(k)))):
+						continue
+					o["l"].append(k)
+				return {} if o["l"].is_empty() else o
 	match a:
 		"muovi", "infiltra", "esplora":
 			if S["u"][b]["v"] != "":
@@ -799,7 +1047,100 @@ func _opzione(g: int, c: int, i: int, az: Dictionary, b: String) -> Dictionary:
 			o["da"] = da
 	return {} if o["l"].is_empty() else o
 
+# ============================================================================ Callisto: aiuti
+func _sq_ok(sq, s: String) -> bool:
+	return sq.has(s) if sq is Array else sq == s
+func u_sq(b: String) -> String:
+	return D["pedine"][b]["sq"]
+## passi necessari per andare da a a b (senza porte chiuse); 99 se non si arriva
+func dist_mossa(a: int, b: int) -> int:
+	if a == b:
+		return 0
+	var d := {a: 0}
+	var coda: Array = [a]
+	while not coda.is_empty():
+		var q: int = coda.pop_front()
+		for j in adj[q]:
+			if not d.has(j) and not porta_chiusa(q, j):
+				d[j] = d[q] + 1
+				if j == b:
+					return d[j]
+				coda.append(j)
+	return 99
+## personale amico, pronto, nello stesso spazio di un mezzo che può portarlo
+func passeggeri(v: String) -> Array:
+	var u: Dictionary = S["u"][v]
+	if u["st"] != 1:
+		return []
+	var r: Array = []
+	for q in S["u"]:
+		var w: Dictionary = S["u"][q]
+		if q != v and w["g"] == u["g"] and w["st"] == 1 and w["t"] == u["t"] and w["s"] == 0 and not corazzata(q):
+			r.append(q)
+	return r.slice(0, D["pedine"][v].get("tr", 0))
+## azione dell'equipaggiamento dello spazio, se l'unità può usarla (personale, spazio controllato)
+func az_equip(b: String) -> Dictionary:
+	if not cal() or b == "" or corazzata(b) or S["u"][b]["st"] != 1:
+		return {}
+	var t: int = S["u"][b]["t"]
+	var e: String = sc["tessere"][t].get("equip", "")
+	if e == "" or S["ct"][t][S["u"][b]["g"]] != 2:
+		return {}
+	match e:
+		"laser":
+			return {"a": "attacca", "x": 2, "xv": 2 if sc["n"] == "7" else 0, "r": 2}
+		"radio":
+			return {"a": "dirigi", "x": 1}
+		"porte":
+			return {"a": "porte", "x": 1}
+	return {}
+## una struttura si può prendere di mira? (solo chi ha interesse a distruggerla)
+func str_bersagliabile(g: int, t: int) -> bool:
+	match S["str"][t]:
+		"edificio", "capsula":
+			return g == 1
+		"comms":
+			return g == (0 if sc["tessere"][t].get("area", 0) == 1 else 1)
+	return S["str"][t] != ""
+func _bersagli_cal(g: int, a: String, az: Dictionary, da: int) -> Array:
+	var r: Array = []
+	for q in S["u"]:
+		var u: Dictionary = S["u"][q]
+		if u["g"] == g or u["st"] != 1 or dist[da][u["t"]] >= 99:
+			continue
+		if az.has("r") and dist[da][u["t"]] > az["r"]:
+			continue
+		var n: int = az.get("xv", 0) if corazzata(q) else az["x"]
+		if n <= 0 or (a == "sopprimi" and u["s"] == 1):
+			continue
+		var sv := serve(a, da, q)
+		var f := facce(da, u["t"])
+		r.append({"b": q, "o": "", "s": sv, "d": n, "f": f, "p": prob_f(n, sv, f)})
+	if a == "attacca" and az.get("xv", 0) > 0:
+		for t in adj.size():
+			if S["str"][t] == "" or dist[da][t] >= 99 or (az.has("r") and dist[da][t] > az["r"]) or not str_bersagliabile(g, t):
+				continue
+			var sv: int = D["str_cal"][S["str"][t]][0] + dist[da][t]
+			var f := facce(da, t)
+			r.append({"b": "str", "o": str(t), "s": sv, "d": az["xv"], "f": f, "p": prob_f(az["xv"], sv, f)})
+		for i in S["porte"].size():
+			if S["porte"][i][0] == da or S["porte"][i][1] == da:
+				var sv: int = D["str_cal"]["porta"][0]
+				r.append({"b": "porta", "o": str(i), "s": sv, "d": az["xv"], "f": 10, "p": prob_f(az["xv"], sv, 10)})
+	return r
+func _bersagli_area(g: int, az: Dictionary, da: int, t: int) -> Array:
+	var r: Array = []
+	for q in S["u"]:
+		var u: Dictionary = S["u"][q]
+		if u["g"] != g and u["st"] == 1 and u["t"] == t:
+			var n: int = az.get("xv", 0) if corazzata(q) else az["x"]
+			if n > 0:
+				r.append(q)
+	return r
+
 func puo_controllare(g: int, t: int) -> bool:
+	if cal():
+		return S["ct"][t][g] != 2 and not (S["ct"][t][1 - g] == 2 and not nemici_in(g, t).is_empty())
 	if g == 1 and regola("it_no_controllo"):
 		return false
 	if S["ct"][t][g] == 0:
@@ -872,6 +1213,12 @@ func bersagli(g: int, a: String, az: Dictionary, b: String, da: int) -> Array:
 
 # ============================================================================ movimento
 func _passo_lecito(b: String, da: int, a: int, modo: String, g: int) -> bool:
+	if cal():
+		if porta_chiusa(da, a):
+			return false
+		if corazzata(b) and (sc["tessere"][a].get("imp", 0) == 1 or S["str"][a] == "trappola"):
+			return false
+		return modo == "esplora" or S["ct"][a][g] > 0
 	if b.begins_with("v_"):
 		if accidentata(a) or S["ct"][a][g] == 0:
 			return false
@@ -883,6 +1230,8 @@ func bloccato(v: String, t: int) -> bool:
 	return S["str"][t].begins_with("blocco") and S["v"][v]["g"] == 0
 
 func puo_fuggire(b: String, t: int, g: int) -> bool:
+	if cal():
+		return sc["tessere"][t].get("uscita", 0) == 1 and corazzata(b) and g == 1 and regola("mech_spenti")
 	if not sc["tessere"][t].has("fuga"):
 		return false
 	var vei := b.begins_with("v_")
@@ -980,7 +1329,7 @@ func _esplora(g: int, t: int) -> bool:
 	_nebbia(g, 1)
 	return true
 
-func _muovi(b: String, via: Array, modo: String) -> void:
+func _muovi(b: String, via: Array, modo: String, con: Array = []) -> void:
 	var vei := b.begins_with("v_")
 	var o: Dictionary = S["v"][b] if vei else S["u"][b]
 	var g: int = o["g"]
@@ -996,6 +1345,15 @@ func _muovi(b: String, via: Array, modo: String) -> void:
 			for q in a_bordo(b):
 				S["u"][q]["t"] = t
 		_e({"e": "muovi", "b": b, "da": qui, "a": t})
+		if cal():
+			for q in con:
+				S["u"][q]["t"] = t
+				_e({"e": "muovi", "b": q, "da": qui, "a": t})
+			# Callisto 5: un'unità dei Breakers che lascia lo spazio del prigioniero lo porta con sé
+			if regola("prigioniero") and g == 0 and not corazzata(b) and S["civ"][qui] == "prigioniero":
+				S["civ"][qui] = ""
+				S["civ"][t] = "prigioniero"
+				_e({"e": "civile", "t": t, "da": qui})
 		if modo == "esplora":
 			_esplora(g, t)
 		# mine: scattano in ordine, una alla volta
@@ -1027,8 +1385,8 @@ func _muovi(b: String, via: Array, modo: String) -> void:
 			_scopri(t)
 		if duna(t):
 			break
-	if not via.is_empty():
-		_dico(g, "%s: %s fino a %s." % [nome_pedina(b), {"muovi": "si muove", "esplora": "esplora", "infiltra": "si infiltra", "guida": "avanza"}.get(modo, "si muove"), nome_tessera(o["t"])])
+	if not via.is_empty() and o["st"] == 1:
+		_dico(g, "%s: %s fino a %s%s%s." % [nome_pedina(b), {"muovi": "si muove", "esplora": "esplora", "infiltra": "si infiltra", "guida": "avanza"}.get(modo, "si muove"), "lo spazio " if cal() else "", nome_tessera(o["t"]), (" con " + ", ".join(con.map(nome_pedina))) if not con.is_empty() else ""])
 
 ## il Guastatore nascosto si rivela se condivide la tessera con un nemico
 func _scopri(t: int) -> void:
@@ -1065,6 +1423,13 @@ func _fuga(b: String) -> void:
 		g = S["u"][b]["g"]
 	var p: Dictionary = S["p"][g]
 	_e({"e": "fuga", "b": b, "t": S["v"][b]["t"] if b.begins_with("v_") else S["u"][b]["t"]})
+	if cal():
+		p["fuggite"].append(b)
+		S["u"][b]["st"] = 3
+		S["u"][b]["t"] = -1
+		_togli_carte(g, b)
+		_dico(g, "%s lascia il campo: in salvo!" % nome_pedina(b))
+		return
 	for q in l:
 		p["fuggite"].append(q)
 		if not q.begins_with("v_"):
@@ -1077,29 +1442,34 @@ func _fuga(b: String) -> void:
 	_dico(g, "%s in salvo!" % ", ".join(l.map(nome_pedina)))
 
 func _togli_carte(g: int, b: String) -> void:
-	var k: int = TI[b]
+	var ks: Array = tipi_unita(b) if cal() else [TI[b]]
 	var p: Dictionary = S["p"][g]
 	for z in ["mano", "scarti", "mazzo", "gioco", "riserva"]:
-		p[z] = p[z].filter(func(c): return c >> 4 != k)
-	if not S["att"].is_empty() and S["att"]["c"] >> 4 == k:
+		p[z] = p[z].filter(func(c): return not ks.has(c >> 4))
+	if not S["att"].is_empty() and ks.has(S["att"]["c"] >> 4):
 		S["att"] = {}
 
 # ============================================================================ combattimento
+var _facce := 10
 func _tira(az: String, n: int, valore: int, chi: String, b: String, t: int) -> bool:
 	if forza >= 0:
 		return forza == 1
 	var l: Array = []
 	var ok := false
+	var f := _facce if cal() else 10
 	for i in n:
-		var d: int = fissi.pop_front() if not fissi.is_empty() else rng.randi_range(1, 10)
-		l.append(d % 10)
-		if d == 10 or d >= valore:
+		var d: int = fissi.pop_front() if not fissi.is_empty() else rng.randi_range(1, f)
+		l.append(d if cal() else d % 10)
+		if (d == 10 and not cal()) or d >= valore:
 			ok = true
-	_e({"e": "dadi", "az": az, "d": l, "s": valore, "ok": ok, "chi": chi, "b": b, "t": t, "g": S["turno"]})
+	_e({"e": "dadi", "az": az, "d": l, "s": valore, "ok": ok, "chi": chi, "b": b, "t": t, "g": S["turno"], "f": f})
 	return ok
 
 ## un'unità subisce una perdita: si toglie una sua carta, o la pedina se non ne ha più
 func _ferisci(b: String) -> void:
+	if cal():
+		_ferisci_cal(b)
+		return
 	var u: Dictionary = S["u"][b]
 	var g: int = u["g"]
 	var p: Dictionary = S["p"][g]
@@ -1137,6 +1507,116 @@ func _ferisci(b: String) -> void:
 		_dico(g, "%s: unità annientata, la pedina lascia il campo." % nome_pedina(b))
 	if S["nasc"] == b:
 		S["nasc"] = ""
+
+## Callisto: la carta si toglie dalla mano, poi dal mazzo, poi dagli scarti; senza carte l'unità è neutralizzata
+func _ferisci_cal(b: String) -> void:
+	var u: Dictionary = S["u"][b]
+	var g: int = u["g"]
+	var p: Dictionary = S["p"][g]
+	var ks := tipi_unita(b)
+	# di un mech si perde prima il navigatore, poi l'artigliere, il comandante per ultimo
+	var ordine := ks.duplicate()
+	ordine.sort_custom(func(x, y): return "nac".find(TL[x].substr(3, 1)) < "nac".find(TL[y].substr(3, 1)))
+	p["perdite"] += 1
+	for z in ["mano", "mazzo", "scarti"]:
+		for k in ordine:
+			for c in p[z]:
+				if c >> 4 == k:
+					p[z].erase(c)
+					p["elim"].append(c)
+					if z == "mazzo":
+						_mescola(p["mazzo"])
+					_e({"e": "ferita", "b": b, "c": c, "t": u["t"], "z": z})
+					_dico(g, "%s: perde %s (%s)." % [nome_pedina(b), nome_soldato(c), {"mano": "dalla mano", "scarti": "dagli scarti", "mazzo": "dal mazzo"}[z]])
+					return
+	p["perdite"] -= 1
+	_e({"e": "eliminata", "b": b, "t": u["t"]})
+	u["st"] = 2
+	u["s"] = 0
+	u["t"] = -1
+	p["perdite"] += 1
+	S["p"][1 - g]["neut"].append(b)
+	_togli_carte(g, b)
+	_dico(g, "%s è neutralizzato!" % nome_pedina(b))
+
+## Callisto: attacco contro un'unità, una struttura o una porta
+func _attacco_cal(g: int, a: String, az: Dictionary, b: String, da: int, q: String, o: String) -> void:
+	var nome_a: String = nome_pedina(b) if b != "" else NOMI_AZ[a]
+	if q == "str" or q == "porta":
+		var t := int(o) if q == "str" else da
+		var sv: int = (D["str_cal"][S["str"][t]][0] + dist[da][t]) if q == "str" else D["str_cal"]["porta"][0]
+		_facce = facce(da, t) if q == "str" else 10
+		var ok := _tira(a, az.get("xv", 0), sv, b, q, t)
+		var nome: String = NOMI_STR_C.get(S["str"][t], "Struttura") if q == "str" else "Porta"
+		_dico(g, "%s contro %s: d%d, servono %d o più, %s." % [nome_a, nome.to_lower(), _facce, sv, "colpito" if ok else "mancato"])
+		if ok:
+			if q == "porta":
+				var pp: Array = S["porte"][int(o)]
+				S["porte"].remove_at(int(o))
+				_e({"e": "porta", "t": pp[0], "u": pp[1]})
+				_dico(g, "La porta è abbattuta.")
+			else:
+				_distruggi(g, t)
+		return
+	var t := pos(q)
+	var n: int = az.get("xv", 0) if corazzata(q) else az["x"]
+	var sv := serve(a, da, q)
+	_facce = facce(da, t)
+	var ok := _tira(a, n, sv, b, q, t)
+	_dico(g, "%s, %s contro %s: d%d, servono %d o più, %s." % [nome_a, (NOMI_AZ[a] as String).to_lower(), nome_pedina(q), _facce, sv, "colpito" if ok else "mancato"])
+	if not ok:
+		return
+	if a == "sopprimi":
+		S["u"][q]["s"] = 1
+		_e({"e": "soppressa", "b": q, "t": t})
+		return
+	_ferisci(q)
+	if a == "impulso" and S["u"][q]["st"] == 1:
+		_spingi(g, q)
+
+## Impulso: il bersaglio viene spinto in uno spazio vicino esplorato o controllato dal suo esercito
+func _spingi(g: int, q: String) -> void:
+	var u: Dictionary = S["u"][q]
+	var da: int = u["t"]
+	var meglio := -1
+	var mv := 999.0
+	for t in adj[da]:
+		if porta_chiusa(da, t) or S["ct"][t][u["g"]] == 0:
+			continue
+		if corazzata(q) and (sc["tessere"][t].get("imp", 0) == 1 or S["str"][t] == "trappola"):
+			continue
+		var v: float = copertura(t, -1) * 3 + sc["tessere"][t].get("el", 0) * 2 - S["ob"][t] + rng.randf() * 0.5
+		if v < mv:
+			mv = v
+			meglio = t
+	if meglio < 0:
+		return
+	u["t"] = meglio
+	if u["s"] == 1:
+		u["s"] = 0
+	_e({"e": "muovi", "b": q, "da": da, "a": meglio})
+	_dico(g, "L'impulso scaraventa %s nello spazio %s." % [nome_pedina(q), nome_tessera(meglio)])
+
+func _distruggi(g: int, t: int) -> void:
+	var k: String = S["str"][t]
+	S["str"][t] = ""
+	S["p"][g]["dist"][k] = S["p"][g]["dist"].get(k, 0) + 1
+	if k == "bunker":
+		S["ob"][t] = maxi(0, S["ob"][t] - 1)
+	_e({"e": "demolita", "t": t, "g": g})
+	_dico(g, "%s distrutto!" % NOMI_STR_C.get(k, "Struttura"))
+	# Callisto 8: cadute le comunicazioni, le truppe dall'altra parte restano isolate
+	if k == "comms" and regola("comms"):
+		var area: int = sc["tessere"][t].get("area", 0)
+		var chi := 1 if area == 1 else 0
+		var n := 0
+		for q in S["u"]:
+			var u: Dictionary = S["u"][q]
+			if u["g"] == chi and u["st"] == 1 and sc["tessere"][u["t"]].get("area", 0) != area and u["s"] == 0:
+				u["s"] = 1
+				n += 1
+				_e({"e": "soppressa", "b": q, "t": u["t"]})
+		_dico(g, "Comunicazioni interrotte: %d unità %s soppresse." % [n, faz(chi)])
 
 func _colpisci_veicolo(v: String, o: String, att: int) -> void:
 	var vv: Dictionary = S["v"][v]
@@ -1449,6 +1929,19 @@ func _scelta_lecita(_g: int, o: Dictionary, x) -> bool:
 			return x.all(func(k): return o["l"].has(k)) and x.size() == _unici(x)
 		"mina":
 			return x is Array and x.size() == 2 and o["l"].has(interi(x))
+		"porta":
+			return o["l"].has(int(x))
+		"traccia":
+			if not x is Array or x.is_empty() or x.size() > o["x"]:
+				return false
+			interi(x)
+			if x.size() != _unici(x) or not x.all(func(k): return o["l"].has(k)):
+				return false
+			# spazi uniti fra loro, almeno uno vicino a un'unità della squadra
+			for i in range(1, x.size()):
+				if not x.slice(0, i).any(func(k): return adj[k].has(x[i])):
+					return false
+			return x.any(func(k): return o["da"].any(func(q): return q == k or adj[q].has(k)))
 	return false
 
 func _unici(a: Array) -> int:
@@ -1461,6 +1954,56 @@ func _risolvi(g: int, c: int, o: Dictionary, x, b: String, da: int) -> void:
 	var p: Dictionary = S["p"][g]
 	var a: String = o["a"]
 	var n: int = o["x"]
+	if cal():
+		var az := azione(c, o["i"])
+		match a:
+			"attacca", "sopprimi", "impulso":
+				if az.get("area", 0) == 1:
+					var t := int(x)
+					_e({"e": "bomba", "t": t})
+					for q in _bersagli_area(g, az, da, t):
+						if S["u"][q]["st"] == 1 and S["u"][q]["t"] == t:
+							_attacco_cal(g, a, az, b, da, q, "")
+				else:
+					_attacco_cal(g, a, az, b, da, x["b"], x.get("o", ""))
+				return
+			"muovi", "esplora":
+				var con: Array = passeggeri(b) if o["i"] >= TRASP else []
+				_muovi(b, x, a, con)
+				return
+			"traccia":
+				for t in x:
+					_esplora(g, t)
+				_dico(g, "Traccia: %s." % ", ".join(x.map(func(t): return "spazio " + nome_tessera(t))))
+				return
+			"porte":
+				var pp: Array = S["porte"][int(x)]
+				S["porte"].remove_at(int(x))
+				_e({"e": "porta", "t": pp[0], "u": pp[1]})
+				_dico(g, "Porta aperta fra gli spazi %s e %s." % [nome_tessera(pp[0]), nome_tessera(pp[1])])
+				return
+			"controlla":
+				S["ct"][da][g] = 2
+				if S["ct"][da][1 - g] == 2:
+					S["ct"][da][1 - g] = 1
+				_e({"e": "controllo", "g": g, "t": da})
+				_dico(g, "%s prende il controllo dello spazio %s." % [faz(g), nome_tessera(da)])
+				# Callisto 3: i civili sono in salvo quando i Breakers controllano il loro spazio
+				if regola("civili") and g == 0 and S["civ"][da] == "civile":
+					S["civ"][da] = ""
+					p["salvi"] += 1
+					_e({"e": "civile", "t": -1, "da": da})
+					_dico(g, "Civili in salvo: %d." % p["salvi"])
+				# Callisto 6: la LFA riaccende i mech dello spazio che controlla
+				if g == 1:
+					for q in S["u"]:
+						var u: Dictionary = S["u"][q]
+						if u["st"] == 1 and u["t"] == da and u.get("spento", 0):
+							u.erase("spento")
+							u["s"] = 0
+							_e({"e": "ripresa", "b": q, "t": da})
+							_dico(g, "%s si riaccende!" % nome_pedina(q))
+				return
 	match a:
 		"muovi", "infiltra", "esplora":
 			_muovi(b, x, a)
@@ -1568,6 +2111,25 @@ func bloccata(g: int) -> bool:
 func raggiunto(g: int, o: Dictionary) -> bool:
 	var neut: Array = S["p"][g]["neut"]
 	var fug: Array = S["p"][g]["fuggite"]
+	if cal():
+		match o["t"]:
+			"una":
+				return o["l"].any(func(q): return raggiunto(g, q))
+			"neutralizza":
+				return (neut.filter(func(b): return corazzata(b)).size() if o.has("mech") else neut.size()) >= o["n"]
+			"fuga":
+				return fug.size() >= o["n"]
+			"civili":
+				return S["p"][g]["salvi"] >= o["n"]
+			"distruggi":
+				return S["p"][g]["dist"].get(o["s"], 0) >= o["n"]
+			"pv":
+				return neut.size() + punti(g) >= o["n"]
+			"prigioniero":
+				for t in adj.size():
+					if S["civ"][t] == "prigioniero" and S["str"][t] == "capsula":
+						return true
+				return false
 	match o["t"]:
 		"punti":
 			return punti(g) >= o["n"]
@@ -1614,6 +2176,8 @@ func _fucilieri_finiti(g: int) -> bool:
 
 ## l'obiettivo non si può più raggiungere («oltre ogni speranza»)
 func impossibile(g: int, o: Dictionary) -> bool:
+	if cal():
+		return false
 	var neut: Array = S["p"][g]["neut"]
 	match o["t"]:
 		"punti":
@@ -1710,7 +2274,7 @@ func controlla_fine() -> void:
 		if _obiettivi(g).all(func(o): return raggiunto(g, o)):
 			_vince(g, _motivo(g))
 			return
-	if not africa():
+	if not africa() and not cal():
 		if bloccata(0) and bloccata(1):
 			_ai_punti("Entrambi i plotoni sono bloccati.")
 			return
@@ -1733,6 +2297,11 @@ func controlla_fine() -> void:
 			return
 
 func _motivo(g: int) -> String:
+	if cal():
+		var ob: Dictionary = sc["ob"][g]
+		for o in (ob["l"] if ob["t"] == "una" else [ob]):
+			if raggiunto(g, o):
+				return _testo_ob(g, o).replace("Controlla", "Controllati").replace("Neutralizza", "Neutralizzati") + "."
 	match _obiettivi(g)[0]["t"]:
 		"punti":
 			return "Obiettivi conquistati: %d punti." % punti(g)
@@ -1750,6 +2319,24 @@ func testo_obiettivo(g: int) -> String:
 	return " e ".join(r)
 
 func _testo_ob(g: int, o: Dictionary) -> String:
+	if cal():
+		match o["t"]:
+			"una":
+				return " oppure ".join(o["l"].map(func(q): return _testo_ob(g, q)))
+			"punti":
+				return "Controlla %d punti obiettivo" % o["n"]
+			"neutralizza":
+				return "Neutralizza %d %s %s" % [o["n"], "mech" if o.has("mech") else "unità", faz(1 - g)]
+			"fuga":
+				return "Fai fuggire %d mech" % o["n"]
+			"civili":
+				return "Metti in salvo %d civili" % o["n"]
+			"distruggi":
+				return "Distruggi %d %s" % [o["n"], {"edificio": "edifici", "capsula": "capsule di salvataggio"}.get(o["s"], "strutture")]
+			"pv":
+				return "Ottieni %d punti vittoria (unità nemiche neutralizzate e punti obiettivo controllati)" % o["n"]
+			"prigioniero":
+				return "Porta il prigioniero in uno spazio con una capsula di salvataggio intatta"
 	var elenco := func(l: Array, e: String) -> String:
 		var n: Array = l.map(nome_pedina)
 		return n[0] if n.size() == 1 else ", ".join(n.slice(0, -1)) + " " + e + " " + n[-1]
