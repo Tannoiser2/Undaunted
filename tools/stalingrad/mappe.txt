@@ -714,3 +714,15 @@ T 605-A 4 5
 T 606-A 5 5 o=1 a=NR
 T 607-A 6 5 o=2 a=NR cp
 T 608-A 7 5 a=NR tz
+#500G AGGIRAMENTO TEDESCO (entry 500 del libro tedesco, per #091; coordinate di #091)
+T 506-A -1.5 3 sg g=FuB,EsB
+T 507-A -0.5 3 sg
+T 606-A -2 4 o=2 sg
+T 607-A -1 4 o=2
+T 608-A 0 4 o=1
+#500S AGGIRAMENTO SOVIETICO (entry 500 del libro sovietico, per #092; coordinate di #092)
+T 506-A -1.5 3 ss s=FuB,EsB
+T 507-A -0.5 3 ss
+T 606-A -2 4 o=2 ss
+T 607-A -1 4 o=2
+T 608-A 0 4 o=1
