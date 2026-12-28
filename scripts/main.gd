@@ -434,7 +434,7 @@ func _fai_ia(nuova: bool) -> void:
 		else:
 			ia.append(IA.new(mini(livello, 2)))
 	if nuova:
-		m.S["solo"] = so
+		m.prepara_solo(so)
 
 func _avvia_tavolo() -> void:
 	tabella = []
@@ -2109,25 +2109,32 @@ func _p_bot(chiudi: Callable) -> void:
 			or m.S["p"][g]["mazzo"].any(func(c): return c >= 0 and M.chiave(c).substr(3, 2) == k) or m.S["p"][g]["scarti"].any(func(c): return M.chiave(c).substr(3, 2) == k)
 		if ha and not Bot.scheda(k, Bot.numero(m.sc), fa).is_empty():
 			tipi.append(k)
+	tipi.append("peric")
 	if not tipi.has(bot_scelta):
 		bot_scelta = tipi[0]
+	var titolo := func(k: String) -> String: return "Nemici pericolosi" if k == "peric" else Bot.NOMI[k]
 	# a sinistra i soldati, a destra la scheda di quello scelto
 	var alto := H - 32 - 62 - 66
 	var bh := minf(60, alto / tipi.size() - 6)
 	for i in tipi.size():
-		UI.bottone(n, Rect2(12, 62 + i * (bh + 6), 330, bh), Bot.NOMI[tipi[i]], func():
+		UI.bottone(n, Rect2(12, 62 + i * (bh + 6), 330, bh), titolo.call(tipi[i]), func():
 			bot_scelta = tipi[i]
 			sporco = true, "forte" if tipi[i] == bot_scelta else "", 23)
 	var s := Bot.scheda(bot_scelta, Bot.numero(m.sc), fa)
+	var elenco := bot_scelta == "peric"
+	if elenco:
+		s = {"n": "nostra" if m.dati_solo(g).is_empty() else "", "linee": []}
 	var cw := W - 32 - 366
 	var q := UI.pannello(n, Rect2(354, 62, cw, alto), Color(0.97, 0.95, 0.88), Color(0.16, 0.13, 0.09), 2, 12)
 	var testa := UI.pannello(q, Rect2(0, 0, cw, 46), UI.FAZ[fa], Color.TRANSPARENT, 0, 10)
-	UI.scritta(testa, Rect2(18, 0, cw - 200, 46), Bot.NOMI[bot_scelta], 30, Color(1, 0.98, 0.93), UI.stencil)
-	UI.scritta(testa, Rect2(cw - 200, 0, 184, 46), ("scheda " + s["n"]) if s["n"] != "nostra" else "scheda scritta da noi", 21, Color(1, 0.98, 0.93, 0.85), UI.macchina, HORIZONTAL_ALIGNMENT_RIGHT)
+	UI.scritta(testa, Rect2(18, 0, cw - 200, 46), titolo.call(bot_scelta), 30, Color(1, 0.98, 0.93), UI.stencil)
+	UI.scritta(testa, Rect2(cw - 200, 0, 184, 46), "dal più al meno" if elenco else (("scheda " + s["n"]) if s["n"] != "nostra" else "scheda scritta da noi"), 21, Color(1, 0.98, 0.93, 0.85), UI.macchina, HORIZONTAL_ALIGNMENT_RIGHT)
 	var testi: Array = s["linee"].map(func(r):
 		var t := Bot.testo_riga(r)
 		var tutto: String = (t[0] + ": " if t[0] != "" else "") + t[1]
 		return tutto.left(1).to_upper() + tutto.substr(1))
+	if elenco:
+		testi = Bot.testo_pericolosi(m, g)
 	if s.has("come"):
 		testi.push_front("%s: vale la scheda del %s" % [Bot.testo_riga({"se": s["come"][0], "fa": "ripara"})[0], Bot.NOMI[s["come"][1]]])
 	var corpo := 25

@@ -554,9 +554,83 @@ func azioni_posto(b: String) -> Array:
 	var dv: Dictionary = D["veicoli"][u["v"]]
 	if S["v"][u["v"]]["d"] >= CRITICO:
 		return []
-	if dv.has("spec") and D["tipi"][b]["spec"] != dv["spec"][u["p"]]:
-		return []
-	return dv["posti"][u["p"]]
+	var r: Array = []
+	for p in posti_di(b):
+		if dv.has("spec") and D["tipi"][b]["spec"] != dv["spec"][p]:
+			continue
+		r = r + dv["posti"][p]
+	return r
+
+## i posti di cui una pedina può usare le azioni: di solito il suo. In certe missioni del solitario gli uomini
+## del BOT stanno «davanti» (primo posto e centro) o «dietro» (centro e ultimo posto).
+func posti_di(b: String) -> Array:
+	var u: Dictionary = S["u"][b]
+	var suo := [int(u["p"])]
+	if not solo(u["g"]):
+		return suo
+	var x: Dictionary = dati_solo(u["g"]).get("posti", {})
+	if x.is_empty() or not x["v"].has(u["v"]):
+		return suo
+	var l := a_bordo(u["v"])
+	match x["se"]:
+		"sempre":
+			if l.size() == 1:
+				return [0, 1] if suo[0] < 2 else [1, 2]
+		"guida":
+			if equipaggio(u["v"])[0] != "":
+				return suo
+			if l.size() == 1:
+				return [0, 1]
+	if l.size() != 2:
+		return suo
+	return [0, 1] if l[0] == b else [1, 2]
+
+static var SOLO := {}
+## regole del solitario per questa missione e questa parte (dati/solo.json); vuoto se la missione non ne ha
+func dati_solo(g: int) -> Dictionary:
+	if SOLO.is_empty():
+		SOLO = JSON.parse_string(FileAccess.get_file_as_string("res://dati/solo.json"))
+	return SOLO.get(("N" if sc["gioco"] == "normandia" else "A") + str(sc["n"]), {}).get(sc["faz"][g], {})
+
+## da chiamare subito dopo nuova(): segna chi è guidato dal BOT e applica i cambi alla preparazione del solitario
+func prepara_solo(chi: Array) -> void:
+	S["solo"] = chi
+	for g in 2:
+		if chi[g] != 1:
+			continue
+		var x: Dictionary = dati_solo(g).get("pre", {})
+		for id in x.get("ob", {}):
+			for t in sc["tessere"].size():
+				if (sc["tessere"][t]["id"] as String).substr(1) == id:
+					S["ob"][t] = int(x["ob"][id])
+		for q in x.get("posti", []):
+			var u: Dictionary = S["u"][q[0]]
+			u["v"] = q[1]
+			u["p"] = int(q[2])
+			u["t"] = S["v"][q[1]]["t"]
+			u["st"] = 1
+		if x.has("piu") or x.has("meno"):
+			var p: Dictionary = S["p"][g]
+			var in_mano: int = p["mano"].size()
+			var l: Array = p["mazzo"] + p["mano"]
+			for k in x.get("piu", []):
+				var ch: String = sc["faz"][g] + "_" + k
+				var c := -1
+				for q in p["riserva"]:
+					if chiave(q) == ch:
+						c = q
+						break
+				if c >= 0:
+					p["riserva"].erase(c)
+					l.append(c)
+			for k in x.get("meno", []):
+				for q in l:
+					if chiave(q) == sc["faz"][g] + "_" + k:
+						l.erase(q)
+						break
+			_mescola(l)
+			p["mano"] = l.slice(0, in_mano)
+			p["mazzo"] = l.slice(in_mano)
 
 ## può giocare questa carta per un'azione?
 func _giocabile(g: int, c: int) -> bool:

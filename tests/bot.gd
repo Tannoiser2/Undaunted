@@ -17,7 +17,7 @@ func _init() -> void:
 		for r in rip:
 			var m := Motore.new()
 			m.nuova(sc["id"], 11 + r)
-			m.S["solo"] = [1, 1]
+			m.prepara_solo([1, 1])
 			var b := [Bot.new(2, r), Bot.new(2, r + 50)]
 			var fermo := 0
 			while m.S["fase"] != "fine" and m.S["round"] < 45:

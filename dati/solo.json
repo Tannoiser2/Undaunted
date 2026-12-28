@@ -1,0 +1,1439 @@
+{
+"N1": {
+"us": {
+"m": {
+"A": "fua,esa",
+"B": "fub,esb"
+},
+"p": [
+"fu",
+"es"
+],
+"pre": {
+"ob": {
+"5B": 2
+}
+}
+},
+"ge": {
+"m": {
+"A": "fua,esa",
+"B": "fub,esb"
+},
+"p": [
+"fu",
+"es"
+],
+"pre": {
+"ob": {
+"5B": 2
+}
+}
+}
+},
+"N2": {
+"us": {
+"m": {
+"A": "fua,esa",
+"B": "fub,esb"
+},
+"p": [
+"fu@omv",
+"*@onct",
+"mg",
+"fu",
+"es"
+]
+},
+"ge": {
+"m": {
+"A": "fua,esa,mga"
+},
+"p": [
+"fu@omv",
+"*@onct",
+"mg",
+"fu",
+"es"
+]
+}
+},
+"N3": {
+"us": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb"
+},
+"p": [
+"fu@omv",
+"fu@onc",
+"mg",
+"fu",
+"es"
+]
+},
+"ge": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb"
+},
+"p": [
+"fu@omv",
+"fu@onc",
+"mg",
+"fu",
+"es"
+]
+}
+},
+"N4": {
+"us": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb"
+},
+"u": [
+[
+5,
+"A"
+],
+[
+10,
+"B"
+]
+],
+"p": [
+"fu@omv",
+"fu@onc",
+"ce",
+"mg",
+"fu",
+"es"
+],
+"primario": "17A",
+"niente": "1B"
+},
+"ge": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb"
+},
+"u": [
+[
+5,
+"A"
+],
+[
+10,
+"B"
+]
+],
+"p": [
+"fu@omv",
+"fu@onc",
+"ce",
+"mg",
+"fu",
+"es"
+],
+"primario": "1B"
+}
+},
+"N5": {
+"us": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb",
+"S": "ce"
+},
+"u": [
+[
+4,
+"A"
+],
+[
+8,
+"B"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"*@onct",
+"ce",
+"mo",
+"mg",
+"fu",
+"es"
+]
+},
+"ge": {
+"m": {
+"A": "fua,mga",
+"B": "fub,mgb",
+"S": "ce,mo,esa,esb"
+},
+"u": [
+[
+4,
+"A"
+],
+[
+8,
+"B"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"*@onct",
+"ce",
+"mo",
+"mg",
+"fu",
+"es"
+]
+}
+},
+"N6": {
+"us": {
+"m": {
+"A": "fua,esa",
+"B": "fub,esb"
+},
+"u": [
+[
+5,
+"A"
+],
+[
+10,
+"B"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"ce",
+"mg",
+"mo",
+"fu",
+"es"
+]
+},
+"ge": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb",
+"S": "mo,ce"
+},
+"u": [
+[
+4,
+"A"
+],
+[
+8,
+"B"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"ce",
+"mg",
+"mo",
+"fu",
+"es"
+]
+}
+},
+"N7": {
+"us": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb",
+"C": "fuc,esc,mgc",
+"S": "mo,ce,pg,csc"
+},
+"u": [
+[
+3,
+"A"
+],
+[
+6,
+"B"
+],
+[
+9,
+"C"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"ce",
+"mg",
+"mo",
+"fu",
+"es"
+]
+},
+"ge": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb",
+"C": "fuc,esc,mgc",
+"S": "mo,ce,pg,csc"
+},
+"u": [
+[
+3,
+"A"
+],
+[
+6,
+"B"
+],
+[
+9,
+"C"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"ce",
+"mg",
+"mo",
+"fu",
+"es"
+]
+}
+},
+"N8": {
+"us": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb",
+"C": "fuc,esc,mgc",
+"S": "mo,ce,pg,csc"
+},
+"u": [
+[
+3,
+"A"
+],
+[
+6,
+"B"
+],
+[
+9,
+"C"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"ce",
+"mg",
+"mo",
+"fu",
+"es"
+],
+"pre": {
+"piu": [
+"fua",
+"fub",
+"fuc"
+]
+}
+},
+"ge": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb",
+"C": "fuc,esc,mgc",
+"S": "mo,ce,pg,csc"
+},
+"u": [
+[
+3,
+"A"
+],
+[
+6,
+"B"
+],
+[
+9,
+"C"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"ce",
+"mg",
+"mo",
+"fu",
+"es"
+],
+"pre": {
+"piu": [
+"mo"
+],
+"meno": [
+"esa"
+]
+}
+}
+},
+"N9": {
+"us": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb",
+"C": "fuc,esc,mgc",
+"S": "mo,ce"
+},
+"u": [
+[
+4,
+"A"
+],
+[
+8,
+"B"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"ce",
+"mg",
+"mo",
+"fu",
+"es"
+]
+},
+"ge": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb",
+"C": "fuc,esc,mgc",
+"S": "mo,ce"
+},
+"u": [
+[
+4,
+"A"
+],
+[
+8,
+"B"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"ce",
+"mg",
+"mo",
+"fu",
+"es"
+]
+}
+},
+"N10": {
+"us": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb"
+},
+"u": [
+[
+5,
+"A"
+],
+[
+10,
+"B"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"mg",
+"mo",
+"fu",
+"es"
+]
+},
+"ge": {
+"m": {
+"A": "fua,mga",
+"B": "fub,mgb",
+"S": "csa,csb,mo"
+},
+"u": [
+[
+4,
+"A"
+],
+[
+8,
+"B"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"mg",
+"mo",
+"fu",
+"es"
+]
+}
+},
+"N11": {
+"us": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb",
+"C": "fuc,esc,mgc",
+"S": "mo,ce,pg"
+},
+"u": [
+[
+3,
+"A"
+],
+[
+6,
+"B"
+],
+[
+9,
+"C"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"ce",
+"mg",
+"mo",
+"fu",
+"es"
+]
+},
+"ge": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb",
+"C": "fuc,esc,mgc",
+"S": "mo,ce,pg"
+},
+"u": [
+[
+3,
+"A"
+],
+[
+6,
+"B"
+],
+[
+9,
+"C"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"ce",
+"mg",
+"mo",
+"fu",
+"es"
+],
+"cima": "es",
+"cima_una": 1
+}
+},
+"N12": {
+"us": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb",
+"C": "fuc,esc,mgc",
+"S": "mo,ce,pg,csc"
+},
+"u": [
+[
+3,
+"A"
+],
+[
+6,
+"B"
+],
+[
+9,
+"C"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"ce",
+"mg",
+"mo",
+"fu",
+"es"
+]
+},
+"ge": {
+"m": {
+"A": "fua,esa,mga",
+"B": "fub,esb,mgb",
+"C": "fuc,esc,mgc",
+"S": "mo,ce,pg,csc"
+},
+"u": [
+[
+3,
+"A"
+],
+[
+6,
+"B"
+],
+[
+9,
+"C"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"fu@omv",
+"fu@o",
+"ce",
+"mg",
+"mo",
+"fu",
+"es"
+]
+}
+},
+"A1": {
+"lr": {
+"m": {
+"?": "ge,mg,es"
+},
+"p": [
+"fu@omv",
+"fu@o",
+"mg",
+"fu",
+"es"
+]
+},
+"it": {
+"m": {
+"?": "fu,es,mg"
+},
+"p": [
+"ge@omv",
+"ge@o",
+"mg",
+"ge",
+"es"
+]
+}
+},
+"A2": {
+"lr": {
+"m": {
+"?": "at,ge,es,ce"
+},
+"p": [
+"fu@omv",
+"fu@o",
+"mg",
+"fu",
+"cr",
+"pi",
+"es"
+]
+},
+"it": {
+"m": {
+"A": "fu,es,mg",
+"T": "cr,pi"
+},
+"p": [
+"ge@om",
+"ge@o",
+"ce",
+"at",
+"ge",
+"es"
+]
+}
+},
+"A3": {
+"lr": {
+"m": {
+"?": "sm,se,mg,es,ce"
+},
+"p": [
+"at",
+"mg",
+"es"
+]
+},
+"it": {
+"m": {
+"?": "es,mg,at"
+},
+"p": [
+"sm",
+"se",
+"ce",
+"mg",
+"es"
+]
+}
+},
+"A4": {
+"lr": {
+"m": {
+"?": "sm,se,at,mg,es"
+},
+"p": [
+"C@omv",
+"C@o",
+"at",
+"cn",
+"pi",
+"cr",
+"fu"
+]
+},
+"it": {
+"m": {
+"A": "fu,at",
+"T": "cr,pi,cn"
+},
+"p": [
+"C@omv",
+"C@o",
+"at",
+"mg",
+"sm",
+"se",
+"es"
+]
+}
+},
+"A5": {
+"lr": {
+"m": {
+"F": "sm,se,ge",
+"R": "mg,es,ce"
+},
+"p": [
+"*@retro_vicino",
+"at",
+"mg",
+"fu",
+"es"
+],
+"pre": {
+"posti": [
+[
+"lr_sm",
+"v_pilota",
+0
+],
+[
+"lr_es",
+"v_pilota",
+2
+]
+]
+},
+"posti": {
+"v": [
+"v_pilota",
+"v_pattuglia",
+"v_cannone",
+"v_leggero",
+"v_camionetta"
+],
+"se": "sempre"
+},
+"uscite": 1
+},
+"it": {
+"m": {
+"?": "fu,es,mg,at"
+},
+"p": [
+"*@fronte_uscita",
+"sm",
+"se",
+"ge",
+"ce",
+"mg",
+"es"
+],
+"pre": {
+"posti": [
+[
+"it_es",
+"v_camionetta",
+0
+],
+[
+"it_mg",
+"v_camionetta",
+2
+],
+[
+"it_fu",
+"v_leggero",
+0
+],
+[
+"it_at",
+"v_leggero",
+2
+]
+]
+},
+"posti": {
+"v": [
+"v_pilota",
+"v_pattuglia",
+"v_cannone",
+"v_leggero",
+"v_camionetta"
+],
+"se": "sempre"
+}
+}
+},
+"A6": {
+"lr": {
+"m": {
+"?": "se,ge,mg,sa,es"
+},
+"p": [
+"fu,pi@o",
+"fu,pi",
+"cn",
+"cr",
+"mg",
+"es"
+]
+},
+"it": {
+"m": {
+"A": "fu,es,mg",
+"T": "cr,pi,cn"
+},
+"p": [
+"D@om",
+"D@o",
+"D",
+"mg",
+"es"
+]
+}
+},
+"A7": {
+"lr": {
+"m": {
+"?": "sm,at,ge,mg,sa,es"
+},
+"p": [
+"at",
+"cn",
+"mg",
+"fu",
+"cr",
+"pi",
+"es"
+]
+},
+"it": {
+"m": {
+"A": "fu,es,mg,at",
+"T": "cr,pi,cn"
+},
+"p": [
+"es",
+"sm",
+"ge",
+"at",
+"sa",
+"mg"
+]
+}
+},
+"A8": {
+"lr": {
+"m": {
+"?": "sm,se,at,sa,es"
+},
+"p": [
+"fu@omv",
+"fu@o",
+"cn",
+"mg",
+"fu",
+"cr",
+"pi",
+"es"
+]
+},
+"it": {
+"m": {
+"A": "fu,es,mg",
+"T": "cr,pi,cn"
+},
+"p": [
+"C@omv",
+"D@om",
+"sm",
+"ge",
+"at",
+"sa",
+"mg"
+]
+}
+},
+"A9": {
+"lr": {
+"m": {
+"?": "se,at,mg,sa,es,ce"
+},
+"p": [
+"cn",
+"mg",
+"cr",
+"fu",
+"pi",
+"es"
+]
+},
+"it": {
+"m": {
+"A": "fu,es,mg",
+"T": "cr,pi,cn"
+},
+"p": [
+"D@veicolo_mio",
+"se",
+"sa",
+"at",
+"ce",
+"mg",
+"es"
+]
+}
+},
+"A10": {
+"lr": {
+"m": {
+"D": "ge,se,sa",
+"F": "es,ce",
+"S": "sm,at,mg"
+},
+"vuoto": "S",
+"p": [
+"cn",
+"mg",
+"cr",
+"at",
+"fu",
+"pi",
+"es"
+],
+"via": [
+"11A",
+"12A",
+"8A",
+"16A",
+"9B",
+"20B",
+"15B",
+"14B",
+"21B"
+]
+},
+"it": {
+"m": {
+"A": "fu,es,mg,at",
+"T": "cr,pi,cn"
+},
+"p": [
+"D@om",
+"D@o",
+"D",
+"ce",
+"mg",
+"at",
+"sm",
+"es"
+],
+"posti": {
+"v": [
+"v_leggero",
+"v_camionetta"
+],
+"se": "sempre"
+}
+}
+},
+"A11": {
+"lr": {
+"m": {
+"F": "es,se,sm,ge",
+"S": "at,mg,ce,sa"
+},
+"p": [
+"cn",
+"cr",
+"mg",
+"at",
+"fu",
+"pi",
+"es"
+],
+"via": [
+"16A",
+"18A",
+"20A",
+"4B",
+"17A"
+],
+"pre": {
+"posti": [
+[
+"lr_sm",
+"v_cannone",
+0
+],
+[
+"lr_ce",
+"v_cannone",
+2
+]
+]
+},
+"posti": {
+"v": [
+"v_pilota",
+"v_cannone",
+"v_leggero",
+"v_camionetta"
+],
+"se": "sempre"
+}
+},
+"it": {
+"m": {
+"A": "fu,es,mg,at",
+"T": "cr,pi,cn"
+},
+"p": [
+"*@fronte_su_uscita",
+"*@fronte_uscita2",
+"se",
+"ge",
+"sa",
+"sm",
+"es",
+"ce",
+"mg",
+"at"
+],
+"pre": {
+"posti": [
+[
+"it_mg",
+"v_leggero",
+0
+],
+[
+"it_at",
+"v_leggero",
+2
+]
+]
+},
+"posti": {
+"v": [
+"v_pilota",
+"v_cannone",
+"v_leggero",
+"v_camionetta"
+],
+"se": "sempre"
+}
+}
+},
+"A201": {
+"lr": {
+"m": {
+"?": "sm,mg,ce,gr,mi,gu"
+},
+"p": [
+"C@onct",
+"mi",
+"fu",
+"me",
+"mg",
+"ce",
+"es"
+],
+"solo_c": 1
+},
+"it": {
+"m": {
+"A": "fu,es,mg",
+"S": "me,ce,mi"
+},
+"u": [
+[
+5,
+"A"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"gr",
+"ce",
+"mg",
+"mi",
+"gu",
+"sm"
+],
+"posti": {
+"v": [
+"v_leggero",
+"v_camionetta"
+],
+"se": "guida"
+},
+"guida": {
+"v_camionetta": "fu",
+"v_leggero": "mi"
+}
+}
+},
+"A202": {
+"lr": {
+"m": {
+"?": "sm,ge,mg,gr,mi,gu"
+},
+"cima": "gu,ge",
+"p": [
+"mg",
+"at",
+"mi",
+"ce",
+"fu",
+"me",
+"es"
+]
+},
+"it": {
+"m": {
+"A": "fu,es,mg,at",
+"S": "me,ce,mi"
+},
+"u": [
+[
+5,
+"A"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"D@o",
+"gu",
+"ge",
+"gr",
+"mi",
+"mg",
+"sm"
+],
+"solo_d": 1
+}
+},
+"A203": {
+"lr": {
+"m": {
+"F": "sm,mg,mi",
+"D": "se,gu,ge"
+},
+"u": [
+[
+5,
+"F"
+],
+[
+10,
+"D"
+]
+],
+"p": [
+"cn",
+"ce",
+"cr",
+"mi",
+"me",
+"pi"
+],
+"posti": {
+"v": [
+"v_pilota",
+"v_pattuglia",
+"v_cannone",
+"v_leggero",
+"v_camionetta"
+],
+"se": "sempre"
+},
+"pre": {
+"posti": [
+[
+"lr_sm",
+"v_pattuglia",
+0
+],
+[
+"lr_ge",
+"v_pattuglia",
+2
+],
+[
+"lr_mi",
+"v_pilota",
+0
+],
+[
+"lr_gu",
+"v_pilota",
+2
+],
+[
+"lr_mg",
+"v_cannone",
+0
+],
+[
+"lr_se",
+"v_cannone",
+2
+]
+]
+},
+"via": {
+"v_pilota": [
+"10A",
+"22A",
+"9A",
+"7A",
+"4B"
+],
+"v_pattuglia": [
+"14B",
+"16A",
+"11A",
+"17A",
+"4B"
+],
+"v_cannone": [
+"14B",
+"5A",
+"6B",
+"12A",
+"3A",
+"20A"
+]
+}
+},
+"it": {
+"m": {
+"T": "cr,pi,cn",
+"S": "me,ce,mi"
+},
+"u": [
+[
+5,
+"T"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"D@o",
+"se",
+"ge",
+"gr",
+"mi",
+"mg",
+"sm"
+],
+"posti": {
+"v": [
+"v_camionetta"
+],
+"se": "due"
+}
+}
+},
+"A204": {
+"lr": {
+"m": {
+"C": "se,gr,ge",
+"S": "mg,mi,at"
+},
+"u": [
+[
+5,
+"C"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"pi,mi@onc",
+"cn",
+"mi",
+"ce",
+"cr",
+"pi",
+"me"
+],
+"posti": {
+"v": [
+"v_pilota",
+"v_pattuglia",
+"v_cannone",
+"v_leggero",
+"v_camionetta",
+"v_carro"
+],
+"se": "due"
+}
+},
+"it": {
+"m": {
+"T": "cr,pi,cn",
+"S": "me,ce,mi"
+},
+"u": [
+[
+5,
+"T"
+],
+[
+10,
+"S"
+]
+],
+"p": [
+"D@o",
+"se",
+"gr",
+"ge",
+"mi",
+"at",
+"mg"
+],
+"posti": {
+"v": [
+"v_pilota",
+"v_pattuglia",
+"v_cannone",
+"v_leggero",
+"v_camionetta",
+"v_carro"
+],
+"se": "due"
+}
+}
+}
+}

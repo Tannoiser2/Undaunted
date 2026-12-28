@@ -29,7 +29,7 @@ func _init() -> void:
 					ia.append(Bot.new(2, seme * 7 + g))
 					var so := [0, 0]
 					so[g] = 1
-					m.S["solo"] = so
+					m.prepara_solo(so)
 				else:
 					ia.append(IA.new(liv[g], seme * 7 + g))
 					ia[g].seguito = opz.get("seguito", "1") == "1"
