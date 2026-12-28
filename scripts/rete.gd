@@ -102,6 +102,10 @@ func atto(slot: int, k: String, v: String) -> void:
 	if fr:
 		fr.atto(slot, k, v)
 
+func scarica(nome: String, testo: String) -> void:
+	if fr:
+		fr.scarica(nome, testo)
+
 func copia(t: String) -> void:
 	if fr:
 		fr.copia(t)

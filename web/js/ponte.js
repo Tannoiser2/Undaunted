@@ -145,6 +145,11 @@ window.FR = {
     }
   },
   atto(slot, k, v) { if (rete && codice) rete.push(`${RADICE}/${codice}/acts`, { s: slot, k, v }).catch((e) => console.warn(e)); },
+  // scarica un file di testo (il log della partita)
+  scarica(nome, testo) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([testo], { type: 'application/json' })); a.download = nome;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  },
   copia(t) { try { navigator.clipboard.writeText(t); } catch (e) { /* ok */ } },
   salva(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { /* ok */ } },
   carica(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },

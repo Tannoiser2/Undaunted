@@ -261,10 +261,7 @@ function disegna() {
   if (!entrato) return disegnaIngresso();
   if (!dati) { app.innerHTML = `<div class="attesa"><div class="logo">UNDAUNTED</div><div>Ciao ${esc(nome)}, sei nella stanza ${esc(codice)}.<br>Aspetta che sulla TV inizi la missione.</div></div>`; return; }
   const S = dati.pub, sc = scen(), g = io(), fa = sc.faz[g], mio = tocca();
-  const ob = sc.ob[g]; let pt = '', sotto = '';
-  const punti = (k) => { let n = S.p[k].punti; S.ct.forEach((c, t) => { if (c[k] === 2) { n += S.ob[t]; if (k === 1 && S.str[t]) n += D.strutture[S.str[t]][1]; } }); return n; };
-  const primo = ob.t === 'tutte' ? ob.l[0] : ob;
-  if (primo.t === 'punti') { pt = `${punti(g)}/${primo.n}`; sotto = 'punti'; } else if (primo.t === 'fuga') { pt = `${S.p[g].fuggite.length}${primo.n ? '/' + primo.n : ''}`; sotto = 'in salvo'; } else if (primo.t === 'blocca') { pt = 'abc'.split('').filter((l) => S.u[sc.faz[1 - g] + '_fu' + l]?.st === 1).length; sotto = 'Fucilieri nemici'; } else { pt = S.p[g].neut.length; sotto = 'neutralizzati'; }
+  const [pt, sotto] = dati.pt ? dati.pt[g] : ['', ''];
   let h = `<header><img src="img/segnalini/${fa}_2.webp" alt=""><div class="chi"><b>${FAZ[fa][0]}: ${esc(nome)}</b><div>${esc(sc.titolo)}, round ${S.round}. Mazzo ${S.p[g].mazzo.length}, scarti ${S.p[g].scarti.length}</div></div><div class="punti">${pt}<small>${sotto}</small></div></header>`;
   h += `<div class="mappa">${svgMappa()}</div>`;
   let info = (dati.log || []).slice(-1)[0]?.s || '';

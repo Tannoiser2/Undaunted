@@ -18,6 +18,7 @@ const NOMI_AZ := {"muovi": "Muovi", "attacca": "Attacca", "controlla": "Controll
 	"mitraglia": "Mitraglia", "sorveglia": "Sorveglia", "naviga": "Naviga", "guida": "Guida", "mina": "Mina", "granata": "Granata",
 	"bomba": "Bomba", "aereo": "Supporto Aereo"}
 const NOMI_FAZ := {"us": "USA", "ge": "Germania", "lr": "LRDG", "it": "Italia"}
+const NOMI_STR := {"hangar": "Hangar", "barili": "Barili di carburante", "aereo": "Aereo a terra", "camion": "Camion parcheggiato"}
 const RIPARO := 30      # mettersi al riparo
 const RIPRENDI := 40    # unità soppressa che si riprende
 const SCAMBIA := 20     # scambio di posto nel veicolo
@@ -285,7 +286,8 @@ func _risolvi_iniziativa() -> void:
 		S["ini"] = 0 if v0 > v1 else 1
 	for g in 2:
 		var c: int = S["scelta"][g]
-		if c >= 0:
+		# il bot che vince l'iniziativa si tiene la carta e la gioca in più (regole del solitario)
+		if c >= 0 and not (solo(g) and S["ini"] == g):
 			S["p"][g]["mano"].erase(c)
 			S["p"][g]["scarti"].append(c)
 	S["ult_ini"] = [c0, c1]
@@ -295,8 +297,32 @@ func _risolvi_iniziativa() -> void:
 	_e({"e": "iniziativa", "c": [c0, c1], "g": S["ini"], "pari": v0 == v1})
 	_dico(S["ini"], "Iniziativa: %s %d, %s %d. %s %s." % [faz(0), v0, faz(1), v1, "Parità, resta a" if v0 == v1 else "Comincia", faz(S["ini"])])
 
+## la parte g è guidata dal BOT del gioco in solitario?
+func solo(g: int) -> bool:
+	return S.get("solo", [0, 0])[g] == 1
+
+## Caposquadra del BOT: le prossime due carte della sua squadra si giocano due volte
+func _cmd_ispira2(c: int) -> bool:
+	var g: int = S["turno"]
+	if g < 0 or not solo(g) or not _giocabile(g, c) or not chiave(c).substr(3).begins_with("cs"):
+		return false
+	var p: Dictionary = S["p"][g]
+	var sq := squadra(chiave(c))
+	var l: Array = p["mano"].filter(func(k): return k != c and chiave(k).substr(3) != "ne" and squadra(chiave(k)) == sq)
+	if l.is_empty():
+		return false
+	l.sort_custom(func(a, b): return tipo_di(a)["ini"] > tipo_di(b)["ini"])
+	p["mano"].erase(c)
+	p["gioco"].append(c)
+	S["isp"] = l.slice(0, 2)
+	_e({"e": "gioca", "g": g, "c": c, "a": "ispira"})
+	_e({"e": "ispira", "g": g})
+	_dico(g, "Ispira: %s agirà due volte." % ", ".join(S["isp"].map(func(k): return _nome_carta(k))))
+	return true
+
 func _fine_turno() -> void:
 	var g: int = S["turno"]
+	S.erase("isp")
 	var p: Dictionary = S["p"][g]
 	p["scarti"].append_array(p["gioco"])
 	p["scarti"].append_array(p["mano"])
@@ -384,6 +410,75 @@ func punti(g: int) -> int:
 			if g == 1 and S["str"][t] != "":
 				n += D["strutture"][S["str"][t]][1]
 	return n
+
+## da dove vengono i punti: [testo, valore, chi li tiene adesso (-1 nessuno)], una voce per obiettivo
+func dettaglio_punti() -> Array:
+	var r: Array = []
+	for t in S["ct"].size():
+		var chi := 0 if S["ct"][t][0] == 2 else (1 if S["ct"][t][1] == 2 else -1)
+		if S["ob"][t] > 0:
+			r.append(["Tessera %s" % nome_tessera(t), S["ob"][t], chi])
+		if S["str"][t] != "":
+			var v: int = D["strutture"][S["str"][t]][1]
+			if v > 0:
+				# le strutture valgono per l'Italia se controlla la tessera, per gli LRDG solo quando le distruggono
+				r.append(["%s (%s)" % [NOMI_STR.get(S["str"][t], "Struttura"), nome_tessera(t)], v, 1 if chi == 1 else -2])
+	for g in 2:
+		if S["p"][g]["punti"] > 0:
+			r.append(["Distruzioni già compiute", S["p"][g]["punti"], g])
+	return r
+
+## avanzamento verso l'obiettivo: [«3/5», «punti»]
+func stato_obiettivo(g: int) -> Array:
+	var l := _obiettivi(g)
+	var o: Dictionary = l[0]
+	for q in l:
+		if not raggiunto(g, q):
+			o = q
+			break
+	var neut: Array = S["p"][g]["neut"]
+	match o["t"]:
+		"punti":
+			return ["%d/%d" % [punti(g), o["n"]], "punti"]
+		"blocca":
+			var n := 0
+			for k in "abc":
+				var u: String = sc["faz"][1 - g] + "_fu" + k
+				if S["u"].has(u) and S["u"][u]["st"] == 1:
+					n += 1
+			return [str(n), "Fucilieri nemici"]
+		"neutralizza":
+			if o.get("n", 0) == 99:
+				var tot := 0
+				for b in S["u"]:
+					if S["u"][b]["g"] != g and S["u"][b]["st"] == 1:
+						tot += 1
+				return [str(tot), "ancora in campo"]
+			if o.has("n"):
+				return ["%d/%d" % [neut.size(), o["n"]], "neutralizzati"]
+			var tutti: Array = o.get("tutti", [])
+			var uno: Array = o.get("uno", [])
+			var f := tutti.filter(func(b): return neut.has(b)).size() + (1 if uno.any(func(b): return neut.has(b)) else 0)
+			return ["%d/%d" % [f, tutti.size() + (0 if uno.is_empty() else 1)], "neutralizzati"]
+		"fuga":
+			var fug: Array = S["p"][g]["fuggite"]
+			if o.has("veicoli"):
+				return ["%d/%d" % [fug.filter(func(b): return (b as String).begins_with("v_")).size(), o["veicoli"]], "veicoli in salvo"]
+			if o.has("n"):
+				return ["%d/%d" % [fug.size(), o["n"]], "in salvo"]
+			return ["%d/%d" % [o["tutti"].filter(func(b): return fug.has(b)).size(), o["tutti"].size()], "in salvo"]
+		"fuori_uso":
+			return ["%d/%d" % [o["tutti"].filter(func(b): return S["v"][b]["st"] == 2 or S["v"][b]["d"] >= CRITICO).size(), o["tutti"].size()], "fuori uso"]
+		"ruote", "senza_ruote":
+			var tot := 0
+			var fatti := 0
+			for v in S["v"]:
+				if S["v"][v]["g"] != g:
+					tot += 1
+					if S["v"][v]["st"] == 2 or S["v"][v]["d"] >= CRITICO:
+						fatti += 1
+			return ["%d/%d" % [fatti, tot], "veicoli fermati"]
+	return ["", ""]
 
 func collina(t: int) -> bool:
 	return D["tessere"][sc["tessere"][t]["id"]][0] == 9
@@ -936,6 +1031,8 @@ func _ferisci(b: String) -> void:
 	var p: Dictionary = S["p"][g]
 	var k: int = TI[b]
 	var zone := ["gioco", "mano", "scarti", "mazzo"] if S["turno"] == g else ["mano", "scarti", "mazzo"]
+	if solo(g):
+		zone.append("riserva")     # il BOT perde le carte anche dai mazzetti di rinforzo
 	p["perdite"] += 0 if africa() else 1
 	for z in zone:
 		for c in p[z]:
@@ -945,7 +1042,7 @@ func _ferisci(b: String) -> void:
 				if z == "mazzo":
 					_mescola(p["mazzo"])
 				_e({"e": "ferita", "b": b, "c": c, "t": u["t"], "z": z})
-				_dico(g, "%s: perde %s (%s)." % [nome_pedina(b), nome_soldato(c), {"mano": "dalla mano", "scarti": "dagli scarti", "mazzo": "dal mazzo", "gioco": "dalle carte giocate"}[z]])
+				_dico(g, "%s: perde %s (%s)." % [nome_pedina(b), nome_soldato(c), {"mano": "dalla mano", "scarti": "dagli scarti", "mazzo": "dal mazzo", "gioco": "dalle carte giocate", "riserva": "dalla riserva"}[z]])
 				return
 	# nessuna carta: la pedina lascia il campo
 	_e({"e": "eliminata", "b": b, "t": u["t"]})
@@ -1021,6 +1118,8 @@ func esegui(cmd: Dictionary) -> Array:
 			ok = _cmd_iniziativa(int(cmd["g"]), int(cmd["c"]))
 		"az":
 			ok = _cmd_azione(int(cmd["c"]), int(cmd["i"]), cmd.get("x"))
+		"ispira2":
+			ok = _cmd_ispira2(int(cmd["c"]))
 		"vei":
 			ok = _cmd_veicolo(int(cmd["c"]), str(cmd["m"]), str(cmd.get("v", "")), int(cmd.get("p", 0)))
 		"fine":
@@ -1194,7 +1293,9 @@ func _cmd_azione(c: int, i: int, x) -> bool:
 		_dico(g, "%s si mette al riparo." % t["nome"])
 		return true
 	var libero := false
-	if p["mano"].has(c):
+	if S.get("isp", []).has(c):
+		S["isp"].erase(c)          # carta ispirata del BOT: resta e si gioca di nuovo
+	elif p["mano"].has(c):
 		p["mano"].erase(c)
 		p["gioco"].append(c)
 	else:

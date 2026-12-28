@@ -311,6 +311,12 @@ static func regole() -> Array:
 			{"p": "Toccare una tua pedina sceglie la sua carta, se l'hai in mano. Toccare una pedina nemica ne mostra difesa e copertura."},
 			{"p": "Mappa: trascina per spostarla, rotella o due dita per ingrandire, tasto destro o due dita in rotazione per girarla. «Vista intera» rimette tutto a posto."},
 			{"p": "Riserve mostra riserve e scarti di entrambi, che sono pubblici. Diario racconta tutto quello che è successo. Consiglio chiede un parere al computer."},
+			{"h1": "Giocare contro il BOT"},
+			{"p": "Nelle missioni di Normandia, oltre a Recluta, Veterano ed Esperto, puoi scegliere il BOT: l'avversario del gioco in solitario. Non ragiona, segue una scheda per ogni soldato e per ogni missione; le trovi in italiano nel Menu, alla voce Schede del BOT."},
+			{"p": "Il BOT offre per l'iniziativa una carta a caso; se vince, la tiene e la gioca in più. Poi risolve le carte dall'iniziativa più alta alla più bassa: per ognuna applica la prima riga che vale, e se non ne vale nessuna la carta è persa. Il Diario dice ogni volta quale riga ha seguito."},
+			{"p": "Tessera al sicuro: il BOT non la controlla, oppure ha lì altri uomini, oppure sopra non c'è un tuo Fuciliere. Obiettivo minacciato: lo controlla il BOT, non ci sono suoi uomini e c'è un tuo Fuciliere."},
+			{"p": "Quando colpisci un'unità del BOT, la carta persa viene dalla mano, dagli scarti, dal mazzo e infine anche dalla riserva. Il suo Caposquadra fa agire due volte le prossime due carte della squadra."},
+			{"h1": "Altre scelte"},
 			{"p": "Forze equilibrate: nella scheda della missione puoi scegliere questa opzione al posto della preparazione del libro. La parte che di solito perde comincia con qualche carta in più, l'altra con qualche Nebbia di Guerra in più. Non vale nella campagna."},
 			{"h1": "Online e telefoni"},
 			{"p": "Online: apri la stanza e manda il link. TV e telefoni: la TV fa da tavolo, ogni giocatore inquadra il codice della sua parte e gioca le carte dal telefono. I posti liberi li prende il computer. La partita si salva da sola e si riprende dal menu."}]}]

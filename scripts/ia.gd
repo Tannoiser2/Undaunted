@@ -16,7 +16,7 @@ const DADI := {"fu": 1, "es": 1, "mg": 2, "ce": 3, "mo": 1, "sm": 1, "se": 1, "a
 ## pesi della valutazione, regolati con migliaia di partite automatiche (tests/sfida.gd)
 const PESI := {"nemico": 0.92, "mio_rischio": 1.15, "suo_rischio": 0.8, "medio": 95.0, "tutti": 160.0, "tiro": 0.33, "attivo": 1.15, "veicolo": 4.0, "bersaglio": 0.22,
 	"mazzo": 35.0, "unita": 0.76, "accosta": 0.36, "punti": 190.0, "minaccia": 0.13, "soppresso": 0.3, "largo": 0.42, "rinforza": 1.6, "comanda": 6.3,
-	"ricognizione": 9.0, "urgenza": 4.6, "blocca": 1.0, "fuga": 1.0, "snello": 17.0, "peso_mazzo": 0.5, "sopprimi": 1.05, "assenza": 0.24, "occupata": 0.35, "altre": 0.35, "caccia": 1.2, "insegue": 1.7}
+	"ricognizione": 9.0, "urgenza": 4.6, "blocca": 1.0, "fuga": 1.0, "snello": 17.0, "peso_mazzo": 0.5, "sopprimi": 1.05, "assenza": 0.24, "occupata": 0.35, "altre": 0.35, "caccia": 1.2, "insegue": 1.7, "dottrina": 12.0}
 var P := PESI.duplicate()
 var seguito := true          # Esperto: guarda anche l'ordine successivo
 
@@ -757,6 +757,8 @@ func passo(ms: int) -> bool:
 	while Time.get_ticks_msec() < fine:
 		if _fase == 0:
 			if _indice >= _fila.size():
+				if P["dottrina"] > 0.0:
+					_consiglio()
 				_voti.sort_custom(func(a, b): return a[0] > b[0])
 				if livello < 2 or not seguito or _voti.size() < 2:
 					_scegli()
@@ -791,6 +793,34 @@ func passo(ms: int) -> bool:
 				_secondi[4] = maxf(_secondi[4], v)
 				_secondi[3] += 1
 	return false
+
+## la manovra che il manuale (le schede BOT) suggerisce per ogni carta in mano riceve un premio:
+## così gli uomini avanzano verso gli obiettivi invece di sparare sempre dalla stessa tessera
+var _manuale = null
+func _consiglio() -> void:
+	if _manuale == null:
+		_manuale = load("res://scripts/bot.gd").new(2, rng.randi())
+	var visti := {}
+	for v in _voti:
+		var cmd: Dictionary = v[1]
+		if cmd["t"] != "az" or cmd["i"] >= Motore.SCAMBIA:
+			continue
+		var a: String = _m.azione(cmd["c"], cmd["i"]).get("a", "")
+		if not a in ["muovi", "esplora", "infiltra", "controlla", "dirigi"]:
+			continue
+		var k: int = cmd["c"] >> 4
+		if not visti.has(k):
+			visti[k] = _manuale._carta(_m, _g, cmd["c"])
+		var q: Dictionary = visti[k]
+		if q.is_empty() or q["t"] != "az" or q["i"] != cmd["i"]:
+			continue
+		var uguale: bool = true
+		if a == "dirigi":
+			uguale = q["x"]["b"] == cmd["x"]["b"] and q["x"]["p"] == cmd["x"]["p"]
+		elif a != "controlla":
+			uguale = q["x"][-1] == cmd["x"][-1] if not q["x"].is_empty() and not cmd["x"].is_empty() else false
+		if uguale:
+			v[0] += P["dottrina"]
 
 func _applica(m: Motore, cmd: Dictionary) -> Motore:
 	var c := m.copia()

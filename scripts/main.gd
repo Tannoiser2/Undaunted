@@ -45,6 +45,8 @@ var replay := {}
 var salvato := ""
 var versione := 0
 var guidata := false          # consigli automatici a ogni decisione
+var tabella: Array = []        # punti mostrati in alto, aggiornati insieme alla mappa
+var registro := {}             # log completo della partita, per studiarla e addestrare l'IA
 var equilibrio := false      # forze equilibrate invece di quelle del libro
 var tut := {}                 # tutorial in corso
 var pagina := 0
@@ -174,6 +176,8 @@ func _turno_ia(d: float) -> void:
 		ia[g].inizia(m, g)
 	if ia[g].passo(12):
 		pensa = false
+		if ia[g] is Bot and ia[g].scelta.has("c") and ia[g].scelta.get("i", 0) != M.RIPRENDI:
+			diario.append({"g": g, "s": "BOT, scheda %s, riga %s." % [Bot.NOMI[M.chiave(ia[g].scelta["c"]).substr(3, 2)], ["I", "II", "III", "IV", "V", "VI"][ia[g].ultima]]})
 		_esegui(ia[g].scelta)
 		attesa = 0.55
 
@@ -194,7 +198,15 @@ func _esegui(cmd: Dictionary) -> bool:
 			_avviso("Segui il passo del tutorial: è scritto nel riquadro in alto.")
 			rete.suono("no")
 			return false
+	var caso := str(m.rng.state)
+	var round_ora: int = m.S["round"]
 	var ev := m.esegui(cmd)
+	if not ev.is_empty() and not registro.is_empty():
+		var riga := {"r": round_ora, "g": att, "chi": posti[att]["tipo"] if att >= 0 and att < posti.size() else "", "cmd": cmd, "caso": caso}
+		var dadi := ev.filter(func(e): return e["e"] == "dadi")
+		if not dadi.is_empty():
+			riga["dadi"] = dadi
+		registro["ordini"].append(riga)
 	if ev.is_empty():
 		push_warning("ordine non lecito: " + str(cmd))
 		return false
@@ -333,6 +345,10 @@ func _aggiorna_mappa() -> void:
 		return
 	mappa.per = _punto_vista()
 	mappa.mostra(m, m.S)
+	var t := [m.stato_obiettivo(0), m.stato_obiettivo(1)]
+	if t != tabella:
+		tabella = t
+		sporco = true
 
 ## di chi si vedono le informazioni su questo schermo
 func _punto_vista() -> int:
@@ -370,14 +386,29 @@ func _nuova() -> void:
 			slot = g
 			nome = stanza_posti[g]["nome"]
 		posti.append({"tipo": tipo, "nome": nome, "slot": slot})
-	ia = [IA.new(livello), IA.new(livello)]
+	_fai_ia(true)
 	diario = []
 	storia = [{"S": _foto(), "ev": []}]
+	_apri_registro()
 	_avvia_tavolo()
 	_salva()
 	_pubblica([])
 
+## gli avversari guidati dal computer: IA oppure il BOT del gioco in solitario
+func _fai_ia(nuova: bool) -> void:
+	ia = []
+	var so := [0, 0]
+	for g in 2:
+		if livello == 3 and posti[g]["tipo"] == "ia" and Bot.disponibile(m.sc, g):
+			ia.append(Bot.new(2))
+			so[g] = 1
+		else:
+			ia.append(IA.new(mini(livello, 2)))
+	if nuova:
+		m.S["solo"] = so
+
 func _avvia_tavolo() -> void:
+	tabella = []
 	coda = []
 	t_ev = 0.0
 	vetrina = {}
@@ -407,7 +438,7 @@ func _salva(via := false) -> void:
 			_conserva("salvato", "")
 			rete.salva_remoto("")
 		return
-	var d := {"S": m.S, "modo": modo, "posti": posti, "livello": livello, "diario": diario.slice(-30), "guidata": guidata, "stanza": rete.codice if modo == "tv" else ""}
+	var d := {"S": m.S, "modo": modo, "posti": posti, "livello": livello, "diario": diario.slice(-30), "guidata": guidata, "stanza": rete.codice if modo == "tv" else "", "registro": registro}
 	salvato = JSON.stringify(d)
 	_conserva("salvato", salvato)
 	rete.salva_remoto(salvato)
@@ -425,7 +456,8 @@ func _riprendi() -> void:
 	livello = d["livello"]
 	diario = d["diario"]
 	guidata = d.get("guidata", false)
-	ia = [IA.new(livello), IA.new(livello)]
+	registro = d.get("registro", {})
+	_fai_ia(false)
 	storia = [{"S": _foto(), "ev": []}]
 	if modo == "tv":
 		rete.avvia(d.get("stanza", ""))
@@ -989,10 +1021,12 @@ func _d_dettaglio() -> void:
 		y += 56
 	if modo != "locale":
 		UI.scritta(f, Rect2(20, y, 150, 46), "Computer:", 22, UI.c("inch"), UI.forte)
-		for i in 3:
-			UI.bottone(f, Rect2(140 + i * ((w - 170) / 3), y, (w - 200) / 3, 46), ["Recluta", "Veterano", "Esperto"][i], func():
+		# le schede BOT ci sono per le missioni di Normandia
+		var nl := 4 if s["gioco"] == "normandia" else 3
+		for i in nl:
+			UI.bottone(f, Rect2(140 + i * ((w - 170) / nl), y, (w - 170) / nl - 10, 46), ["Recluta", "Veterano", "Esperto", "BOT"][i], func():
 				livello = i
-				sporco = true, "forte" if livello == i else "", 22)
+				sporco = true, "forte" if mini(livello, nl - 1) == i else "", 22)
 		y += 56
 	var aiuto := M.aiuto_per(sc_id)
 	var mz := (w - 50) / 2
@@ -1398,31 +1432,16 @@ func _d_testata(h: float) -> void:
 		if S["ini"] == g:
 			UI.figura(b, Rect2(80 + cw - 46, 3, 32, 32), "segnalini/ini_" + fa)
 		UI.scritta(b, Rect2(80, 33, cw, 42), m.testo_obiettivo(g), 17, Color(1, 0.98, 0.93, 0.95), UI.testo_f, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP, true)
-		# avanzamento dell'obiettivo
-		var o: Dictionary = m._obiettivi(g)[0]
-		var s := ""
-		var sotto := ""
-		match o["t"]:
-			"punti":
-				s = "%d/%d" % [m.punti(g), o["n"]]
-				sotto = "punti"
-			"neutralizza", "fuori_uso", "ruote", "senza_ruote":
-				s = str(S["p"][g]["neut"].size()) + ("/%d" % o["n"] if o.has("n") and o["n"] < 99 else "")
-				sotto = "neutralizzati"
-			"fuga":
-				s = str(S["p"][g]["fuggite"].size()) + ("/%d" % o["n"] if o.has("n") else "")
-				sotto = "in salvo"
-			"blocca":
-				var v := 0
-				for k in "abc":
-					var u: String = m.sc["faz"][1 - g] + "_fu" + k
-					if S["u"].has(u) and S["u"][u]["st"] == 1:
-						v += 1
-				s = str(v)
-				sotto = "Fucilieri nemici"
+		# avanzamento dell'obiettivo: segue le animazioni, non le anticipa
+		var ob: Array = tabella[g] if tabella.size() == 2 else m.stato_obiettivo(g)
+		var s: String = ob[0]
+		var sotto: String = ob[1]
 		var q := UI.pannello(b, Rect2(lw - 112, 8, 102, 62), Color(0, 0, 0, 0.28), Color.TRANSPARENT, 0, 5)
 		UI.scritta(q, Rect2(4, 0, 94, 40), s, 34, Color.WHITE, UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
-		UI.scritta(q, Rect2(4, 38, 94, 20), sotto, 15, Color(1, 1, 1, 0.9), UI.testo_f, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.scritta(q, Rect2(1, 38, 100, 20), sotto, 15 if sotto.length() < 14 else 13, Color(1, 1, 1, 0.9), UI.testo_f, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.zona(b, Rect2(lw - 116, 4, 110, 70), func():
+			pannello_ap = "" if pannello_ap == "punti" else "punti"
+			sporco = true)
 	var cx := lw
 	var cw := W - lw * 2
 	UI.scritta(n, Rect2(cx + 8, 4, cw - 16, 28), m.sc["titolo"], 23, UI.c("chiaro"), UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
@@ -1938,13 +1957,16 @@ func _d_sotto_tv(r: Rect2) -> void:
 
 # ---------------------------------------------------------------------------- pannelli
 func _d_pannello() -> void:
+	var chiudi_a := ""         # il conto dei punti aperto a fine partita torna al riepilogo
 	var velo := UI.pannello(sopra, Rect2(0, 0, W, H), Color(0, 0, 0, 0.55), Color.TRANSPARENT, 0, 0)
+	if m.S["fase"] == "fine" and pannello_ap == "punti":
+		chiudi_a = "fine"
 	if pannello_ap != "fine":
 		UI.zona(velo, Rect2(0, 0, W, H), func():
-			pannello_ap = ""
+			pannello_ap = chiudi_a
 			sporco = true)
 	var chiudi := func():
-		pannello_ap = ""
+		pannello_ap = chiudi_a
 		sporco = true
 	if pannello_ap.begins_with("veicolo:"):
 		var v := pannello_ap.substr(8)
@@ -1968,8 +1990,12 @@ func _d_pannello() -> void:
 				UI.pannello(n, Rect2(20, 64 + i * 31, 8, 26), c, Color.TRANSPARENT, 0, 1)
 				UI.scritta(n, Rect2(38, 62 + i * 31, 1060, 30), d["s"], 21, UI.c("inch") if d["g"] >= 0 else c, UI.testo_f if d["g"] >= 0 else UI.stencil)
 			UI.bottone(n, Rect2(450, H - 120 - 60, 220, 48), "Chiudi", chiudi, "forte", 24)
+		"punti":
+			_p_punti(chiudi)
+		"bot":
+			_p_bot(chiudi)
 		"opzioni":
-			var n := UI.foglio(sopra, Rect2(W / 2 - 300, H / 2 - 325, 600, 650), "Menu")
+			var n := UI.foglio(sopra, Rect2(W / 2 - 300, H / 2 - 355, 600, 710), "Menu")
 			var v := [["Continua", chiudi, "forte"], ["Consigli a ogni decisione: " + ("sì" if guidata else "no"), func():
 				guidata = not guidata
 				consiglio = ""
@@ -1988,6 +2014,10 @@ func _d_pannello() -> void:
 					v.insert(5, ["Arrenditi", func():
 						pannello_ap = ""
 						_esegui({"t": "resa", "g": _punto_vista()}), ""])
+			if m.S.get("solo", [0, 0]).has(1):
+				v.insert(2, ["Schede del BOT", func():
+					pannello_ap = "bot"
+					sporco = true, ""])
 			for i in v.size():
 				if ospite and i in [1, 4]:
 					continue
@@ -2035,11 +2065,110 @@ func _p_riserve(chiudi: Callable) -> void:
 			UI.scritta(n, Rect2(20 + i * (cw + 6), y + 38 + ch, cw, 24), "x%d" % m.in_riserva(g, k), 20, UI.c("inch"), UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
 	UI.bottone(n, Rect2(W / 2 - 130, H - 80 - 56, 220, 46), "Chiudi", chiudi, "forte", 24)
 
+## le schede che guidano il BOT in questa missione
+func _p_bot(chiudi: Callable) -> void:
+	var g: int = m.S["solo"].find(1)
+	var fa: String = m.sc["faz"][g]
+	var n := UI.foglio(sopra, Rect2(16, 16, W - 32, H - 32), "Schede del BOT, %s" % m.faz(g))
+	var tipi: Array = []
+	for k in ["ps", "pg", "cs", "es", "fu", "ce", "mg", "mo"]:
+		var ha: bool = m.S["p"][g]["riserva"].any(func(c): return M.chiave(c).substr(3, 2) == k) or m.S["p"][g]["mano"].any(func(c): return M.chiave(c).substr(3, 2) == k) \
+			or m.S["p"][g]["mazzo"].any(func(c): return c >= 0 and M.chiave(c).substr(3, 2) == k) or m.S["p"][g]["scarti"].any(func(c): return M.chiave(c).substr(3, 2) == k)
+		if ha and not Bot.scheda(k, int(m.sc["n"]), fa).is_empty():
+			tipi.append(k)
+	var col := 4
+	var righe := ceili(tipi.size() / float(col))
+	var cw := (W - 32 - 24 - (col - 1) * 10) / col
+	var ch := (H - 32 - 62 - 66 - (righe - 1) * 10) / righe
+	for i in tipi.size():
+		var s := Bot.scheda(tipi[i], int(m.sc["n"]), fa)
+		var q := UI.pannello(n, Rect2(12 + (i % col) * (cw + 10), 60 + (i / col) * (ch + 10), cw, ch), Color(0.97, 0.95, 0.88), Color(0.16, 0.13, 0.09), 2, 12)
+		var testa := UI.pannello(q, Rect2(0, 0, cw, 38), UI.FAZ[fa], Color.TRANSPARENT, 0, 10)
+		UI.scritta(testa, Rect2(14, 0, cw - 80, 38), Bot.NOMI[tipi[i]], 24, Color(1, 0.98, 0.93), UI.stencil)
+		UI.scritta(testa, Rect2(cw - 74, 0, 60, 38), s["n"], 19, Color(1, 0.98, 0.93, 0.8), UI.macchina, HORIZONTAL_ALIGNMENT_RIGHT)
+		# corpo più grande che ci sta
+		var testi: Array = s["linee"].map(func(r):
+			var t := Bot.testo_riga(r)
+			return (t[0] + ": " if t[0] != "" else "") + t[1])
+		var corpo := 21
+		while corpo > 13:
+			var tot := 0.0
+			for t in testi:
+				tot += _alto_testo(t, cw - 70, corpo) + 12
+			if tot <= ch - 50:
+				break
+			corpo -= 1
+		var y := 46.0
+		for r in testi.size():
+			var a := _alto_testo(testi[r], cw - 70, corpo)
+			UI.scritta(q, Rect2(6, y, 40, a), ["I", "II", "III", "IV", "V", "VI"][r], corpo + 3, UI.FAZ[fa], UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
+			var b := UI.pannello(q, Rect2(48, y, cw - 58, a + 6), Color(UI.FAZ[fa], 0.13), Color.TRANSPARENT, 0, 4)
+			UI.scritta(b, Rect2(6, 3, cw - 70, a), testi[r], corpo, UI.c("inch"), UI.testo_f, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP, true)
+			y += a + 12
+	UI.bottone(n, Rect2((W - 32) / 2 - 110, H - 32 - 56, 220, 46), "Chiudi", chiudi, "forte", 24)
+
+func _alto_testo(t: String, w: float, corpo: int) -> float:
+	return UI.testo_f.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, w - 4, corpo).y + 2
+
+## il conto dei punti, voce per voce
+func _p_punti(chiudi: Callable) -> void:
+	var l := m.dettaglio_punti()
+	var con_punti := false
+	for g in 2:
+		for o in m._obiettivi(g):
+			if o["t"] == "punti":
+				con_punti = true
+	if not con_punti:
+		l = []
+	var righe := ceili(l.size() / 2.0) if l.size() > 8 else l.size()
+	var h := 330.0 + righe * 42
+	var n := UI.foglio(sopra, Rect2(W / 2 - 520, (H - h) / 2, 1040, h), "A che punto siamo")
+	for g in 2:
+		var fa: String = m.sc["faz"][g]
+		var q := UI.pannello(n, Rect2(20 + g * 505, 66, 495, 116), UI.FAZ[fa], Color.TRANSPARENT, 0, 6)
+		var st := m.stato_obiettivo(g)
+		UI.scritta(q, Rect2(16, 6, 300, 36), m.faz(g), 28, Color(1, 0.98, 0.93), UI.stencil)
+		UI.scritta(q, Rect2(16, 44, 320, 66), m.testo_obiettivo(g), 20, Color(1, 0.98, 0.93), UI.testo_f, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP, true)
+		UI.scritta(q, Rect2(330, 12, 155, 56), st[0], 46, Color.WHITE, UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.scritta(q, Rect2(330, 74, 155, 30), st[1], 19, Color.WHITE, UI.testo_f, HORIZONTAL_ALIGNMENT_CENTER)
+	for i in l.size():
+		var v: Array = l[i]
+		var due := l.size() > 8
+		var x := 20.0 + (505.0 * (i / righe) if due else 0.0)
+		var w := 495.0 if due else 1000.0
+		var y := 194.0 + (i % righe) * 42
+		var col: Color = UI.FAZ[m.sc["faz"][v[2]]] if v[2] >= 0 else Color(0.62, 0.58, 0.5)
+		var r := UI.pannello(n, Rect2(x, y, w, 37), Color(1, 1, 1, 0.55), col, 2, 4)
+		UI.pannello(r, Rect2(0, 0, 46, 37), col, Color.TRANSPARENT, 0, 4)
+		UI.scritta(r, Rect2(0, 1, 46, 35), str(v[1]), 25, Color.WHITE, UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.scritta(r, Rect2(58, 2, w - 210, 33), v[0], 21, UI.c("inch"), UI.forte)
+		UI.scritta(r, Rect2(w - 150, 2, 140, 33), m.faz(v[2]) if v[2] >= 0 else ("di nessuno" if v[2] == -1 else "intatta"), 20, col.darkened(0.15), UI.forte, HORIZONTAL_ALIGNMENT_RIGHT)
+	var y2 := 200.0 + righe * 42
+	UI.scritta(n, Rect2(30, y2, 980, 58), ("Contano solo le tessere controllate, col simbolo della nazione: il binocolo dice solo che la tessera è stata esplorata." + (" Le strutture danno punti all'Italia se controlla la tessera, agli LRDG se le distruggono." if m.africa() else " Se il nemico ne prende il controllo, i punti passano a lui.")) if con_punti else "In questa missione non si contano i punti: decidono gli obiettivi scritti qui sopra.", 20, UI.c("tenue"), UI.testo_f, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, true)
+	UI.bottone(n, Rect2(410, h - 62, 220, 48), "Chiudi", chiudi, "forte", 24)
+
+## il log della partita: posizione iniziale, tutti gli ordini, dadi ed esito
+func _scarica_log() -> void:
+	var d := registro.duplicate()
+	d["esito"] = m.S["esito"]
+	d["diario"] = diario
+	var ora := Time.get_datetime_string_from_system().replace(":", "").replace("T", "-")
+	var nome := "undaunted_%s_%s.json" % [sc_id, ora]
+	if rete.web:
+		rete.scarica(nome, JSON.stringify(d))
+	else:
+		_scrivi_file("user://" + nome, JSON.stringify(d))
+	_avviso("Log della partita salvato: " + nome)
+	sporco = true
+
+func _apri_registro() -> void:
+	registro = {"gioco": "undaunted", "formato": 1, "scenario": sc_id, "modo": modo, "livello": livello, "posti": posti.map(func(q): return q["tipo"]), "inizio": m.S.duplicate(true), "ordini": []}
+
 func _p_fine() -> void:
 	var e: Dictionary = m.S["esito"]
 	var v: int = e["v"]
 	var fa: String = m.sc["faz"][v]
-	var n := UI.foglio(sopra, Rect2(W / 2 - 460, H / 2 - 300, 920, 600), "Missione conclusa", UI.FAZ[fa])
+	var n := UI.foglio(sopra, Rect2(W / 2 - 460, H / 2 - 340, 920, 680), "Missione conclusa", UI.FAZ[fa])
 	UI.figura(n, Rect2(380, 66, 160, 160), "segnalini/ini_" + fa)
 	UI.scritta(n, Rect2(30, 232, 860, 60), "Vince %s" % m.faz(v), 48, UI.FAZ[fa], UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
 	UI.scritta(n, Rect2(40, 296, 840, 62), e["m"], 25, UI.c("inch"), UI.macchina, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, true)
@@ -2059,6 +2188,10 @@ func _p_fine() -> void:
 		pannello_ap = ""
 		sporco = true, "", 26)
 	UI.bottone(n, Rect2(470, 500, 410, 64), "Torna al menu", _esci, "", 26)
+	UI.bottone(n, Rect2(40, 580, 410, 64), "Conto dei punti", func():
+		pannello_ap = "punti"
+		sporco = true, "", 26)
+	UI.bottone(n, Rect2(470, 580, 410, 64), "Scarica il log della partita", _scarica_log, "", 26, not registro.is_empty())
 
 # ============================================================================ replay continuo
 func _avvia_replay() -> void:
@@ -2130,7 +2263,7 @@ func _d_replay() -> void:
 func _pubblica(ev: Array) -> void:
 	if ospite or m == null or not modo in ["tv", "online"] or rete.codice == "":
 		return
-	var d := {"fase": "gioco", "v": versione, "sc": sc_id, "gp": posti, "pub": m.vista(-1), "log": diario.slice(-6), "ev": ev.filter(func(e): return e["e"] in ["gioca", "iniziativa", "dadi", "muovi", "ferita", "eliminata", "distrutto", "demolita", "danno", "controllo", "soppressa", "riparo", "bomba", "fuga", "esplora", "schiera", "ripresa"]), "priv": {}}
+	var d := {"fase": "gioco", "v": versione, "sc": sc_id, "gp": posti, "pub": m.vista(-1), "pt": [m.stato_obiettivo(0), m.stato_obiettivo(1)], "log": diario.slice(-6), "ev": ev.filter(func(e): return e["e"] in ["gioca", "iniziativa", "dadi", "muovi", "ferita", "eliminata", "distrutto", "demolita", "danno", "controllo", "soppressa", "riparo", "bomba", "fuga", "esplora", "schiera", "ripresa"]), "priv": {}}
 	for g in 2:
 		var q: Dictionary = posti[g]
 		if not q["tipo"] in ["telefono", "online"]:
@@ -2313,6 +2446,7 @@ func _prova(s: String) -> void:
 			sc_id = a[1]
 			modo = "ia" if a[0] != "tv" else "assisti"
 			lato = int(a[3]) if a.size() > 3 else 0
+			livello = int(par.get("livello", str(livello)))
 			_nuova()
 			var giri := int(a[2]) if a.size() > 2 else 0
 			var cons := IA.new(1, 3)

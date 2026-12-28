@@ -215,22 +215,6 @@ func _draw() -> void:
 			draw_set_transform_matrix(tr)
 		if q.has("fuga"):
 			_cerchio_tex(tex("segnalini/fuga"), a + Vector2(0.87, 0.14) * L, 0.22 * L)
-		if S["ob"][t] > 0:
-			var v: int = S["ob"][t]
-			var w := 0.23 * L
-			var p := a + Vector2(L - w, 0.03 * L)
-			if v <= 3:
-				draw_texture_rect(tex("segnalini/ob%d" % v), Rect2(p, Vector2(w, w * 0.83)), false)
-			else:
-				draw_rect(Rect2(p, Vector2(w, w * 0.83)), Color(0.62, 0.36, 0.16))
-				_testo_c(str(v), p + Vector2(w * 0.5, w * 0.42), 30, Color.WHITE, font_t)
-		var k := 0
-		for g in 2:
-			var st: int = S["ct"][t][g]
-			if st > 0:
-				var d := (0.235 if st == 2 else 0.17) * L
-				_cerchio_tex(tex("segnalini/%s_%d" % [m.sc["faz"][g], st]), a + Vector2(0.135 * L, 0.135 * L + k * 0.215 * L), d)
-				k += 1
 		if q.has("radio"):
 			_cerchio_tex(tex("segnalini/radio"), a + Vector2(0.86, 0.36) * L, 0.2 * L)
 	var occ := {}
@@ -278,9 +262,39 @@ func _draw() -> void:
 	l.sort_custom(func(a, b): return _vis[a]["z"] < _vis[b]["z"])
 	for b in l:
 		_pedina(b, pulsa)
+	# obiettivi e controllo stanno sopra le pedine: si devono vedere sempre
+	for t in n:
+		_segni(t)
 	for e in _eff:
 		_effetto(e)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+## bandierina dell'obiettivo (bordata col colore di chi lo tiene) e segnalini di esplorazione e controllo
+func _segni(t: int) -> void:
+	var a := angolo(t)
+	if S["ob"][t] > 0:
+		var v: int = S["ob"][t]
+		var w := 0.23 * L
+		var r := Rect2(a + Vector2(L - w - 3, 0.03 * L), Vector2(w, w * 0.83))
+		for g in 2:
+			if S["ct"][t][g] == 2:
+				draw_rect(r.grow(5), Color(1, 0.98, 0.9))
+				draw_rect(r.grow(4), UI.FAZ[m.sc["faz"][g]])
+		if v <= 3:
+			draw_texture_rect(tex("segnalini/ob%d" % v), r, false)
+		else:
+			draw_rect(r, Color(0.62, 0.36, 0.16))
+			_testo_c(str(v), r.get_center(), 30, Color.WHITE, font_t)
+	var k := 0
+	for g in 2:
+		var st: int = S["ct"][t][g]
+		if st > 0:
+			var d := (0.25 if st == 2 else 0.15) * L
+			var p := a + Vector2(0.135 * L, 0.135 * L + k * 0.21 * L)
+			if st == 2:
+				draw_circle(p, d * 0.5 + 3, Color(1, 0.98, 0.9))
+			_cerchio_tex(tex("segnalini/%s_%d" % [m.sc["faz"][g], st]), p, d)
+			k += 1
 
 func _confine(a: int, b: int) -> Vector2:
 	# punto medio del lato in comune fra due tessere
