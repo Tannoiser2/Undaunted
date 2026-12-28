@@ -101,6 +101,7 @@ func _ready() -> void:
 		osp["codice"] = str(par["s"]).to_upper().left(4)
 		osp["nome"] = rete.carica("undaunted_nome")
 		schermo = "entra"
+	bot_mostra = clampi(int(par.get("botvista", rete.carica("undaunted_bot_mostra") if rete.web else _leggi_file("user://bot_mostra.json"))), 0, 2)
 	if (rete.carica("undaunted_vista") if rete.web else _leggi_file("user://vista.json")) == "3d" or par.get("vista", "") == "3d":
 		_cambia_vista(true)
 	if rete.web:
@@ -182,7 +183,167 @@ func _io() -> int:
 			return g
 	return -1
 
+# ---------------------------------------------------------------------------- il BOT a carte scoperte
+const T_MOSTRA := ["nascoste", "visibili", "passo passo"]
+var bot_mostra := 0           # 0 nascoste, 1 visibili con ritmo automatico, 2 si va avanti con un tocco
+var bot_viste: Array = []     # decisioni ancora da mostrare: {tr, testo, cmd}
+var bot_vista := {}           # quella nella colonna di destra
+var bot_attende := false      # è mostrata ma non ancora eseguita
+var bot_t := 0.0
+
+func _bot_attivo() -> bool:
+	return bot_mostra > 0 and not ospite and m != null and replay.is_empty() and m.S.get("solo", [0, 0]).has(1)
+
+func _bot_a_passi() -> bool:
+	return bot_mostra == 2 and not modo in ["tv", "assisti"]
+
+func _cambia_mostra() -> void:
+	bot_mostra = (bot_mostra + 1) % 3
+	_conserva("bot_mostra", str(bot_mostra))
+	bot_t = 0.6
+	sporco = true
+
+## prepara la spiegazione: le carte che non hanno trovato una riga valida, poi quella che agisce
+func _bot_mostra(b: Bot) -> void:
+	bot_viste = []
+	for tr in b.tracce:
+		if tr["riga"] < 0 and not tr["righe"].is_empty():
+			var dopo: bool = tr["righe"].values().has("dopo")
+			bot_viste.append({"tr": tr, "testo": "Rimandata: la risolve dopo tutte le altre." if dopo else "Nessuna riga vale: la carta va persa.", "cmd": {}})
+	if b.scelta["t"] != "fine":
+		var tr: Dictionary = b.tracce[-1] if not b.tracce.is_empty() and b.tracce[-1]["c"] == b.scelta["c"] else {"c": b.scelta["c"], "g": m.S["turno"], "tipo": M.chiave(b.scelta["c"]).substr(3, 2), "righe": {}, "riga": -1, "dado": 0, "meta": "", "nota": ""}
+		bot_viste.append({"tr": tr, "testo": Bot.spiega(m, b.scelta), "cmd": b.scelta})
+	else:
+		bot_viste.append({"tr": {}, "testo": "", "cmd": b.scelta})
+	_bot_avanti()
+
+func _bot_avanti() -> void:
+	if bot_attende and not bot_vista.is_empty() and not bot_vista["cmd"].is_empty():
+		bot_attende = false
+		_esegui(bot_vista["cmd"])
+		attesa = 0.3
+		return
+	bot_attende = false
+	if bot_viste.is_empty():
+		return
+	var v: Dictionary = bot_viste.pop_front()
+	if v["tr"].is_empty():
+		_esegui(v["cmd"])
+		attesa = 0.4
+		return
+	bot_vista = v
+	bot_attende = true
+	bot_t = 1.7 if v["cmd"].is_empty() else 2.8
+	rete.suono("carta")
+	_pulisci_scelta()
+	var ped: String = M.tipo_di(v["tr"]["c"])["ped"]
+	if ped != "":
+		mappa.scelta = _visto(ped)
+	var x = v["cmd"].get("x")
+	if x is Dictionary and x.has("p"):
+		mappa.ev_tessere[x["p"][-1]] = C_VERDE
+	elif x is Dictionary and x["b"] != "str":
+		mappa.ev_pedine[x["b"]] = {"c": C_ROSSO, "s": "%d%%" % roundi(v["cmd"].get("pr", 0.0) * 100)}
+	elif x is Dictionary and ped != "":
+		mappa.ev_tessere[m.pos_azione(ped)] = C_ROSSO
+	elif x is Array:
+		for t in x:
+			if t is int and t >= 0:
+				mappa.ev_tessere[t] = C_VERDE
+	elif x is int and x >= 0 and x < m.adj.size():
+		mappa.ev_tessere[x] = C_ROSSO
+	sporco = true
+
+## colonna di destra: la carta, la decisione in chiaro e la scheda con le righe scartate e quella seguita
+func _d_bot(n: Control, r: Rect2) -> void:
+	var w := r.size.x - 24
+	var tr: Dictionary = bot_vista["tr"]
+	var fa: String = m.sc["faz"][tr["g"]]
+	var tit := UI.pannello(n, Rect2(12, 8, w, 34), UI.FAZ[fa], Color.TRANSPARENT, 0, 3)
+	UI.scritta(tit, Rect2(8, 0, w - 16, 34), "BOT: " + M.tipo_di(tr["c"])["nome"], 22, Color(1, 0.98, 0.93), UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
+	var ch := 184.0
+	var cw := ch * 455 / 631
+	_carta(n, Rect2(12, 48, cw, ch), tr["c"])
+	# la decisione
+	var q := UI.pannello(n, Rect2(20 + cw, 48, w - cw - 8, ch), Color(0.97, 0.95, 0.88), Color(1, 0.86, 0.35) if bot_attende else Color.TRANSPARENT, 3, 6)
+	var qw := w - cw - 28
+	var capo: String = "Riga " + Bot.ROMANI[tr["riga"]] if tr["riga"] >= 0 else ("Carta persa" if bot_vista["cmd"].is_empty() and not tr["righe"].values().has("dopo") else "Carta")
+	if tr["dado"] > 0:
+		capo += ", dado %d" % tr["dado"]
+	UI.scritta(q, Rect2(10, 4, qw, 30), capo, 23, Color(0.62, 0.16, 0.08), UI.stencil)
+	var t: String = bot_vista["testo"]
+	if tr["meta"] != "":
+		t += "\nMeta " + tr["meta"] + "."
+	if tr["nota"] != "":
+		t += "\n" + tr["nota"]
+	var corpo := 23
+	while corpo > 12 and _alto_testo(t, qw, corpo) > ch - 42:
+		corpo -= 1
+	UI.scritta(q, Rect2(10, 36, qw, ch - 40), t, corpo, UI.c("inch"), UI.testo_f, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP, true)
+	# la scheda
+	var y0 := 48 + ch + 8
+	var alto := r.size.y - y0 - 58
+	var s := Bot.scheda(tr["tipo"], Bot.numero(m.sc), fa)
+	var testi: Array = s.get("linee", []).map(func(l):
+		var z := Bot.testo_riga(l)
+		var tutto: String = (z[0] + ": " if z[0] != "" else "") + z[1]
+		return tutto.left(1).to_upper() + tutto.substr(1))
+	var tw := w - 40 - 70
+	var intere := true
+	var alt := func(i: int, cc: int, tutte: bool) -> float: return _alto_testo(testi[i], tw - 10, cc) if tutte or i == tr["riga"] else float(cc + 8)
+	corpo = 19
+	while testi.size() > 0:
+		var tot := 0.0
+		for i in testi.size():
+			tot += alt.call(i, corpo, intere) + 7
+		if tot <= alto:
+			break
+		corpo -= 1
+		if corpo < 15 and intere:
+			# non ci sta tutta: per esteso resta solo la riga seguita, le altre su una riga sola
+			intere = false
+			corpo = 18
+		elif corpo < 11:
+			break
+	var y := y0
+	for i in testi.size():
+		var a: float = alt.call(i, corpo, intere)
+		var esito: String = tr["righe"].get(i, "")
+		var si: bool = i == tr["riga"]
+		var p := UI.pannello(n, Rect2(12, y, w, a + 4), Color(1, 0.9, 0.55) if si else (Color(0.97, 0.95, 0.88, 0.32) if esito != "" else Color(0.97, 0.95, 0.88, 0.62)), Color(0.85, 0.5, 0.05), 3 if si else 0, 4)
+		var tinta: Color = UI.c("inch") if si or esito == "" else Color(1, 0.97, 0.88, 0.8)
+		UI.scritta(p, Rect2(2, 0, 36, a + 4), Bot.ROMANI[i], corpo, Color(0.62, 0.16, 0.08) if si else tinta, UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
+		var testo: String = testi[i]
+		if not intere and not si:
+			testo = testo.replace("\n", " ")
+			var largo := func(z: String) -> float: return UI.testo_f.get_string_size(z, HORIZONTAL_ALIGNMENT_LEFT, -1, corpo).x
+			if largo.call(testo) > tw - 10:
+				while testo.length() > 4 and largo.call(testo + "...") > tw - 10:
+					testo = testo.left(-1)
+				testo += "..."
+		UI.scritta(p, Rect2(40, 1, tw - 6, a + 2), testo, corpo, tinta, UI.testo_f, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER, intere or si)
+		UI.scritta(p, Rect2(w - 72, 0, 68, a + 4), {"si": "seguita", "falsa": "non vale", "no": "non può", "dopo": "rimanda"}.get("si" if si else esito, ""), mini(corpo, 15), Color(0.62, 0.16, 0.08) if si else tinta, UI.forte, HORIZONTAL_ALIGNMENT_RIGHT)
+		y += a + 7
+	UI.zona(n, Rect2(12, 8, w, r.size.y - 66), func():
+		bot_scelta = tr["tipo"]
+		_apri("bot"))
+	var bw := (w - 8) / 2
+	UI.bottone(n, Rect2(12, r.size.y - 52, bw, 46), "Ritmo: " + ("a tocco" if _bot_a_passi() else "da solo"), func():
+		bot_mostra = 1 if bot_mostra == 2 else 2
+		_conserva("bot_mostra", str(bot_mostra))
+		sporco = true, "", 20, not modo in ["tv", "assisti"])
+	UI.bottone(n, Rect2(20 + bw, r.size.y - 52, bw, 46), "Avanti", func(): _bot_avanti(), "rosso", 23, bot_attende)
+
 func _turno_ia(d: float) -> void:
+	if bot_attende:
+		if pannello_ap == "" and mappa.ferma():
+			bot_t -= d
+		if not _bot_attivo() or (bot_t <= 0.0 and not _bot_a_passi()):
+			_bot_avanti()
+		return
+	if not bot_viste.is_empty():
+		_bot_avanti()
+		return
 	if m.S["fase"] == "fine" or (not tut.is_empty() and not tut.get("libero", false)):
 		return
 	var g := -1
@@ -207,6 +368,9 @@ func _turno_ia(d: float) -> void:
 		pensa = false
 		if ia[g] is Bot and ia[g].scelta.has("c") and ia[g].scelta.get("i", 0) != M.RIPRENDI:
 			diario.append({"g": g, "s": "BOT, scheda %s, riga %s." % [Bot.NOMI[M.chiave(ia[g].scelta["c"]).substr(3, 2)], Bot.ROMANI[ia[g].ultima]]})
+		if ia[g] is Bot and _bot_attivo():
+			_bot_mostra(ia[g])
+			return
 		_esegui(ia[g].scelta)
 		attesa = 0.55
 
@@ -307,6 +471,8 @@ func _mostra_evento(e: Dictionary) -> void:
 	match e["e"]:
 		"gioca", "riparo":
 			vetrina = {"g": e["g"], "c": e["c"], "a": e.get("a", "riparo")}
+			if not bot_vista.is_empty() and bot_vista["tr"]["g"] != e["g"]:
+				bot_vista = {}
 			esito_dadi = {}
 			rete.suono("carta")
 			sporco = true
@@ -437,6 +603,9 @@ func _fai_ia(nuova: bool) -> void:
 		m.prepara_solo(so)
 
 func _avvia_tavolo() -> void:
+	bot_viste = []
+	bot_vista = {}
+	bot_attende = false
 	tabella = []
 	coda = []
 	t_ev = 0.0
@@ -1056,6 +1225,9 @@ func _d_dettaglio() -> void:
 				livello = i
 				sporco = true, "forte" if mini(livello, nl - 1) == i else "", 22)
 		y += 56
+		if livello == 3:
+			UI.bottone(f, Rect2(140, y, w - 180, 46), "Carta e decisioni del BOT: " + T_MOSTRA[bot_mostra], _cambia_mostra, "forte" if bot_mostra > 0 else "", 21)
+			y += 56
 	var aiuto := M.aiuto_per(sc_id)
 	var mz := (w - 50) / 2
 	var scritta := "Forze: come nel libro"
@@ -1408,7 +1580,7 @@ func _d_tavolo() -> void:
 	var tv := modo in ["tv", "assisti"] and not ospite
 	var top := 78.0
 	var basso := 112.0 if tv else 276.0
-	var destra := 332.0
+	var destra := 430.0 if _bot_attivo() else 332.0
 	var ha_vei: bool = not S["v"].is_empty()
 	var sinistra := 196.0 if ha_vei else 0.0
 	var area := Rect2(sinistra, top, W - sinistra - destra, H - top - basso)
@@ -1650,6 +1822,9 @@ func _d_colonna(r: Rect2, io: int) -> void:
 		for i in voci.size():
 			var bw := (w - 6) / 2 if due else w
 			UI.bottone(n, Rect2(12 + (i % 2) * (bw + 6) if due else 12.0, y + (i / 2 if due else i) * (bh + 6), bw, bh), voci[i][0], voci[i][1], voci[i][2], 19)
+		return
+	if _bot_attivo() and not bot_vista.is_empty():
+		_d_bot(n, r)
 		return
 	# niente di scelto: l'ultima carta giocata e le carte già giocate nel turno
 	if not vetrina.is_empty() and vetrina["c"] >= 0:
@@ -2049,10 +2224,13 @@ func _d_pannello() -> void:
 				v.insert(2, ["Schede del BOT", func():
 					pannello_ap = "bot"
 					sporco = true, ""])
+				if not ospite:
+					v.insert(3, ["Decisioni del BOT: " + T_MOSTRA[bot_mostra], _cambia_mostra, ""])
+			var passo := minf(74, 620.0 / v.size())
 			for i in v.size():
-				if ospite and i in [1, 4]:
+				if ospite and ((v[i][0] as String).begins_with("Consigli") or (v[i][0] as String).begins_with("Ricomincia")):
 					continue
-				UI.bottone(n, Rect2(40, 74 + i * 74, 520, 62), v[i][0], v[i][1], v[i][2], 24)
+				UI.bottone(n, Rect2(40, 74 + i * passo, 520, passo - 11), v[i][0], v[i][1], v[i][2], 24)
 		"fine":
 			_p_fine()
 
@@ -2101,6 +2279,11 @@ var bot_scelta := "fu"
 ## le schede che guidano il BOT in questa missione
 func _p_bot(chiudi: Callable) -> void:
 	var g: int = m.S["solo"].find(1)
+	var tr: Dictionary = bot_vista.get("tr", {})
+	if not tr.is_empty() and _bot_attivo():
+		g = tr["g"]
+	else:
+		tr = {}
 	var fa: String = m.sc["faz"][g]
 	var n := UI.foglio(sopra, Rect2(16, 16, W - 32, H - 32), "Schede del BOT, %s" % m.faz(g))
 	var tipi: Array = []
@@ -2151,7 +2334,8 @@ func _p_bot(chiudi: Callable) -> void:
 		var k := r - (1 if s.has("come") else 0)
 		if k >= 0:
 			UI.scritta(q, Rect2(8, y, 60, a + 6), Bot.ROMANI[k], corpo + 3, UI.FAZ[fa], UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
-		var b := UI.pannello(q, Rect2(72, y, cw - 86, a + 6), Color(UI.FAZ[fa], 0.13), Color.TRANSPARENT if k >= 0 else UI.FAZ[fa], 0 if k >= 0 else 2, 4)
+		var seguita: bool = k >= 0 and tr.get("tipo", "") == bot_scelta and tr.get("riga", -1) == k
+		var b := UI.pannello(q, Rect2(72, y, cw - 86, a + 6), Color(1, 0.86, 0.35, 0.6) if seguita else Color(UI.FAZ[fa], 0.13), Color(0.85, 0.5, 0.05) if seguita else (Color.TRANSPARENT if k >= 0 else UI.FAZ[fa]), 3 if seguita else (0 if k >= 0 else 2), 4)
 		UI.scritta(b, Rect2(8, 3, cw - 100, a), testi[r], corpo, UI.c("inch"), UI.testo_f, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_CENTER, true)
 		y += a + 14
 	UI.bottone(n, Rect2((W - 32) / 2 - 110, H - 32 - 56, 220, 46), "Chiudi", chiudi, "forte", 24)
@@ -2476,6 +2660,7 @@ func _prova(s: String) -> void:
 			_apri_scenari(a[1])
 		"dettaglio":
 			sc_id = a[1]
+			livello = int(par.get("livello", str(livello)))
 			gruppo = "normandia" if sc_id[0] == "N" else "africa"
 			_vai("dettaglio")
 		"regole":

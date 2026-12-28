@@ -15,6 +15,11 @@ var _dopo := {}           # carte da risolvere dopo tutte le altre -> riga da cu
 var _dopo_ora := -1
 var ultima_prova := 0
 var ultima := -1          # riga della scheda appena applicata
+var tracce: Array = []    # il ragionamento dell'ultima decisione, una voce per carta esaminata
+var _tr := {}             # voce in corso: {c, tipo, righe {riga: esito}, riga, dado, meta, nota}
+var _dado := 0
+var _meta := ""
+var _nota := ""
 
 static func carica() -> void:
 	if SCHEDE.is_empty():
@@ -57,6 +62,7 @@ func inizia(m: Motore, g: int) -> void:
 
 func _decidi(m: Motore, g: int) -> void:
 	scelta = {"t": "fine"}
+	tracce = []
 	if _round != m.S["round"]:
 		_round = m.S["round"]
 		_saltate = {}
@@ -69,6 +75,9 @@ func _decidi(m: Motore, g: int) -> void:
 		var cmd := _mossa_piano(m, g, _piano.pop_front())
 		if not cmd.is_empty():
 			scelta = cmd
+			_tr["nota"] = "Continua la manovra decisa prima."
+			_tr["meta"] = ""
+			tracce.append(_tr.duplicate(true))
 			return
 		_piano = []
 	# la carta continua da un'altra riga («esci, poi III»)
@@ -79,6 +88,7 @@ func _decidi(m: Motore, g: int) -> void:
 		var a: Dictionary = m.S["att"]
 		if not a.is_empty() and a["c"] == c and not a["fatto"]:
 			var cmd := _carta(m, g, c, da)
+			tracce.append(_tr.duplicate(true))
 			if not cmd.is_empty():
 				scelta = cmd
 				return
@@ -98,6 +108,7 @@ func _decidi(m: Motore, g: int) -> void:
 	l.sort_custom(func(a, b): return voto.call(a) > voto.call(b))
 	for c in l:
 		var cmd := _carta(m, g, c, _dopo.get(c, 0))
+		tracce.append(_tr.duplicate(true))
 		if not cmd.is_empty():
 			scelta = cmd
 			return
@@ -120,21 +131,29 @@ var _chi := ""            # pedina della carta in corso
 func _carta(m: Motore, g: int, c: int, da := 0) -> Dictionary:
 	_x = m.dati_solo(g)
 	_chi = Motore.tipo_di(c)["ped"]
+	if da == 0 or _tr.get("c", -1) != c:
+		_tr = {"c": c, "g": g, "righe": {}}
+	_tr.merge({"tipo": _tipo(Motore.chiave(c)), "riga": -1, "dado": 0, "meta": "", "nota": ""}, true)
 	if m.soppressa(c):
 		return {"t": "az", "c": c, "i": Motore.RIPRENDI}
 	var k := Motore.chiave(c)
 	var s := scheda(_tipo(k), numero(m.sc), m.sc["faz"][g])
 	if s.has("come") and _vera(m, g, c, s["come"][0]):
 		s = scheda(s["come"][1], numero(m.sc), m.sc["faz"][g])
+		_tr["tipo"] = s.get("tipo", _tr["tipo"])
 	if s.is_empty():
 		return {}
 	# chi resta al volante al posto dell'autista guida come avrebbe fatto lui
 	var v := _vei(m, _chi) if _chi != "" else ""
 	if da == 0 and v != "" and _x.get("guida", {}).has(v) and k.substr(3, 2) != _x["guida"][v] and m.posti_di(_chi).has(0):
-		for r in scheda(_x["guida"][v], numero(m.sc), m.sc["faz"][g]).get("linee", []):
-			if r["fa"] == "conduci":
-				var cmd := _riga(m, g, c, r)
+		var sost: Array = scheda(_x["guida"][v], numero(m.sc), m.sc["faz"][g]).get("linee", [])
+		for i in sost.size():
+			if sost[i]["fa"] == "conduci":
+				_meta = ""
+				var cmd := _riga(m, g, c, sost[i])
 				if not cmd.is_empty():
+					ultima = i
+					_tr.merge({"tipo": _x["guida"][v], "riga": i, "meta": _meta, "nota": "Sta alla guida: segue la scheda dell'autista."}, true)
 					return cmd
 	return _linee(m, g, c, s["linee"], da)
 
@@ -144,13 +163,21 @@ func _linee(m: Motore, g: int, c: int, linee: Array, da: int) -> Dictionary:
 			if not _dopo.has(c):
 				_dopo[c] = i + 1
 				_dopo_ora = c
+				_tr["righe"][i] = "dopo"
 				return {}
+			_tr["righe"][i] = "no"
 			continue
 		ultima_prova = i
+		_dado = 0
+		_meta = ""
+		_nota = ""
 		var r := _riga(m, g, c, linee[i])
 		if not r.is_empty():
 			ultima = i
+			_tr["righe"][i] = "si"
+			_tr.merge({"riga": i, "dado": _dado, "meta": _meta, "nota": _nota}, true)
 			return r
+		_tr["righe"][i] = "no" if _vera(m, g, c, linee[i].get("se", "")) else "falsa"
 	return {}
 
 # ---------------------------------------------------------------------------- condizioni
@@ -403,11 +430,20 @@ func _riga(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
 		"attacca", "sopprimi", "anticarro", "mitraglia", "demolisci":
 			return _fuoco(m, g, c, r)
 		"tira3":
-			var tre: Array = [_riga(m, g, c, r["a"]), _riga(m, g, c, r["b"]), _riga(m, g, c, r["c"])]
+			var tre: Array = []
+			var spieg: Array = []
+			for q in ["a", "b", "c"]:
+				_meta = ""
+				_nota = ""
+				tre.append(_riga(m, g, c, r[q]))
+				spieg.append([_meta, _nota])
 			var n := rng.randi_range(1, 10)
+			_dado = n
 			var q := 0 if n <= int(r.get("fino", 3)) else (1 if n <= int(r.get("fino2", 6)) else 2)
 			for k in 3:
 				if not tre[(q + k) % 3].is_empty():
+					_meta = spieg[(q + k) % 3][0]
+					_nota = spieg[(q + k) % 3][1]
 					return tre[(q + k) % 3]
 			return {}
 		"ripara":
@@ -461,10 +497,18 @@ func _riga(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
 		"tira":
 			# un tiro di dado decide; se una sola delle azioni è possibile si fa quella
 			var a := _riga(m, g, c, r["a"])
+			var sa := [_meta, _nota]
+			_meta = ""
+			_nota = ""
 			var b := _riga(m, g, c, r["b"])
-			if a.is_empty() or b.is_empty():
-				return b if a.is_empty() else a
-			return a if rng.randi_range(1, 10) <= int(r["fino"]) else b
+			var prima: bool = b.is_empty()
+			if not a.is_empty() and not b.is_empty():
+				_dado = rng.randi_range(1, 10)
+				prima = _dado <= int(r["fino"])
+			if prima:
+				_meta = sa[0]
+				_nota = sa[1]
+			return a if prima else b
 		"muovi":
 			return _muovi(m, g, c, r, Motore.tipo_di(c)["ped"])
 		"verso":
@@ -625,6 +669,9 @@ func _fuoco(m: Motore, g: int, c: int, r: Dictionary) -> Dictionary:
 		if v > bv:
 			bv = v
 			best = x
+	_nota = "Difesa totale %d, riesce al %d%%." % [int(best[1]["s"]), roundi(best[1]["p"] * 100)]
+	if voci.size() > 1:
+		_nota += " Scelto fra %d bersagli possibili%s." % [voci.size(), ": è il più pericoloso" if per and best[1]["b"] != "str" else ""]
 	return {"t": "az", "c": c, "i": best[0]["i"], "x": {"b": best[1]["b"], "o": best[1]["o"]}, "pr": best[1]["p"]}
 
 # ---------------------------------------------------------------------------- veicoli
@@ -890,9 +937,11 @@ func _voce(m: Motore, g: int, s: String, da := -1) -> Array:
 func _dove(m: Motore, g: int, c: int, voci: Array, raggio: Array, da: int) -> int:
 	for v in voci:
 		var l: Array = []
+		var perche := ""
 		if v[0] is Array:
 			# avvicinarsi alla prima meta esistente fra quelle elencate
 			for s in v[0]:
+				perche = "più vicino a: " + _nome_voce(s)
 				var via := _percorso(m) if s == "traguardo" else []
 				if not via.is_empty():
 					# avanti lungo il percorso: la tappa più lontana che si raggiunge
@@ -932,10 +981,12 @@ func _dove(m: Motore, g: int, c: int, voci: Array, raggio: Array, da: int) -> in
 				if not l.is_empty():
 					break
 		else:
+			perche = _nome_voce(v[0])
 			var mete := _voce(m, g, v[0], da)
 			l = raggio.filter(func(t): return mete.has(t))
 		l = _ordina(m, g, c, l, v[1])
 		if not l.is_empty():
+			_meta = "%s) %s" % ["ABCD"[voci.find(v)], perche]
 			return l[0]
 	return -1
 
@@ -1286,3 +1337,37 @@ static func testo_pericolosi(m: Motore, g: int) -> Array:
 		var chi: String = s.get_slice("@", 0)
 		var t: String = {"*": "Chiunque sia", "C": "Chi può controllare", "D": "Chi può demolire"}.get(chi, " o ".join(Array(chi.split(",")).map(func(q): return NOMI.get(q, q))))
 		return t + ("" if not s.contains("@") else " " + T_DOVE[s.get_slice("@", 1)]))
+
+## la decisione detta in una frase, per la colonna del tavolo
+static func spiega(m: Motore, cmd: Dictionary) -> String:
+	match cmd["t"]:
+		"ispira2":
+			return "Ispira la sua squadra: le prossime 2 carte agiscono due volte."
+		"vei":
+			var posto: String = ["davanti", "al centro", "dietro"][int(cmd.get("p", 0))]
+			return {"scendi": "Scende dal veicolo.", "sali": "Sale su %s, %s." % [Motore.nome_pedina(cmd["v"]) if cmd["v"] != "" else "", posto], "sposta": "Cambia posto: %s." % posto}[cmd["m"]]
+		"az":
+			if cmd["i"] == Motore.RIPRENDI:
+				return "Era soppresso: usa la carta per riprendersi."
+			var a: String = m.azione(cmd["c"], cmd["i"]).get("a", "")
+			var nome: String = Motore.NOMI_AZ.get(a, "Agisce")
+			var x = cmd.get("x")
+			if x is Dictionary and x.has("p"):
+				return "Muove %s fino a %s." % [Motore.nome_pedina(x["b"]), m.nome_tessera(x["p"][-1])]
+			if x is Dictionary:
+				var su: String = "la struttura" if x["b"] == "str" else Motore.nome_pedina(x["b"])
+				if x["o"] != "" and x["o"] != x["b"]:
+					su += " (%s)" % Motore.nome_pedina(x["o"])
+				return "%s: %s." % [nome, su]
+			if a in ["muovi", "esplora", "infiltra", "guida", "naviga"] and x is Array and not x.is_empty():
+				return "%s: fuori dalla mappa, in salvo!" % nome if x[-1] < 0 else "%s fino a %s." % [nome, m.nome_tessera(x[-1])]
+			if a == "sorveglia" and x is Array:
+				return "%s: %s." % [nome, ", ".join(x.map(func(t): return m.nome_tessera(t)))]
+			if a in ["rinforza", "aereo"] and x is Array:
+				return "%s: %s." % [nome, ", ".join(x.map(func(k): return Motore.D["tipi"][k]["nome"] + (" " + Motore.D["tipi"][k]["sq"] if m.sc["gioco"] == "normandia" and Motore.D["tipi"][k]["sq"] != "" else "")))]
+			if a in ["bomba", "granata", "punta", "bombarda"] and x is int:
+				return "%s su %s." % [nome, m.nome_tessera(x)]
+			if a == "ripara" and x is String:
+				return "%s: %s." % [nome, Motore.nome_pedina(x)]
+			return nome + "."
+	return ""
