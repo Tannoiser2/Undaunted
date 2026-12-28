@@ -310,6 +310,7 @@ static func regole() -> Array:
 			{"p": "Sulla mappa le tessere verdi sono mete, quelle dorate bersagli di zona, le pedine cerchiate di rosso bersagli con la probabilità di riuscita."},
 			{"p": "Toccare una tua pedina sceglie la sua carta, se l'hai in mano. Toccare una pedina nemica ne mostra difesa e copertura."},
 			{"p": "Mappa: trascina per spostarla, rotella o due dita per ingrandire, tasto destro o due dita in rotazione per girarla. «Vista intera» rimette tutto a posto."},
+			{"p": "Vista 3D: il pulsante in alto a destra sulla mappa passa dal disegno al plastico e torna indietro, anche a metà partita. Ogni miniatura ha una targhetta con il tipo e la squadra; la bandierina col numero è l'obiettivo e prende il colore di chi lo controlla. Tasto destro o due dita per girare e inclinare."},
 			{"p": "Riserve mostra riserve e scarti di entrambi, che sono pubblici. Diario racconta tutto quello che è successo. Consiglio chiede un parere al computer."},
 			{"h1": "Giocare contro il BOT"},
 			{"p": "Oltre a Recluta, Veterano ed Esperto, puoi scegliere il BOT (in tutte le missioni tranne la 12 del Nordafrica e le versioni «più», che non hanno schede): l'avversario del gioco in solitario. Non ragiona, segue una scheda per ogni soldato e per ogni missione; le trovi in italiano nel Menu, alla voce Schede del BOT."},

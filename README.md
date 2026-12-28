@@ -1,5 +1,8 @@
 # Undaunted
 
+- Vista 3D (`scripts/mappa3d.gd`, `paesaggio3d.gd`, `effetti3d.gd`): piante di edifici e alberi in `tools/terreno3d.py`; soldati e trame da Ambush.
+- BOT del solitario (`scripts/bot.gd`, `dati/bot.json`), prova con `tests/bot.gd`.
+
 Versione digitale in Godot, tutta in italiano, di **Undaunted** (David Thompson e Trevor Benjamin, Osprey Games):
 *Normandia*, *Nord Africa* e le missioni di *Rinforzi*.
 

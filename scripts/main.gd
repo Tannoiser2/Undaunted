@@ -5,6 +5,7 @@ extends Control
 const M := preload("res://scripts/motore.gd")
 
 var mappa: Mappa
+var altra_mappa: Mappa = null      # la vista che in questo momento non si usa (2D o 3D)
 var radice: Control
 var sopra: Control            # dadi, carte rivelate, avvisi
 var fondo: TextureRect
@@ -72,13 +73,7 @@ func _ready() -> void:
 	fondo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fondo)
-	mappa = Mappa.new()
-	mappa.font = UI.forte
-	mappa.font_t = UI.stencil
-	mappa.visible = false
-	add_child(mappa)
-	mappa.tessera_cliccata.connect(_clic_tessera)
-	mappa.pedina_cliccata.connect(_clic_pedina)
+	mappa = _nuova_mappa(false)
 	radice = Control.new()
 	radice.set_anchors_preset(Control.PRESET_FULL_RECT)
 	radice.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -106,11 +101,45 @@ func _ready() -> void:
 		osp["codice"] = str(par["s"]).to_upper().left(4)
 		osp["nome"] = rete.carica("undaunted_nome")
 		schermo = "entra"
+	if (rete.carica("undaunted_vista") if rete.web else _leggi_file("user://vista.json")) == "3d" or par.get("vista", "") == "3d":
+		_cambia_vista(true)
 	if rete.web:
 		rete.inizia()
 	get_viewport().size_changed.connect(func(): sporco = true)
 	if par.has("prova"):
 		_prova.call_deferred(str(par["prova"]))
+
+func _nuova_mappa(tre: bool) -> Mappa:
+	var q: Mappa = Mappa3D.new() if tre else Mappa.new()
+	q.font = UI.forte
+	q.font_t = UI.stencil
+	q.visible = false
+	add_child(q)
+	move_child(q, fondo.get_index() + 1)
+	q.tessera_cliccata.connect(_clic_tessera)
+	q.pedina_cliccata.connect(_clic_pedina)
+	return q
+
+## passa dalla mappa disegnata alla vista 3D e viceversa, anche a metà partita
+func _cambia_vista(tre: bool) -> void:
+	if (mappa is Mappa3D) == tre:
+		return
+	var prima := mappa
+	mappa = altra_mappa if altra_mappa != null else _nuova_mappa(tre)
+	altra_mappa = prima
+	prima.visible = false
+	mappa.position = prima.position
+	mappa.size = prima.size
+	mappa.margine_sotto = prima.margine_sotto
+	mappa.per = prima.per
+	mappa.veloce = prima.veloce
+	mappa.visible = schermo == "tavolo"
+	if prima.m != null and not prima.S.is_empty():
+		mappa.m = null
+		mappa.mostra(prima.m, prima.S)
+	for k in ["ev_tessere", "ev_pedine", "ev_via", "ev_bordi", "scelta"]:
+		mappa.set(k, prima.get(k))
+	sporco = true
 
 func _leggi_file(p: String) -> String:
 	return FileAccess.open(p, FileAccess.READ).get_as_text() if FileAccess.file_exists(p) else ""
@@ -291,7 +320,7 @@ func _mostra_evento(e: Dictionary) -> void:
 		"dadi":
 			esito_dadi = e
 			var da := mappa.punto_di(e["chi"]) if e["chi"] != "" else Vector2.INF
-			var alt := {"b": e["b"], "d": 0.9}
+			var alt := {"b": e["b"], "d": 0.9, "chi": e["chi"], "az": e["az"]}
 			if da != Vector2.INF:
 				alt["da"] = da
 			mappa.effetto("sparo", e["t"], alt)
@@ -1393,6 +1422,9 @@ func _d_tavolo() -> void:
 	mappa.size = area.size
 	if cambiata:
 		mappa.adatta()
+	UI.bottone(radice, Rect2(area.end.x - 168, area.position.y + 10, 158, 44), "Vista 2D" if mappa is Mappa3D else "Vista 3D", func():
+		_cambia_vista(not mappa is Mappa3D)
+		_conserva("vista", "3d" if mappa is Mappa3D else "2d"), "scuro", 21)
 	_d_testata(top)
 	if ha_vei:
 		_d_veicoli(Rect2(0, top, sinistra, H - top - basso), pv)
@@ -2208,7 +2240,7 @@ func _p_fine() -> void:
 func _avvia_replay() -> void:
 	pannello_ap = ""
 	replay = {"i": 0, "t": 0.6}
-	mappa.veloce = 0.8
+	mappa.veloce = 1.7 if mappa is Mappa3D else 0.8
 	mappa.per = -1
 	mappa.mostra(m, _stato_replay(0), true)
 	sporco = true
@@ -2238,7 +2270,7 @@ func _passo_replay(d: float) -> void:
 		match e["e"]:
 			"dadi":
 				var da := mappa.punto_di(e["chi"]) if e["chi"] != "" else Vector2.INF
-				var alt := {"b": e["b"], "d": 0.8}
+				var alt := {"b": e["b"], "d": 0.8, "chi": e["chi"], "az": e["az"]}
 				if da != Vector2.INF:
 					alt["da"] = da
 				mappa.effetto("sparo", e["t"], alt)
@@ -2490,6 +2522,24 @@ func _prova(s: String) -> void:
 				pannello_ap = par["pannello"]
 				bot_scelta = par.get("scheda", bot_scelta)
 	sporco = true
+	if par.has("cam") and mappa is Mappa3D:
+		# prove: distanza, inclinazione, rotazione, tessera al centro
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var q := str(par["cam"]).split(",")
+		mappa.distanza = float(q[0])
+		mappa.beccheggio = float(q[1])
+		mappa.imbardata = deg_to_rad(float(q[2]))
+		mappa.bersaglio = Mappa3D.m3(mappa.mezzo(int(q[3])))
+	if par.has("fx"):
+		var q := str(par["fx"]).split(",")
+		await get_tree().create_timer(1.5).timeout
+		var l: Array = m.S["u"].keys().filter(func(b): return m.S["u"][b]["st"] == 1)
+		var a0: String = l.filter(func(b): return m.S["u"][b]["g"] == 0)[0]
+		var b0: String = l.filter(func(b): return m.S["u"][b]["g"] == 1)[-1]
+		if par.has("cam") and mappa is Mappa3D:
+			mappa.bersaglio = Mappa3D.m3(mappa.mezzo(m.S["u"][b0]["t"]))
+		mappa.effetto(q[0], m.S["u"][b0]["t"], {"b": b0, "chi": a0, "az": q[1], "da": mappa.punto_di(a0), "s": "Prova"})
 	if par.has("foto"):
 		await get_tree().create_timer(float(par.get("dopo", "1.2"))).timeout
 		await RenderingServer.frame_post_draw
