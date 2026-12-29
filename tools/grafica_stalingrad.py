@@ -206,6 +206,64 @@ def tessere():
         PG.salva(Image.open(p).convert('RGB').resize((560, 560), Image.LANCZOS), f'{R}/assets/tessere/st{cod}.webp', 86)
     print(len(D['tessere']), 'tessere')
 
+PIC = json.load(open(W + '/altre2.json'))['small']
+def img_small(i):
+    x = PIC[i]; return Image.open(W + '/Images/' + x if os.path.exists(W + '/Images/' + x) else W + '/ridotte/' + x).convert('RGB')
+NOMI_P = dict(fu='FUCILIERI', es='ESPLORATORI', mi='MITRAGLIERI', gn='GENIERI', cec='CECCHINI', tir='TIRATORI', rom='ROMENI', par='PARTIGIANI', acc='ANTICARRO')
+PED = dict(de_gnac=4, de_miac=6, de_fuac=8, de_esac=10, de_gna=12, de_mia=14, de_fua=16, de_esa=18, de_gnbc=20, de_mibc=22, de_fubc=24, de_esbc=26,
+  de_gnb=28, de_mib=30, de_fub=32, de_esb=34, de_gnc=36, de_mic=38, de_fuc=40, de_esc=42, de_rom=44, de_tir=46, de_cec=48,
+  de_p3s=50, de_p4s=51, de_p3t=52, de_p4t=53, de_sgt=54,
+  su_miac=0, su_fuac=2, su_esac=55, su_gna=57, su_mia=59, su_acc=61, su_fua=63, su_esa=65, su_mibc=67, su_fubc=69, su_esbc=71, su_gnb=73, su_mib=75, su_fub=77,
+  su_esb=79, su_mic=81, su_fuc=83, su_esc=85, su_par=87, su_tir=89, su_cec=91, su_kvt=93, su_t34t=94, su_t76t=95)
+def tondo(im, n=344):
+    im = im.resize((n, n), Image.LANCZOS).convert('RGBA'); m = Image.new('L', (n * 4, n * 4)); ImageDraw.Draw(m).ellipse((10, 10, n * 4 - 10, n * 4 - 10), fill=255)
+    im.putalpha(m.resize((n, n), Image.LANCZOS)); return im
+def traduci_pedina(im, k):
+    a = np.array(im.resize((344, 344), Image.LANCZOS)); f = k[:2]; tipo = re.sub(r'[abc]+$', '', k[3:]) if k[3:5] in ('fu', 'es', 'mi', 'gn') else k[3:]
+    if tipo not in NOMI_P: return Image.fromarray(a)
+    y0, y1, x0, x1 = 168, 224, 16, 328; z = a[y0:y1, x0:x1].astype(int)
+    if f == 'de':   # lettere chiare sulla fascia verde (anche a righe)
+        M = (z.min(axis=2) > (178 if tipo == 'tir' else 200)).astype(np.uint8); col = (250, 248, 238)
+    else:           # lettere rosse su bianco (anche a righe rosate)
+        M = ((z[:, :, 0] - z[:, :, 2] > (55 if tipo == 'tir' else 90)) & (z[:, :, 1] < (150 if tipo == 'tir' else 110))).astype(np.uint8); col = (196, 34, 40)
+    M = cv2.morphologyEx(M, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+    rows = np.where(M.sum(axis=1) > 3)[0]
+    if len(rows) == 0: return Image.fromarray(a)
+    ry0, ry1 = rows.min(), rows.max() + 1; G = np.zeros((344, 344), np.uint8); G[y0:y1, x0:x1] = M
+    a = PG.pulisci(a, x0, y0 + ry0 - 3, x1, y0 + ry1 + 3, G, 9 if tipo == 'tir' else 5)
+    s, bl = PG.scritta(NOMI_P[tipo], PG.FT, (ry1 - ry0) * .95, 258, col, .9); o = Image.fromarray(a)
+    o.paste(s, (172 - s.width // 2, round(y0 + ry1 - bl)), s); return o
+def pedine():
+    for k, i in PED.items():
+        PG.salva(tondo(traduci_pedina(img_small(i), k)), f'{R}/assets/pedine/st_{k}.webp', 90)
+        if i not in (50, 51, 52, 53, 54, 93, 94, 95):
+            PG.salva(tondo(traduci_pedina(img_small(i + 1), k)), f'{R}/assets/pedine/st_{k}_s.webp', 88)
+    print(len(PED), 'pedine')
+RESTO = json.load(open('/tmp/resto.json')) if os.path.exists('/tmp/resto.json') else []
+def segnalini():
+    S = R + '/assets/segnalini/'
+    def r(i): return Image.open(W + '/' + RESTO[i]).convert('RGB')
+    def tondo2(im, n=200): return tondo(im, n)
+    for n, i in dict(st_de_ctl=38, st_de_esp=37, st_su_ctl=43, st_su_esp=42, st_de_fumoA=34, st_de_fumoB=36, st_de_fumo2=35, st_su_fumoA=40, st_su_fumoB=41, st_su_fumo2=39).items():
+        PG.salva(tondo2(r(i)), S + n + '.webp', 90)
+    def ritaglia(im, n):   # sagome non rotonde su fondo nero o grigio: maschera dal colore del fondo
+        a = np.array(im); bg = a[2, 2].astype(int); m = (np.abs(a.astype(int) - bg).sum(axis=2) > 40).astype(np.uint8) * 255
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); c = max(cv2.findContours(m, 0, 2)[0], key=cv2.contourArea)
+        M = np.zeros_like(m); cv2.drawContours(M, [c], -1, 255, -1); M = cv2.GaussianBlur(cv2.erode(M, np.ones((3, 3), np.uint8)), (3, 3), 0)
+        o = im.convert('RGBA'); o.putalpha(Image.fromarray(M)); x, y, w, h = cv2.boundingRect(c); o = o.crop((x, y, x + w, y + h)); o.thumbnail((n, n), Image.LANCZOS); return o
+    for n, i in dict(st_vig_deA=9, st_vig_deB=10, st_vig_suA=4, st_vig_suB=27, st_tunnel=22, st_mp1=20, st_mp0=21).items():
+        PG.salva(ritaglia(r(i), 220), S + n + '.webp', 90)
+    for n, i in dict(st_mina_de_A=11, st_mina_de_Ax=12, st_mina_de_B=13, st_mina_de_Bx=14, st_mina_de_C=8, st_mina_de_Cx=7, st_mina_de_=6, st_mina_de_x=5,
+                     st_mina_su_A=23, st_mina_su_Ax=24, st_mina_su_B=25, st_mina_su_Bx=26).items():
+        PG.salva(ritaglia(r(i), 220), S + n + '.webp', 90)
+    for n, i in dict(st_ob1=16, st_ob2=18, st_ob3=19, st_fuga=17).items():
+        PG.salva(PG.angoli(np.array(r(i).resize((220, 220), Image.LANCZOS)), 18), S + n + '.webp', 90)
+    for n, i in dict(st_de_band=0, st_su_band=1, st_de_vit=2, st_su_vit=3).items():
+        PG.salva(tondo2(r(i)) if n.endswith('vit') else r(i).resize((240, 160), Image.LANCZOS), S + n + '.webp', 90)
+    for f, i in (('de', 32), ('su', 33)):
+        PG.salva(PG.angoli(np.array(r(i).resize((455, 631), Image.LANCZOS)), 24), f'{R}/assets/carte/st_dorso_{f}.webp')
+    print('segnalini')
+
 if __name__ == '__main__':
     q = sys.argv[3:] or ['carte', 'tessere']
     for n in q: print(n); globals()[n]()
