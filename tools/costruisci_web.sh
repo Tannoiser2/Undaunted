@@ -17,6 +17,7 @@ for d in carte pedine tessere segnalini tavole; do mkdir -p build/web/img/$d; cp
 cp ludoteca/copertina.webp build/web/img/
 cp dati/dati.json build/web/dati.json
 cp dati/callisto.json build/web/callisto.json
+cp dati/stalingrad.json build/web/stalingrad.json
 # numero di versione (data e ora) per non far usare al browser i file vecchi
 V=$(date -u +%Y%m%d%H%M)
 sed -i "s/__VERSIONE__/$V/g" build/web/index.html

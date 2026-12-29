@@ -105,6 +105,10 @@ func _init() -> void:
 	tavolo.position.y = -0.085
 	mondo.add_child(tavolo)
 
+## veicolo (Nord Africa) o carro armato (Stalingrad, che è una pedina corazzata)
+func _mezzo(b: String) -> bool:
+	return b.begins_with("v_") or (st() and Motore.corazzata(b))
+
 func _ready() -> void:
 	super()
 	visibility_changed.connect(_accendi)
@@ -194,7 +198,7 @@ func mostra(mot: Motore, stato: Dictionary, subito := false) -> void:
 	super(mot, stato, subito)
 	if m == null:
 		return
-	var k: String = str(m.sc.get("id", "")) + str(girata)
+	var k: String = str(m.sc.get("id", "")) + str(girata) + str(stato.get("cod", []))
 	if k != _chiave:
 		_chiave = k
 		for b in pezzi:
@@ -225,10 +229,10 @@ func _posti() -> Dictionary:
 	for t in per:
 		var presi: Array = []
 		var l: Array = per[t]
-		l.sort_custom(func(a, b): return ((a as String).begins_with("v_") and not (b as String).begins_with("v_")) or ((a as String).begins_with("v_") == (b as String).begins_with("v_") and r[a]["z"] < r[b]["z"]))
+		l.sort_custom(func(a, b): return (_mezzo(a) and not _mezzo(b)) or (_mezzo(a) == _mezzo(b) and r[a]["z"] < r[b]["z"]))
 		var a0 := angolo(t)
 		for b in l:
-			var vei := (b as String).begins_with("v_")
+			var vei := _mezzo(b)
 			var ideale: Vector2 = r[b]["p"]
 			var best := ideale
 			var bv := 1e9
@@ -291,7 +295,7 @@ func _marcia(b: String, v: Dictionary, d: float) -> void:
 	var resta := dd.length()
 	for i in via.size():
 		resta += (via[i] as Vector2).distance_to(via[i + 1] if i + 1 < via.size() else v["m"])
-	var vei := b.begins_with("v_")
+	var vei := _mezzo(b)
 	if resta <= 1.5:
 		v["p"] = v["m"]
 		v["corre"] = false
@@ -409,7 +413,10 @@ func _pezzi() -> void:
 			_equipaggio(n, b)
 		else:
 			var gu: bool = S["u"][b]["s"] == 1
-			(n.get_node("giu") as Node3D).visible = gu
+			var rt: bool = S["u"][b].get("r", 0) == 1
+			(n.get_node("giu") as Node3D).visible = gu and not rt
+			if n.has_node("rotta"):
+				(n.get_node("rotta") as Node3D).visible = rt
 
 func _cade(n: Node3D) -> void:
 	# chi è fuori combattimento cade e poi svanisce
@@ -450,6 +457,8 @@ func _crea(b: String) -> Node3D:
 	mondo.add_child(n)
 	var f: String = m.sc["faz"][_g(b)]
 	var col: Color = UI.FAZ[f]
+	if st():
+		return _crea_st(b, n, f, col)
 	if b.begins_with("v_"):
 		var dv: Array = MEZZI[b]
 		var corpo := Node3D.new()
@@ -521,6 +530,99 @@ func _crea(b: String) -> Node3D:
 	n.add_child(giu)
 	return n
 
+# ---------------------------------------------------------------------------- Stalingrad
+const ARMI_ST := {"su": {"fu": "kar98k", "es": "mp40", "mi": "bar", "gn": "mp40", "ce": "kar98k", "ti": "kar98k", "pa": "kar98k", "ac": ""},
+	"de": {"fu": "kar98k", "es": "mp40", "mi": "mg", "gn": "mp40", "ce": "kar98k", "ti": "kar98k", "ro": "kar98k"}}
+const POSTURE_ST := {"mi": "acc", "ce": "prono", "ti": "prono", "ac": "acc", "es": "acc", "gn": "acc"}
+const TIPI_ST := {"fu": "FUCILIERI", "es": "ESPLORATORI", "mi": "MITRAGLIERI", "gn": "GENIERI", "ce": "CECCHINI", "ti": "TIRATORI", "ro": "ROMENI", "pa": "PARTIGIANI", "ac": "ANTICARRO"}
+const CARRI_ST := {"de_p3s": ["PANZER III", Color(0.42, 0.45, 0.42), 0.92], "de_p4s": ["PANZER IV", Color(0.4, 0.43, 0.4), 1.0], "de_p3t": ["PANZER III", Color(0.44, 0.46, 0.43), 0.92],
+	"de_p4t": ["PANZER IV", Color(0.4, 0.43, 0.4), 1.0], "de_sgt": ["STUG", Color(0.5, 0.5, 0.45), 0.95], "su_t34t": ["T-34", Color(0.33, 0.38, 0.24), 1.0],
+	"su_t76t": ["T-34/76", Color(0.36, 0.4, 0.26), 1.0], "su_kvt": ["KV-1", Color(0.3, 0.35, 0.23), 1.08]}
+
+func _crea_st(b: String, n: Node3D, f: String, col: Color) -> Node3D:
+	var sq: String = Motore.D["pedine"][b]["sq"]
+	if Motore.corazzata(b):
+		var dv: Array = CARRI_ST.get(b, ["CARRO", Color(0.4, 0.42, 0.38), 1.0])
+		var corpo := Node3D.new()
+		corpo.name = "corpo"
+		n.add_child(corpo)
+		corpo.add_child(_modello("sherman", dv[2], dv[1]))
+		_anello(n, 0.42)
+		var t := _targa(dv[0], sq if sq != "S" else "S", col, 0.8)
+		t.name = "targa"
+		t.position.y = 0.94
+		n.add_child(t)
+		var giu := Node3D.new()
+		giu.name = "giu"
+		n.add_child(giu)
+		var rt := _targa("IN ROTTA", "", Color(0.7, 0.16, 0.12), 0.5)
+		rt.name = "rotta"
+		rt.position.y = 1.12
+		rt.visible = false
+		n.add_child(rt)
+		corpo.rotation.y = PI if _g(b) == 0 else 0.0
+		return n
+	var k := b.substr(3, 2)
+	var arma: String = ARMI_ST[f].get(k, "kar98k")
+	var base := MeshInstance3D.new()
+	base.name = "base"
+	var c := CylinderMesh.new()
+	c.top_radius = 0.19
+	c.bottom_radius = 0.205
+	c.height = 0.03
+	c.radial_segments = 28
+	base.mesh = c
+	base.material_override = _opaco(col)
+	base.position.y = 0.015
+	n.add_child(base)
+	var corpo := Node3D.new()
+	corpo.name = "corpo"
+	corpo.position.y = 0.03
+	corpo.scale = Vector3.ONE * 1.25
+	n.add_child(corpo)
+	var s := Soldato3D.new()
+	corpo.add_child(s)
+	s.prepara(f, arma)
+	n.set_meta("soldato", s)
+	n.set_meta("tipo", "mg" if k == "mi" else k)
+	if k == "ac":
+		# il cannone anticarro accanto ai serventi
+		var pz := Node3D.new()
+		pz.position = Vector3(0.0, 0.0, 0.2)
+		corpo.add_child(pz)
+		_scatola(pz, Vector3(0, 0.09, 0), Vector3(0.16, 0.1, 0.012), Color(0.32, 0.36, 0.24))
+		_canna(pz, Vector3(0, 0.1, 0.17), 0.36, 0.012)
+		for x in [-0.07, 0.07]:
+			var r := CylinderMesh.new()
+			r.top_radius = 0.045
+			r.bottom_radius = 0.045
+			r.height = 0.02
+			var mi := MeshInstance3D.new()
+			mi.mesh = r
+			mi.material_override = _opaco(Color(0.15, 0.15, 0.13))
+			mi.rotation.z = PI * 0.5
+			mi.position = Vector3(x, 0.045, 0.0)
+			pz.add_child(mi)
+	corpo.rotation.y = 0.0 if _g(b) == 1 else PI
+	_anello(n, 0.23)
+	var t := _targa(TIPI_ST.get(k, (Motore.D["pedine"][b]["nome"] as String).to_upper()), sq, col)
+	t.name = "targa"
+	var post: String = POSTURE_ST.get(k, "piedi")
+	t.position.y = 0.9 if post == "piedi" else (0.72 if post == "acc" else 0.5)
+	n.set_meta("alto", t.position.y)
+	n.add_child(t)
+	var giu := _targa("SOPPRESSA", "", Color(0.75, 0.5, 0.08), 0.5)
+	giu.name = "giu"
+	giu.scale = Vector3.ONE * 0.8
+	giu.visible = false
+	n.add_child(giu)
+	var rt := _targa("IN ROTTA", "", Color(0.7, 0.16, 0.12), 0.5)
+	rt.name = "rotta"
+	rt.scale = Vector3.ONE * 0.8
+	rt.visible = false
+	n.add_child(rt)
+	return n
+
 func _canna(n: Node3D, p: Vector3, lungo: float, r: float) -> void:
 	var c := CylinderMesh.new()
 	c.top_radius = r
@@ -587,7 +689,7 @@ func _muovi_pezzo(b: String, v: Dictionary, d: float) -> void:
 	n.position = m3(v["p"])
 	var corpo: Node3D = n.get_node("corpo")
 	if v.has("verso"):
-		if b.begins_with("v_"):
+		if _mezzo(b):
 			corpo.rotation.y = rotate_toward(corpo.rotation.y, v["verso"], STERZO * veloce * d)
 		else:
 			corpo.rotation.y = lerp_angle(corpo.rotation.y, v["verso"], minf(1.0, d * 11.0 * veloce))
@@ -599,12 +701,12 @@ func _muovi_pezzo(b: String, v: Dictionary, d: float) -> void:
 		(an.material_override as StandardMaterial3D).albedo_color = ev_pedine[b]["c"] if ev_pedine.has(b) else Color(1, 0.88, 0.35)
 		var z := 1.0 + 0.06 * sin(_tempo * 4.0)
 		an.scale = Vector3(z, 0.5, z)
-	if b.begins_with("v_"):
+	if _mezzo(b):
 		return
 	var s: Soldato3D = n.get_meta("soldato")
 	var k: String = n.get_meta("tipo")
 	var giu: bool = S["u"].has(b) and S["u"][b]["s"] == 1
-	var p: String = "piedi" if v.get("corre", false) else ("prono" if giu else POSTURE.get(k, "piedi"))
+	var p: String = "piedi" if v.get("corre", false) else ("prono" if giu else (POSTURE_ST.get(k, POSTURE.get(k, "piedi")) if st() else POSTURE.get(k, "piedi")))
 	if k == "mg" and not v.get("corre", false) and not giu and _tempo - _spari.get(b, -9.0) < 1.6:
 		p = "acc"
 	s.aggiorna({"postura": p, "muove": "" if not v.get("corre", false) else ("cammina" if v["breve"] else "corre"), "passo": v.get("vel", 0.0) / (PASSO if v.get("breve", false) else CORSA), "ora": _tempo, "sparo": _spari.get(b, -1.0), "colpo": _colpi.get(b, -1.0), "nuovo": v.get("nuovo", false)})
@@ -613,13 +715,15 @@ func _muovi_pezzo(b: String, v: Dictionary, d: float) -> void:
 	var alto := 0.5 if p == "prono" else (0.72 if p == "acc" else 0.9)
 	t.position.y = lerpf(t.position.y, alto, minf(1.0, d * 6.0))
 	(n.get_node("giu") as Node3D).position = t.position + Vector3(0, 0.17, 0)
+	if n.has_node("rotta"):
+		(n.get_node("rotta") as Node3D).position = t.position + Vector3(0, 0.17, 0)
 
 ## gli alberi sotto i piedi dei soldati si ritirano, così le miniature si vedono sempre
 func _dirada(d: float) -> void:
 	for a in terreno.alberi:
 		var vuole := 0.0
 		for b in _vis:
-			var r: float = (30.0 if (b as String).begins_with("v_") else 15.0)
+			var r: float = (30.0 if _mezzo(b) else 15.0)
 			if (_vis[b]["p"] as Vector2).distance_to(a[3]) < a[4] * 0.85 + r:
 				vuole = 1.0
 				break
@@ -649,7 +753,7 @@ func _piatto(tx: Texture2D, p: Vector2, w: float, h: float, y: float, dove: Node
 	dove.add_child(mi)
 
 func _segnalini() -> void:
-	var f := str(S["ob"], S["ct"], S["str"], S["mine"], S["p"][0]["mira"], S["p"][1]["mira"], girata)
+	var f := str(S["ob"], S["ct"], S["str"], S["mine"], S["p"][0]["mira"], S["p"][1]["mira"], girata, S.get("fumo", []), S.get("vig", {}), S.get("mpt", []), S.get("tun_via", []), S.get("cod", []))
 	if f == _firma_segni:
 		return
 	_firma_segni = f
@@ -687,11 +791,60 @@ func _segnalini() -> void:
 		conta[kk] = i + 1
 		var lato := mezzo(q[1]) - mezzo(q[0])
 		p += (Vector2(0, 1) if absf(lato.x) > absf(lato.y) else Vector2(1, 0)) * (i * 0.17 - 0.08) * L
-		_piatto(tex("segnalini/mina_" + q[2]), p, 0.19 * L, 0.165 * L, 0.02, segni)
+		if st():
+			var tx := tex("segnalini/" + _mina_st(q))
+			if tx:
+				_piatto(tx, p, 0.22 * L, 0.22 * L * tx.get_size().y / tx.get_size().x, 0.02, segni)
+		else:
+			_piatto(tex("segnalini/mina_" + q[2]), p, 0.19 * L, 0.165 * L, 0.02, segni)
 	for g in 2:
 		var t: int = S["p"][g]["mira"]
 		if t >= 0:
 			_piatto(tex("segnalini/%s_mira" % m.sc["faz"][g]), mezzo(t) + Vector2(0.3, 0.3) * L, 0.34 * L, 0.34 * L, 0.02, segni)
+	if st():
+		_segnalini_st()
+
+## Stalingrad: gallerie, segnalini missione e fuga, punti missione, fumo, sorveglianza
+func _segnalini_st() -> void:
+	for t in m.sc["tessere"].size():
+		var a := angolo(t)
+		var k := 0
+		if S["tun"][t] and not S["tun_via"].has(t):
+			var tx := tex("segnalini/st_tunnel")
+			if tx:
+				_piatto(tx, a + Vector2(0.16, 0.82) * L, 0.24 * L, 0.24 * L * tx.get_size().y / tx.get_size().x, 0.016, segni)
+		for x in [["st_mp0", S["mis"][t]], ["st_fuga", S["fuga"][t]], ["st_mp1", S["mpt"][t]]]:
+			if x[1]:
+				_piatto(tex("segnalini/" + x[0]), a + Vector2(0.86, 0.4 + 0.2 * k) * L, 0.19 * L, 0.19 * L, 0.016, segni)
+				if x[0] == "st_mp1" and S["mpt"][t] > 1:
+					var e := _scritta(segni, str(S["mpt"][t]), m3(a + Vector2(0.86, 0.4 + 0.2 * k) * L, 0.03), 0.14, 0.14, Color(0.1, 0.08, 0.05))
+					e.rotation.x = -PI * 0.5
+				k += 1
+		if S["fumo"][t] != "":
+			effetti_fumo(t)
+		for mg in S["vig"]:
+			if S["vig"][mg] == t:
+				var sq: String = (Motore.D["pedine"][mg]["sq"] as String).left(1)
+				_piatto(tex("segnalini/st_vig_%s%s" % [mg.left(2), sq if sq in ["A", "B"] else "A"]), a + Vector2(0.5, 0.82) * L, 0.24 * L, 0.24 * L, 0.018, segni)
+
+## fumo: dischi grigi sovrapposti, sollevati dal tavolo
+func effetti_fumo(t: int) -> void:
+	for i in 5:
+		var sp := SphereMesh.new()
+		sp.radius = 0.32
+		sp.height = 0.34
+		var mi := MeshInstance3D.new()
+		mi.mesh = sp
+		var x := StandardMaterial3D.new()
+		x.albedo_color = Color(0.78, 0.78, 0.76, 0.42)
+		x.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		x.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		x.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mi.material_override = x
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var ang := i * TAU / 5.0
+		mi.position = m3(mezzo(t) + Vector2(cos(ang), sin(ang)) * 34.0, 0.22 + 0.06 * (i % 2))
+		segni.add_child(mi)
 
 ## bandierina sull'asta col valore dell'obiettivo: ha i colori di chi lo controlla
 func _bandiera(p: Vector2, v: int, t: int) -> void:
@@ -855,7 +1008,7 @@ func effetto(tipo: String, t: int, altro := {}) -> void:
 					da += Vector3(verso.x, 0, verso.y).normalized() * 0.2
 				_spari[chi] = _tempo
 				da.y = float((n.get_node("targa") as Node3D).position.y) - 0.36
-				if chi.begins_with("v_"):
+				if _mezzo(chi):
 					da.y = 0.38
 			match altro.get("az", ""):
 				"bombarda", "bomba", "granata", "mina", "demolisci":
@@ -871,7 +1024,7 @@ func effetto(tipo: String, t: int, altro := {}) -> void:
 			if b != "":
 				_colpi[b] = _tempo
 		"boom":
-			effetti.esplosione(m3(e["p"]), 1.25 if b.begins_with("v_") or altro.get("s", "") == "Distrutta" else 0.85)
+			effetti.esplosione(m3(e["p"]), 1.25 if _mezzo(b) or altro.get("s", "") == "Distrutta" else 0.85)
 
 # ============================================================================ scritte sopra la scena
 func _draw() -> void:
@@ -915,7 +1068,7 @@ func _clic(p: Vector2) -> void:
 		var c := m3(_vis[b]["p"])
 		var piedi := _px3(c)
 		var testa := _px3(c + Vector3(0, 0.95, 0))
-		var largo := maxf(22.0, piedi.distance_to(_px3(c + cam.global_basis.x * (0.36 if (b as String).begins_with("v_") else 0.2))))
+		var largo := maxf(22.0, piedi.distance_to(_px3(c + cam.global_basis.x * (0.36 if _mezzo(b) else 0.2))))
 		var d := Geometry2D.get_closest_point_to_segment(p, piedi, testa).distance_to(p)
 		if d < largo and d < dm:
 			dm = d

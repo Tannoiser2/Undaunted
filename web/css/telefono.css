@@ -5,6 +5,7 @@
 :root { --fondo: #272c1f; --fascia: #3d6b69; --carta: #f4efe0; --carta2: #e3dcca; --inch: #21261c; --oro: #ffdb59; --rosso: #c84f35; --faz: #1f6d3a; }
 body.africa { --fondo: #3a281a; --fascia: #3e2616; --inch: #2b1c10; }
 body.callisto { --fondo: #0d171d; --fascia: #0f5160; --inch: #0a141a; }
+body.stalingrado { --fondo: #212324; --fascia: #45494c; --inch: #1e1f21; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--carta); font-family: 'Saira', sans-serif; font-weight: 500; overflow: hidden; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 #app { height: 100dvh; display: flex; flex-direction: column; }

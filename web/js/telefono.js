@@ -6,13 +6,14 @@ import { suona, sbloccaAudio } from './suoni.js';
 
 const q = new URLSearchParams(location.search);
 const app = document.getElementById('app');
-const FAZ = { us: ['USA', '#1f6d3a'], ge: ['Germania', '#12616b'], lr: ['LRDG', '#9e7317'], it: ['Italia', '#452a18'], br: ['Breakers', '#d49905'], lf: ['LFA', '#0094ad'] };
+const FAZ = { us: ['USA', '#1f6d3a'], ge: ['Germania', '#12616b'], lr: ['LRDG', '#9e7317'], it: ['Italia', '#452a18'], br: ['Breakers', '#d49905'], lf: ['LFA', '#0094ad'], su: ['URSS', '#9e2124'], de: ['Germania', '#2e7873'] };
 const L = 200;
 const ALRIPARO = 30, RIPRENDI = 40, SCAMBIA = 20, VEIC = 10, EQUIP = 50, TRASP = 60;
 const NOMI = { muovi: 'Muovi', attacca: 'Attacca', controlla: 'Controlla', esplora: 'Esplora', ricognizione: 'Ricognizione', nascondi: 'Nascondi', sopprimi: 'Sopprimi', rinforza: 'Rinforza',
   ispira: 'Ispira', comanda: 'Comanda', dirigi: 'Dirigi', infiltra: 'Infiltra', punta: 'Punta', bombarda: 'Bombarda', ripara: 'Ripara', anticarro: 'Anticarro', demolisci: 'Demolisci',
   mitraglia: 'Mitraglia', sorveglia: 'Sorveglia', naviga: 'Naviga', guida: 'Guida', mina: 'Mina', granata: 'Granata', bomba: 'Bomba', aereo: 'Supporto Aereo',
-  traccia: 'Traccia', impulso: 'Impulso', porte: 'Porte' };
+  traccia: 'Traccia', impulso: 'Impulso', porte: 'Porte', assalto: 'Assalto', riposiziona: 'Riposiziona', perlustra: 'Perlustra', sostegno: 'Sostegno', forza: 'Forza',
+  pronti: 'Pronti', contraerea: 'Contraerea', fumo: 'Fumo', vigila: 'Vigila', fiamme: 'Fiamme', missione: 'Punto missione' };
 
 let D = null;             // dati.json
 let rete = null;
@@ -32,6 +33,7 @@ function carica(k) { try { return localStorage.getItem(k) || ''; } catch (e) { r
 function salva(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ok */ } }
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nomePedina = (b) => (b.startsWith('v_') ? D.veicoli[b].nome : D.pedine[b].nome);
+const NOMI_EXTRA = { 30: 'Al riparo (in riserva)', 45: 'Punto missione' };
 
 // ---------------------------------------------------------------- ingresso
 function disegnaIngresso() {
@@ -59,6 +61,8 @@ async function entra() {
       D = await (await fetch('dati.json')).json();
       // Callisto 2200: carte e missioni in un file a parte
       try { const c = await (await fetch('callisto.json')).json(); Object.assign(D.tipi, c.tipi); Object.assign(D.pedine, c.pedine); D.scenari = D.scenari.concat(c.scenari); } catch (e) { /* senza Callisto */ }
+      // Stalingrad: carte e pedine (gli scenari li compone la campagna e arrivano con lo stato)
+      try { const c = await (await fetch('stalingrad.json')).json(); Object.assign(D.tipi, c.tipi); Object.assign(D.pedine, c.pedine); } catch (e) { /* senza Stalingrad */ }
     }
     if (!rete) { rete = creaRete(); await rete.init(); }
     const host = await rete.get(`${RADICE}/${codice}/host`);
@@ -85,13 +89,15 @@ function ricevi(testo) {
   const nuovaMappa = !dati || dati.sc !== d.sc;
   dati = d; P = p; sel = null; inviato = false;
   if (nuovaMappa) vista = null;
-  document.body.className = scen().gioco === 'africa' ? 'africa' : (scen().gioco === 'callisto' ? 'callisto' : '');
+  document.body.className = scen().gioco === 'africa' ? 'africa' : (scen().gioco === 'callisto' ? 'callisto' : (scen().gioco === 'stalingrado' ? 'stalingrado' : ''));
   document.documentElement.style.setProperty('--faz', FAZ[scen().faz[io()]]?.[1] || '#1f6d3a');
   for (const e of d.ev || []) if (e.e === 'dadi') suona(e.ok ? 'colpo' : 'tocca');
   if (tocca() && !primaMio) { suona('turno'); try { navigator.vibrate?.(120); } catch (e) { /* ok */ } }
   disegna();
 }
-const scen = () => D.scenari.find((s) => s.id === dati.sc);
+const scen = () => dati.pub.sc_st || D.scenari.find((s) => s.id === dati.sc);
+const st = () => scen().gioco === 'stalingrado';
+const imgPed = (b) => (st() ? 'st_' + b : b);
 function io() { if (!dati) return posto; for (let g = 0; g < 2; g++) if (dati.gp[g].tipo === 'telefono' && Number(dati.gp[g].slot) === posto) return g; return posto; }
 function tocca() {
   if (!dati || !P || inviato) return false;
@@ -147,6 +153,7 @@ function evidenze() {
       if (w.b === 'str' && tav()) t[Number(w.o)] = '#ff5233';
       else if (w.b === 'porta') { const pp = S.porte[Number(w.o)]; t[pp[0] === da ? pp[1] : pp[0]] = '#ff5233'; }
       else if (w.b === 'str') t[da] = '#ff5233';
+      else if (w.b.includes(':')) t[Number(w.b.split(':')[1])] = '#ff5233';
       else p[w.b] = ['#ff5233', Math.round(w.p * 100) + '%'];
     }
   }
@@ -211,13 +218,22 @@ function svgMappa() {
     s += img(`tessere/${z.id}`, x, y, L, L, `preserveAspectRatio="none" transform="rotate(${z.rot * 90} ${cx} ${cy})"`) + `<rect x="${x}" y="${y}" width="${L}" height="${L}" fill="none" stroke="#0007" stroke-width="2"/>`;
     if (S.str[t]) s += img(`segnalini/${S.str[t]}`, x + 28, y + 40, 144, 120);
     if (z.fuga) s += img('segnalini/fuga', x + 152, y + 6, 44, 44);
-    if (S.ob[t] > 0) s += S.ob[t] <= 3 ? img(`segnalini/ob${S.ob[t]}`, x + 150, y + 4, 48, 40) : `<rect x="${x + 150}" y="${y + 4}" width="48" height="40" fill="#9e5c29"/><text x="${x + 174}" y="${y + 34}" font-size="30" text-anchor="middle" fill="#fff" font-family="Stencil">${S.ob[t]}</text>`;
+    if (st()) {
+      let k2 = 0; const pos = () => [x + 152, y + 64 + 40 * k2++];
+      if (S.tun[t] && !(S.tun_via || []).includes(t)) s += img('segnalini/st_tunnel', x + 6, y + 146, 48, 40);
+      if (S.mis[t]) { const [a, b] = pos(); s += img('segnalini/st_mp0', a, b, 40, 40); }
+      if (S.fuga[t]) { const [a, b] = pos(); s += img('segnalini/st_fuga', a, b, 38, 38); }
+      if (S.mpt[t] > 0) { const [a, b] = pos(); s += img('segnalini/st_mp1', a, b, 40, 40) + (S.mpt[t] > 1 ? `<text x="${a + 34}" y="${b + 40}" font-size="24" font-family="Stencil" fill="#fff" stroke="#000" stroke-width="1">${S.mpt[t]}</text>` : ''); }
+      if (S.fumo[t]) s += img(`segnalini/st_${S.fumo[t].slice(0, 2)}_fumo${['A', 'B'].includes(D.pedine[S.fumo[t]]?.sq?.[0]) ? D.pedine[S.fumo[t]].sq[0] : 'A'}`, x + 58, y + 58, 84, 84, 'opacity=".8"');
+      for (const mg in S.vig || {}) if (S.vig[mg] === t) s += img(`segnalini/st_vig_${mg.slice(0, 2)}${['A', 'B'].includes(D.pedine[mg]?.sq?.[0]) ? D.pedine[mg].sq[0] : 'A'}`, x + 72, y + 140, 52, 52);
+    }
+    if (S.ob[t] > 0) s += S.ob[t] <= 3 ? img(`segnalini/${st() ? 'st_ob' : 'ob'}${S.ob[t]}`, x + 150, y + 4, 48, 40) : `<rect x="${x + 150}" y="${y + 4}" width="48" height="40" fill="#9e5c29"/><text x="${x + 174}" y="${y + 34}" font-size="30" text-anchor="middle" fill="#fff" font-family="Stencil">${S.ob[t]}</text>`;
     if (z.radio) s += img('segnalini/radio', x + 152, y + 52, 40, 40);
     let k = 0;
     for (let g = 0; g < 2; g++) if (S.ct[t][g] > 0) { const d = S.ct[t][g] === 2 ? 48 : 34; s += img(`segnalini/${sc.faz[g]}_${S.ct[t][g]}`, x + 27 - d / 2, y + 27 - d / 2 + k * 43, d, d); k++; }
   });
   const conf = (a, b) => { const [ax, ay] = angolo(a), [bx, by] = angolo(b); return [(Math.max(ax, bx) + Math.min(ax, bx) + L) / 2, (Math.max(ay, by) + Math.min(ay, by) + L) / 2]; };
-  for (const m of S.mine) { const [x, y] = conf(m[0], m[1]); s += img(`segnalini/mina_${m[2]}`, x - 19, y - 17, 38, 34); }
+  for (const m of S.mine) { const [x, y] = conf(m[0], m[1]); s += st() ? img(`segnalini/${minaSt(m)}`, x - 22, y - 22, 44, 44) : img(`segnalini/mina_${m[2]}`, x - 19, y - 17, 38, 34); }
   for (const t in ev.t) { const [x, y] = angolo(Number(t)); s += `<rect x="${x + 4}" y="${y + 4}" width="${L - 8}" height="${L - 8}" fill="${ev.t[t]}" fill-opacity=".25" stroke="${ev.t[t]}" stroke-width="8"/>`; }
   (sel?.x && Array.isArray(sel.x) ? sel.x : []).forEach((t, i) => { if (t >= 0) { const [x, y] = mezzo(t); s += `<circle cx="${x}" cy="${y}" r="22" fill="#ffd94d"/><text x="${x}" y="${y + 10}" text-anchor="middle" font-size="28" font-family="Stencil" fill="#2b2205">${i + 1}</text>`; } });
   for (let g = 0; g < 2; g++) if (S.p[g].mira >= 0) { const [x, y] = mezzo(S.p[g].mira); s += img(`segnalini/${sc.faz[g]}_mira`, x + 26, y + 26, 68, 68); }
@@ -234,7 +250,9 @@ function svgMappa() {
       const cx = x + L * 0.5 + (i % col - (nr - 1) / 2) * (d + 4), cy = y + L * 0.56 + (r - (righe - 1) / 2) * (d * 0.94 + 2);
       const vei = b.startsWith('v_'); const giu = vei ? S.v[b].d >= 3 : S.u[b].s === 1;
       const e = ev.p[b]; const c = e ? e[0] : (mia && visto(mia) === b ? '#ffe65a' : '');
-      s += `<g class="ped" data-b="${b}"><circle cx="${cx + 2}" cy="${cy + 4}" r="${d / 2}" fill="#0007"/>${c ? `<circle cx="${cx}" cy="${cy}" r="${d / 2 + 7}" fill="${c}"/>` : ''}` + img(`pedine/${b}${giu ? '_s' : ''}`, cx - d / 2, cy - d / 2, d, d);
+      const sopr = giu && !(st() && D.pedine[b]?.arm === 1);
+      s += `<g class="ped" data-b="${b}"><circle cx="${cx + 2}" cy="${cy + 4}" r="${d / 2}" fill="#0007"/>${c ? `<circle cx="${cx}" cy="${cy}" r="${d / 2 + 7}" fill="${c}"/>` : ''}` + img(`pedine/${imgPed(b)}${sopr ? '_s' : ''}`, cx - d / 2, cy - d / 2, d, d);
+      if (st() && S.u[b]?.r === 1) s += img('segnalini/st_rotta', cx + d * 0.1, cy - d * 0.6, d * 0.6, d * 0.5);
       if (vei) { aBordo(b).forEach((o, k) => { const ox = cx + (k - 1) * d * 0.36, oy = cy + d * 0.52, r2 = d * 0.18; s += o ? `<circle cx="${ox}" cy="${oy}" r="${r2 + 2}" fill="#1f140a"/>` + img(`pedine/${o}${S.u[o].s ? '_s' : ''}`, ox - r2, oy - r2, r2 * 2, r2 * 2) : `<circle cx="${ox}" cy="${oy}" r="${r2 * 0.8}" fill="#1f140a99" stroke="#f3e8d0" stroke-width="1.5"/>`; });
         for (let k = 0; k < S.v[b].d; k++) s += img('segnalini/danno', cx - d * 0.55 + k * d * 0.2, cy - d * 0.55, d * 0.26, d * 0.26); }
       if (e && e[1]) s += `<rect x="${cx - 32}" y="${cy - d / 2 - 22}" width="64" height="32" fill="#1f140af0" stroke="${e[0]}" stroke-width="2"/><text x="${cx}" y="${cy - d / 2 + 3}" text-anchor="middle" font-size="25" font-family="Stencil" fill="#fff5db">${e[1]}</text>`;
@@ -246,6 +264,13 @@ function svgMappa() {
 }
 
 const carta = (c) => (P?.C || []).find((k) => k.c === c);
+// Stalingrad: segnalino della mina (esercito, squadra del Geniere, lato)
+function minaSt(m) {
+  const f = scen().faz[m[3]]; let sq = (m[4] && D.pedine[m[4]]?.sq || '').slice(0, 1);
+  if (f === 'su' && !['A', 'B'].includes(sq)) sq = 'A';
+  if (f === 'de' && !['A', 'B', 'C'].includes(sq)) sq = '';
+  return `st_mina_${f}_${sq}${m[2] === 'c' ? 'x' : ''}`;
+}
 
 function toccaTessera(t) {
   if (!tocca()) return;
@@ -260,6 +285,7 @@ function toccaTessera(t) {
   if (o.m === 'bersaglio') {
     if (!ev.t[t]) return;
     if (tav()) { const da = S.u[carta(sel.c).ped]?.t; const w = o.l.find((k) => (k.b === 'str' && Number(k.o) === t) || (k.b === 'porta' && t !== da && S.porte[Number(k.o)].slice(0, 2).includes(t))); if (w) ordina({ b: w.b, o: w.o }); return; }
+    if (st()) { const l = o.l.filter((k) => k.b.includes(':') && Number(k.b.split(':')[1]) === t); if (l.length === 1) ordina({ b: l[0].b, o: '' }); else if (l.length > 1) { sel.bersagliT = l; disegna(); } return; }
     ordina({ b: 'str', o: '' }); return;
   }
   if (o.m === 'naviga' || o.m === 'sorveglia' || o.m === 'traccia') {
@@ -311,6 +337,7 @@ function istruzione() {
     case 'dirigi': return sel.b ? 'Tocca la tessera di arrivo.' : 'Tocca la pedina da spostare.';
     case 'bersaglio': return 'Tocca un bersaglio: la percentuale è la probabilità.';
     case 'tessera': return 'Tocca una tessera gialla.';
+    case 'gioco': return 'Scegli la carta giocata da usare di nuovo.';
     case 'unita': return 'Tocca la pedina.';
     case 'naviga': return `Tocca fino a ${o.x} tessere collegate.`;
     case 'sorveglia': return `Tocca fino a ${o.x} tessere.`;
@@ -353,6 +380,7 @@ function disegna() {
     if (o.m === 'dirigi' && sel.b) { const f = o.l.find((w) => w.b === sel.b && w.p[w.p.length - 1] === -1); if (f) b.push(['Fuggi dal campo', 'rosso', () => ordina(f)]); }
     if ((o.m === 'naviga' || o.m === 'sorveglia' || o.m === 'traccia') && x.length) b.push(['Conferma', 'verde', () => ordina(sel.x)]);
     if (o.m === 'porta') for (const i of o.l) { const pp = dati.pub.porte[i]; b.push([`Porta ${pp[0] + 1}-${pp[1] + 1}`, 'verde', () => ordina(i)]); }
+    for (const w of sel.bersagliT || []) b.push([`${w.b.startsWith('edificio') ? 'Edificio' : 'Galleria'} ${Math.round(w.p * 100)}%`, 'rosso', () => ordina({ b: w.b, o: '' })]);
     if (o.m === 'mina') for (const t of sel.tipi) b.push([{ u: 'Antiuomo', c: 'Anticarro', viau: 'Togli antiuomo', viac: 'Togli anticarro' }[t], sel.tipo === t ? 'verde' : '', () => { sel.tipo = t; disegna(); }]);
     b.push(['Annulla', '', () => { sel = { c: sel.c }; disegna(); }]);
   } else if (mio && S.fase === 'turno') b.push(['Fine turno', 'rosso', () => manda({ t: 'fine' })]);
@@ -362,11 +390,12 @@ function disegna() {
   if (sel && sel.c !== undefined && !sel.o && carta(sel.c)) {
     const c = carta(sel.c), n = D.tipi[c.k].az.length, ini = S.fase === 'iniziativa';
     h += `<div class="foglio"><div class="grande"><img src="img/carte/${c.img}.webp" alt="">`;
-    if (!ini) celle(c.k).slice(0, n).forEach(([x0, x1, y], i) => { const o = mio && c.o.find((k) => k.i === i); h += `<div class="cella ${o ? '' : 'no'}" data-a="${o ? i : ''}" style="left:${x0 / 4.55}%;width:${(x1 - x0) / 4.55}%;top:${(y - 31) / 6.31}%;height:${61 / 6.31}%"></div>`; });
+    if (!ini && c.ce) c.ce.slice(0, n).forEach(([x0, y0, w, hh], i) => { const o = mio && c.o.find((k) => k.i === i); h += `<div class="cella ${o ? '' : 'no'}" data-a="${o ? i : ''}" style="left:${x0 / 4.55}%;width:${w / 4.55}%;top:${y0 / 6.31}%;height:${hh / 6.31}%"></div>`; });
+    else if (!ini) celle(c.k).slice(0, n).forEach(([x0, x1, y], i) => { const o = mio && c.o.find((k) => k.i === i); h += `<div class="cella ${o ? '' : 'no'}" data-a="${o ? i : ''}" style="left:${x0 / 4.55}%;width:${(x1 - x0) / 4.55}%;top:${(y - 31) / 6.31}%;height:${61 / 6.31}%"></div>`; });
     h += '</div><div class="voci">';
     if (mio && ini) voci.push([`Offri: ${c.ini}`, 'rosso', () => manda({ t: 'ini', c: c.c })]);
     else if (mio) {
-      for (const o of c.o) if (o.i >= n) voci.push([o.i === ALRIPARO ? 'Al riparo (in riserva)' : o.i === RIPRENDI ? 'Riprenditi' : o.i === SCAMBIA ? 'Scambia posto' : o.i === EQUIP ? ({ laser: 'Torretta laser', radio: 'Torre radio', porte: 'Apri una porta' }[o.eq] || 'Equipaggiamento') : o.i >= TRASP ? `${NOMI[o.a]} ${o.x} con passeggeri` : `${NOMI[o.a]}${o.x ? ' ' + o.x : ''}${o.i >= VEIC ? ' (veicolo)' : ''}`, o.i === RIPRENDI ? 'rosso' : o.i < SCAMBIA || o.i >= EQUIP ? 'verde' : '', () => scegliAzione(o)]);
+      for (const o of c.o) if (o.i >= n) voci.push([o.i === ALRIPARO ? 'Al riparo (in riserva)' : o.i === RIPRENDI ? (st() ? 'Pronti (si riprende)' : 'Riprenditi') : o.i === SCAMBIA ? 'Scambia posto' : o.i === EQUIP ? ({ laser: 'Torretta laser', radio: 'Torre radio', porte: 'Apri una porta' }[o.eq] || 'Equipaggiamento') : o.i >= TRASP ? `${NOMI[o.a]} ${o.x} con passeggeri` : `${NOMI[o.a]}${o.x ? ' ' + o.x : ''}${o.i >= VEIC ? ' (veicolo)' : ''}`, o.i === RIPRENDI ? 'rosso' : o.i < SCAMBIA || o.i >= EQUIP ? 'verde' : '', () => scegliAzione(o)]);
       for (const v of c.v) { const p = ['guida', 'centro', 'retro'][v.p]; voci.push([{ sali: `Sali: ${nomePedina(v.v)}, ${p}`, scendi: 'Scendi dal veicolo', sposta: `Spostati: ${p}` }[v.m], 'scuro', () => manda({ t: 'vei', c: c.c, m: v.m, v: v.v, p: v.p })]); }
     }
     voci.push(['Chiudi', '', () => { sel = null; disegna(); }]);
@@ -377,8 +406,10 @@ function disegna() {
   if (sel?.o && (sel.o.m === 'riserva' || sel.o.m === 'gioco' || sel.vittime)) {
     const o = sel.o; let tit = '';
     if (sel.vittime) { tit = 'Chi colpisci a bordo?'; for (const w of sel.vittime) str.push([`pedine/${w.o}`, nomePedina(w.o), false, () => ordina({ b: w.b, o: w.o })]); }
-    else if (o.m === 'riserva') { tit = `Riserva: fino a ${o.x} carte`; for (const [k, im, n] of o.l) { const pr = sel.x.filter((z) => z === k).length; str.push([`carte/${im}`, pr ? `prendi ${pr} di ${n}` : `x${n}`, pr > 0, () => { if (sel.x.length < o.x && pr < n) sel.x.push(k); else if (pr) sel.x = sel.x.filter((z) => z !== k); disegna(); }]); } }
-    else { tit = 'Quale carta riprendi?'; for (const [k, im] of o.l) str.push([`carte/${im}`, '', false, () => ordina([k])]); }
+    else if (o.m === 'riserva') { tit = `Riserva: fino a ${o.x} carte`; for (const [k, im, n, ks] of o.l) {
+      if (ks) { const pr = sel.x.filter((z) => ks.includes(z)).length; str.push([`carte/${im}`, pr ? `prendi ${pr} di ${n}` : `x${n}`, pr > 0, () => { const lib = ks.filter((z) => !sel.x.includes(z)); if (sel.x.length < o.x && lib.length) sel.x.push(lib[0]); else if (pr) sel.x = sel.x.filter((z) => !ks.includes(z)); disegna(); }]); continue; }
+      const pr = sel.x.filter((z) => z === k).length; str.push([`carte/${im}`, pr ? `prendi ${pr} di ${n}` : `x${n}`, pr > 0, () => { if (sel.x.length < o.x && pr < n) sel.x.push(k); else if (pr) sel.x = sel.x.filter((z) => z !== k); disegna(); }]); } }
+    else { tit = st() ? 'Quale carta usi di nuovo?' : 'Quale carta riprendi?'; for (const [k, im] of o.l) str.push([`carte/${im}`, '', false, () => ordina([k])]); }
     const n = str.length, col = innerWidth > innerHeight ? Math.min(n, 9) : n <= 2 ? n : n <= 6 ? 3 : n <= 12 ? 4 : 5; const righe = Math.ceil(n / col);
     const w = Math.min((innerWidth - 20) / col - 10, (innerHeight - 150) / righe / 1.5, 190);
     h += `<div class="foglio ${sel.vittime ? 'vittime' : ''}" style="flex-direction:column"><div class="tit">${tit}</div><div class="striscia" style="width:${col * (w + 8) + 4}px">${str.map((k, i) => `<div class="v ${k[2] ? 'presa' : ''}" data-s="${i}"><img src="img/${k[0]}.webp" style="width:${w}px" alt="">${esc(k[1])}</div>`).join('')}</div>

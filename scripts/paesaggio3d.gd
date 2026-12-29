@@ -57,6 +57,9 @@ func costruisci(mp) -> void:
 		add_child(bi)
 		_rng.seed = hash(q["id"]) + t
 		ingombri[t] = []
+		if (q["id"] as String).begins_with("st"):
+			_rovine(X, q["id"], t)
+			continue
 		var d: Dictionary = dati().get(q["id"], {})
 		if q.get("str", "") != "":
 			# al centro c'è una struttura: gli edifici e le piante lì sotto lasciano il posto
@@ -133,6 +136,50 @@ func _tessera(X: Transform3D, d: Dictionary, t: int, liste: Dictionary) -> void:
 			if rel.x < -0.45 and rel.z < -0.42 and k != "massi":
 				sg *= 0.62
 			liste[k].append([pt, sg, 1.0])
+
+## Stalingrad: edifici sventrati (più bassi quando sono danneggiati), macerie degli edifici crollati,
+## sacchi a terra delle fortificazioni. d = [copertura, impervia, copertura edificio, difesa strutturale, fortificazione]
+func _rovine(X: Transform3D, id: String, t: int) -> void:
+	var d: Array = Motore.D["tessere"].get(id, [0, 0, 0, 0, 0])
+	var lettera := id.right(1)
+	var c := Vector3(0.05, 0, -0.12)
+	if d[3] > 0:
+		var alto: float = 0.62 if lettera == "A" else 0.36
+		var w := 0.92
+		var h := 0.66
+		var ce := X * c
+		ingombri[t].append([Vector2(ce.x, ce.z) * 100.0, w * 50.0, h * 50.0, -X.basis.get_euler().y])
+		# quattro muri spezzati, con brecce e altezze diverse
+		var muri := [[Vector3(0, 0, -h / 2), Vector3(w, 0, 0.06)], [Vector3(0, 0, h / 2), Vector3(w, 0, 0.06)], [Vector3(-w / 2, 0, 0), Vector3(0.06, 0, h)], [Vector3(w / 2, 0, 0), Vector3(0.06, 0, h)]]
+		for i in muri.size():
+			var q: Array = muri[i]
+			var lungo: float = maxf(q[1].x, q[1].z)
+			var pezzi := 4
+			for j in pezzi:
+				if _rng.randf() < 0.22:
+					continue      # breccia
+				var a := alto * _rng.randf_range(0.45, 1.0)
+				var off := (j - (pezzi - 1) * 0.5) * lungo / pezzi
+				var cc: Vector3 = c + q[0] + (Vector3(off, 0, 0) if q[1].x > q[1].z else Vector3(0, 0, off))
+				var dd: Vector3 = (Vector3(lungo / pezzi, a, 0.06) if q[1].x > q[1].z else Vector3(0.06, a, lungo / pezzi))
+				_box("intonaco" if i % 2 == 0 else "pietra", X, cc + Vector3(0, a / 2, 0), dd, 0.3)
+		# pavimento interno e macerie
+		_box("pietra", X, c + Vector3(0, 0.01, 0), Vector3(w - 0.08, 0.02, h - 0.08), 0.4)
+		for k in 6:
+			var r := _rng.randf_range(0.05, 0.1)
+			_box("pietra", X, c + Vector3(_rng.randf_range(-w * 0.35, w * 0.35), r / 2, _rng.randf_range(-h * 0.35, h * 0.35)), Vector3(r * 1.6, r, r * 1.2), 0.2)
+	elif d[2] == 0 and lettera != "A" and d[4] == 0:
+		# edificio crollato: cumuli di macerie
+		for k in 14:
+			var r := _rng.randf_range(0.04, 0.11)
+			_box("pietra", X, c + Vector3(_rng.randf_range(-0.45, 0.45), r / 2, _rng.randf_range(-0.35, 0.35)), Vector3(r * 1.7, r, r * 1.3), 0.2)
+	if d[4] > 0:
+		# fortificazione: un anello di sacchi a terra
+		var l: Array = []
+		for k in 13:
+			var a := TAU * k / 12.0
+			l.append(Vector2(200 + cos(a) * 92, 210 + sin(a) * 72))
+		_muro(X, l, 0.09, 0.07, "sacchi")
 
 static func _p(v: Vector2) -> Vector3:
 	return Vector3((v.x - 200.0) * U, 0, (v.y - 200.0) * U)

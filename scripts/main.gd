@@ -1404,7 +1404,7 @@ func _comincia() -> void:
 # ---------------------------------------------------------------------------- stanza online / TV
 func _d_stanza() -> void:
 	var s := M.scenario(sc_id)
-	_barra("%s: %s" % ["TV e telefoni" if modo == "tv" else "Partita online", s["titolo"]], func(): _vai("dettaglio"))
+	_barra("%s: %s" % ["TV e telefoni" if modo == "tv" else "Partita online", s["titolo"]], func(): _vai("stalingrado" if sc_id.begins_with("S") else "dettaglio"))
 	var cx := W / 2
 	if rete.codice == "":
 		UI.scritta(radice, Rect2(cx - 500, H / 2 - 40, 1000, 80), "Preparo la stanza..." if rete.web else "Online e telefoni funzionano nella versione web del gioco.", 34, UI.c("chiaro"), UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
@@ -1680,20 +1680,21 @@ func _d_stalingrado() -> void:
 			y += hn + 10
 	var yb: float = H - 106 - 196
 	UI.scritta(n, Rect2(20, yb, 150, 46), "Comandi:", 22, UI.c("inch"), UI.forte)
-	var opz := [["URSS", 0, "ia"], ["Germania", 1, "ia"], ["Due giocatori", 0, "locale"]]
-	var bw := (w - 190) / 3.0
-	for i in 3:
-		var att: bool = camp_st.get("modo", "ia") == opz[i][2] and (opz[i][2] == "locale" or camp_st.get("lato", 0) == opz[i][1])
+	var opz := [["URSS", 0, "ia"], ["Germania", 1, "ia"], ["Due giocatori", 0, "locale"], ["TV e telefoni", 0, "tv"]]
+	var bw := (w - 190 - 8) / 4.0
+	for i in 4:
+		var att: bool = camp_st.get("modo", "ia") == opz[i][2] and (opz[i][2] != "ia" or camp_st.get("lato", 0) == opz[i][1])
 		UI.bottone(n, Rect2(150 + i * (bw + 8), yb, bw, 46), opz[i][0], func():
 			camp_st["lato"] = opz[i][1]
 			camp_st["modo"] = opz[i][2]
 			_salva_st()
 			sporco = true, "forte" if att else "", 21)
 	yb += 56
-	if camp_st.get("modo", "ia") == "ia":
+	var bw3 := (w - 190) / 3.0
+	if camp_st.get("modo", "ia") in ["ia", "tv"]:
 		UI.scritta(n, Rect2(20, yb, 150, 46), "Computer:", 22, UI.c("inch"), UI.forte)
 		for i in 3:
-			UI.bottone(n, Rect2(150 + i * (bw + 8), yb, bw, 46), ["Recluta", "Veterano", "Esperto"][i], func():
+			UI.bottone(n, Rect2(150 + i * (bw3 + 8), yb, bw3, 46), ["Recluta", "Veterano", "Esperto"][i], func():
 				camp_st["livello"] = i
 				_salva_st()
 				sporco = true, "forte" if camp_st.get("livello", 1) == i else "", 21)
@@ -1708,7 +1709,10 @@ func _d_stalingrado() -> void:
 		st_rapporto = {}
 		_salva_st()
 		tut = {}
-		_nuova(), "rosso", 30)
+		if modo == "tv":
+			_comincia()
+		else:
+			_nuova(), "rosso", 30)
 
 ## Fase di campagna dopo la battaglia
 func _d_st_rapporto() -> void:
@@ -1932,8 +1936,8 @@ func _d_tavolo() -> void:
 	mappa.size = area.size
 	if cambiata:
 		mappa.adatta()
-	if m.cal() or m is MotoreStalingrad:
-		# Callisto per ora si gioca sulla tavola disegnata, Stalingrad sulle tessere in 2D
+	if m.cal():
+		# Callisto per ora si gioca sulla tavola disegnata
 		if mappa is Mappa3D:
 			_cambia_vista.call_deferred(false)
 	else:
@@ -2912,7 +2916,7 @@ func _d_replay() -> void:
 func _pubblica(ev: Array) -> void:
 	if ospite or m == null or not modo in ["tv", "online"] or rete.codice == "":
 		return
-	var d := {"fase": "gioco", "v": versione, "sc": sc_id, "gp": posti, "pub": m.vista(-1), "pt": [m.stato_obiettivo(0), m.stato_obiettivo(1)], "log": diario.slice(-6), "ev": ev.filter(func(e): return e["e"] in ["gioca", "iniziativa", "dadi", "muovi", "ferita", "eliminata", "distrutto", "demolita", "danno", "controllo", "soppressa", "riparo", "bomba", "fuga", "esplora", "schiera", "ripresa"]), "priv": {}}
+	var d := {"fase": "gioco", "v": versione, "sc": sc_id, "gp": posti, "pub": m.vista(-1), "pt": [m.stato_obiettivo(0), m.stato_obiettivo(1)], "log": diario.slice(-6), "ev": ev.filter(func(e): return e["e"] in ["gioca", "iniziativa", "dadi", "muovi", "ferita", "eliminata", "distrutto", "demolita", "danno", "controllo", "soppressa", "riparo", "bomba", "fuga", "esplora", "schiera", "ripresa", "rotta", "missione"]), "priv": {}}
 	for g in 2:
 		var q: Dictionary = posti[g]
 		if not q["tipo"] in ["telefono", "online"]:
@@ -2942,14 +2946,21 @@ func _carte_telefono(g: int) -> Array:
 		if m.S["fase"] == "turno" and m.S["turno"] == g:
 			o = m.opzioni_carta(g, c).duplicate(true)
 			for q in o:
-				if q["m"] == "riserva":
+				if q["m"] == "riserva" and m is MotoreStalingrad:
+					# carte uguali raggruppate: il telefono prende via via le chiavi libere del gruppo
+					var gr := _gruppi_st(q["l"])
+					q["l"] = gr.keys().map(func(nm): return [gr[nm][0], M.D["tipi"][gr[nm][0]]["carte"][0], gr[nm].size(), gr[nm]])
+				elif q["m"] == "riserva":
 					q["l"] = q["l"].map(func(k): return [k, M.D["tipi"][k]["carte"][0], m.in_riserva(g, k)])
 				elif q["m"] == "gioco":
 					q["l"] = q["l"].map(func(k): return [k, M.immagine(k)])
 			v = m.opzioni_veicolo(g, c)
 		if not m.S["p"][g]["mano"].has(c) and o.is_empty() and v.is_empty():
 			continue
-		r.append({"c": c, "img": M.immagine(c), "k": M.chiave(c), "n": _nome_c(c), "ini": t["ini"], "ped": t["ped"], "naz": t["az"].size(), "cmd": t["cmd"], "o": o, "v": v})
+		var e := {"c": c, "img": M.immagine(c), "k": M.chiave(c), "n": _nome_c(c), "ini": t["ini"], "ped": t["ped"], "naz": t["az"].size(), "cmd": t["cmd"], "o": o, "v": v}
+		if t.has("des"):
+			e["ce"] = M.D.get("st_celle", {}).get(t["des"][0], [])
+		r.append(e)
 	return r
 
 ## stessa funzione di web/js/rete.js: non è crittografia, serve solo a non lasciare le carte in chiaro nella stanza

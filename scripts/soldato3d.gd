@@ -58,7 +58,7 @@ static func libreria() -> AnimationLibrary:
 
 static func _scena(lato_: String) -> PackedScene:
 	if not _scene.has(lato_):
-		_scene[lato_] = load(DIR + ("fante_americano.fbx" if lato_ in ["us", "lr"] else "fante_tedesco.fbx"))
+		_scene[lato_] = load(DIR + ("fante_americano.fbx" if lato_ in ["us", "lr", "su"] else "fante_tedesco.fbx"))
 	return _scene[lato_]
 
 static func _mesh_arma(nome: String) -> Mesh:
