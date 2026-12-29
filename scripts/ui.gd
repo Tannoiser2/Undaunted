@@ -15,9 +15,11 @@ const COL := {
 	"africa": {"fondo": Color(0.27, 0.19, 0.115), "fascia": Color(0.245, 0.15, 0.085), "carta": Color(0.965, 0.93, 0.85), "carta2": Color(0.905, 0.85, 0.74),
 		"inch": Color(0.17, 0.11, 0.065), "acc": Color(0.6, 0.42, 0.07), "acc2": Color(0.72, 0.26, 0.13), "chiaro": Color(0.98, 0.95, 0.88), "tenue": Color(0.47, 0.38, 0.27)},
 	"callisto": {"fondo": Color(0.07, 0.1, 0.125), "fascia": Color(0.06, 0.32, 0.38), "carta": Color(0.9, 0.95, 0.96), "carta2": Color(0.79, 0.87, 0.9),
-		"inch": Color(0.06, 0.1, 0.13), "acc": Color(0.0, 0.55, 0.65), "acc2": Color(0.93, 0.66, 0.05), "chiaro": Color(0.9, 0.97, 1.0), "tenue": Color(0.34, 0.45, 0.5)}}
+		"inch": Color(0.06, 0.1, 0.13), "acc": Color(0.0, 0.55, 0.65), "acc2": Color(0.93, 0.66, 0.05), "chiaro": Color(0.9, 0.97, 1.0), "tenue": Color(0.34, 0.45, 0.5)},
+	"stalingrado": {"fondo": Color(0.13, 0.135, 0.14), "fascia": Color(0.27, 0.29, 0.3), "carta": Color(0.94, 0.935, 0.92), "carta2": Color(0.86, 0.855, 0.84),
+		"inch": Color(0.12, 0.12, 0.13), "acc": Color(0.62, 0.13, 0.14), "acc2": Color(0.18, 0.47, 0.45), "chiaro": Color(0.95, 0.95, 0.94), "tenue": Color(0.4, 0.41, 0.42)}}
 const FAZ := {"us": Color(0.12, 0.43, 0.23), "ge": Color(0.07, 0.38, 0.42), "lr": Color(0.62, 0.45, 0.09), "it": Color(0.27, 0.165, 0.095),
-	"br": Color(0.83, 0.6, 0.02), "lf": Color(0.0, 0.58, 0.68)}
+	"br": Color(0.83, 0.6, 0.02), "lf": Color(0.0, 0.58, 0.68), "su": Color(0.62, 0.13, 0.14), "de": Color(0.18, 0.47, 0.45)}
 
 static func c(n: String) -> Color:
 	return COL[tema][n]

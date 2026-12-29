@@ -1342,8 +1342,3 @@ func _testo_ob(g: int, o: Dictionary) -> String:
 
 func testo_obiettivo(g: int) -> String:
 	return _testo_ob(g, sc["ob"][g])
-
-func vista(g: int) -> Dictionary:
-	var v := super.vista(g)
-	v.erase("sc_st")
-	return v

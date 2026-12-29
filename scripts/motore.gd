@@ -69,11 +69,19 @@ static func prepara() -> void:
 			var q: Dictionary = st["tessere"][k]
 			D["tessere"]["st" + k] = [q.get("cop", 0), q.get("imp", 0), q.get("bcop", 0), q.get("sd", 0), q.get("fort", 0)]
 		D["st"] = st
+		var ce = JSON.parse_string(FileAccess.get_file_as_string("res://dati/stalingrad_celle.json")) if FileAccess.file_exists("res://dati/stalingrad_celle.json") else null
+		D["st_celle"] = interi(ce) if ce is Dictionary else {}
 	for k in D["tipi"]:
 		TI[k] = TL.size()
 		TL.append(k)
 
 ## JSON trasforma tutti i numeri in decimali: li riporta interi
+## il motore giusto per una missione (Stalingrad ha il suo: id «S011»)
+static func crea(id: String) -> Motore:
+	if id.begins_with("S"):
+		return load("res://scripts/motore_st.gd").new()
+	return Motore.new()
+
 static func interi(v):
 	if v is float:
 		return int(v) if v == floorf(v) else v

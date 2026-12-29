@@ -53,6 +53,9 @@ var tut := {}                 # tutorial in corso
 var pagina := 0
 var ritorno := "menu"
 var campagna := {}
+var camp_st := {}               # campagna di Stalingrad (scripts/campagna_st.gd)
+var st_rapporto := {}           # resoconto dell'ultima Fase di campagna
+var st_modo := "ia"
 
 # online
 var stanza_posti := {}
@@ -97,6 +100,11 @@ func _ready() -> void:
 		var d = JSON.parse_string(cc)
 		if d is Dictionary:
 			campagna = M.interi(d)
+	var cs := rete.carica("undaunted_stalingrado") if rete.web else _leggi_file("user://stalingrado.json")
+	if cs != "":
+		var d = JSON.parse_string(cs)
+		if d is Dictionary:
+			camp_st = M.interi(d)
 	if par.has("s"):
 		osp["codice"] = str(par["s"]).to_upper().left(4)
 		osp["nome"] = rete.carica("undaunted_nome")
@@ -532,7 +540,14 @@ func _mostra_evento(e: Dictionary) -> void:
 		"riparato":
 			mappa.effetto("onda", e["t"], {"b": e["b"], "s": "Riparato", "c": Color(0.5, 0.9, 0.5)})
 			_aggiorna_mappa()
-		"mina", "mira", "veicolo":
+		"mina", "mira", "veicolo", "fumo", "vigila":
+			_aggiorna_mappa()
+		"rotta":
+			mappa.effetto("onda", e["t"], {"b": e["b"], "s": "In rotta", "c": Color(0.95, 0.4, 0.3)})
+			_aggiorna_mappa()
+			rete.suono("colpo")
+		"missione":
+			mappa.effetto("onda", e["t"], {"s": "Punto missione", "c": Color(1.0, 0.82, 0.25)})
 			_aggiorna_mappa()
 
 func _aggiorna_mappa() -> void:
@@ -560,11 +575,11 @@ func _punto_vista() -> int:
 
 # ============================================================================ nuova partita, salvataggio, fine
 func _nuova() -> void:
-	m = Motore.new()
+	m = Motore.crea(sc_id)
 	m.nuova(sc_id, -1, M.aiuto_per(sc_id) if equilibrio and campagna.get("attiva", false) != true else [])
 	m.muto = false
 	posti = []
-	var nomi_ia := {"us": "Ten. Harper", "ge": "Lt. Brandt", "lr": "Cap. Wilder", "it": "Ten. Morelli", "br": "Sorv. Yolonda", "lf": "Cap. Wagner"}
+	var nomi_ia := {"us": "Ten. Harper", "ge": "Lt. Brandt", "lr": "Cap. Wilder", "it": "Ten. Morelli", "br": "Sorv. Yolonda", "lf": "Cap. Wagner", "su": "Ten. Volkov", "de": "Lt. Hoffmann"}
 	for g in 2:
 		var tipo := "ia"
 		var nome: String = nomi_ia[m.sc["faz"][g]]
@@ -646,7 +661,7 @@ func _riprendi() -> void:
 	if not d is Dictionary or not d.has("S"):
 		return
 	d = M.interi(d)
-	m = Motore.new()
+	m = Motore.crea(str(d["S"]["sc"]))
 	m.ripristina(d["S"])
 	sc_id = m.S["sc"]
 	modo = d["modo"]
@@ -667,10 +682,17 @@ func _fine_partita() -> void:
 	var v: int = m.S["esito"]["v"]
 	var bene: bool = modo in ["locale", "tv", "assisti"] or posti[v]["tipo"] == "umano"
 	rete.suono("vittoria" if bene else "sconfitta")
-	if not campagna.is_empty() and campagna.get("attiva", false):
+	if not campagna.is_empty() and campagna.get("attiva", false) and not m is MotoreStalingrad:
 		campagna["ris"].append({"sc": sc_id, "v": v, "perd": m.S["esito"]["perd"], "round": m.S["round"]})
 		campagna["attiva"] = false
 		_conserva("campagna", JSON.stringify(campagna))
+	if m is MotoreStalingrad and camp_st.get("attiva", false) and camp_st.get("id", "") == m.S["sc"]:
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		st_rapporto = CampagnaST.fine_scenario(camp_st, m.S, m.sc["faz"][v], rng)
+		camp_st["attiva"] = false
+		camp_st["rapporto"] = st_rapporto
+		_salva_st()
 
 # ============================================================================ consigli
 func _passo_consiglio() -> void:
@@ -740,6 +762,8 @@ func _descrivi(_g: int, cmd: Dictionary) -> String:
 
 func _nome_k(k: String) -> String:
 	var t: Dictionary = M.D["tipi"][k]
+	if t.has("des"):
+		return t["nomi"][0]
 	return t["nome"] + (" " + t["sq"] if t["sq"] != "" else "")
 func _nome_c(c: int) -> String:
 	return _nome_k(M.chiave(c))
@@ -833,6 +857,8 @@ func _evidenzia() -> void:
 					mappa.ev_tessere[pp[1] if pp[0] == da else pp[0]] = C_ROSSO
 				elif w["b"] == "str":
 					mappa.ev_tessere[m.pos(M.tipo_di(sel["c"])["ped"])] = C_ROSSO
+				elif (w["b"] as String).contains(":"):
+					mappa.ev_tessere[int((w["b"] as String).get_slice(":", 1))] = C_ROSSO
 				else:
 					mappa.ev_pedine[w["b"]] = {"c": C_ROSSO, "s": "%d%%" % roundi(w["p"] * 100)}
 		"tessera":
@@ -883,6 +909,8 @@ func _clic_tessera(t: int) -> void:
 	var g := _io()
 	if t >= 0 and not sel.has("o") and m.S["fase"] != "posa" and _avv == "" and m.cal():
 		_avviso(_info_spazio(t))
+	elif t >= 0 and not sel.has("o") and _avv == "" and m is MotoreStalingrad:
+		_avviso(_info_tessera_st(t))
 	elif t >= 0 and not sel.has("o") and m.S["fase"] != "posa" and _avv == "":
 		var q: Dictionary = m.sc["tessere"][t]
 		var cop: int = M.D["tessere"][q["id"]][0]
@@ -939,6 +967,13 @@ func _clic_tessera(t: int) -> void:
 					if (w["b"] == "str" and int(w["o"]) == t) or (w["b"] == "porta" and (m.S["porte"][int(w["o"])][0] == t or m.S["porte"][int(w["o"])][1] == t) and t != da):
 						_manda({"b": w["b"], "o": w["o"]})
 						return
+			elif mappa.ev_tessere.has(t) and m is MotoreStalingrad:
+				var l: Array = o["l"].filter(func(w): return (w["b"] as String).contains(":") and int((w["b"] as String).get_slice(":", 1)) == t)
+				if l.size() == 1:
+					_manda({"b": l[0]["b"], "o": ""})
+				elif l.size() > 1:
+					sel["bersagli_t"] = l
+					sporco = true
 			elif mappa.ev_tessere.has(t):
 				_manda({"b": "str", "o": ""})
 		"naviga", "sorveglia", "traccia":
@@ -1011,6 +1046,31 @@ func _clic_pedina(b: String) -> void:
 				return
 	_avviso(_info(b))
 
+## Stalingrad: com'è fatta una tessera
+func _info_tessera_st(t: int) -> String:
+	var ms := m as MotoreStalingrad
+	var d := ms.dati_t(t)
+	var l: Array = ["Tessera %s: copertura %d" % [m.nome_tessera(t), d[0]]]
+	if d[2] > 0:
+		l.append("edificio (copertura %d contro chi spara da fuori, difesa strutturale %d)" % [d[2], d[3]])
+	if d[4] > 0:
+		l.append("fortificazione (copertura %d per chi la controlla)" % d[4])
+	if d[1] == 1:
+		l.append("vietata ai carri")
+	if m.S["ob"][t] > 0:
+		l.append("vale %d punt%s" % [m.S["ob"][t], "o" if m.S["ob"][t] == 1 else "i"])
+	if m.S["mis"][t]:
+		l.append("segnalino missione")
+	if m.S["fuga"][t]:
+		l.append("tessera di fuga")
+	if m.S["mpt"][t] > 0:
+		l.append("%d punti missione" % m.S["mpt"][t])
+	if m.S["tun"][t] and not m.S["tun_via"].has(t):
+		l.append("galleria")
+	if m.S["fumo"][t] != "":
+		l.append("fumo: +2 alla difesa")
+	return ", ".join(l) + "."
+
 ## Callisto: com'è fatto uno spazio
 func _info_spazio(t: int) -> String:
 	var q: Dictionary = m.sc["tessere"][t]
@@ -1050,6 +1110,16 @@ func _info(b: String) -> String:
 		return s2
 	var u: Dictionary = m.S["u"][b]
 	var t: int = u["t"]
+	if m is MotoreStalingrad:
+		var ms := m as MotoreStalingrad
+		var s3 := "%s (%s): difesa %s%d, copertura della tessera %d." % [M.nome_pedina(b), m.faz(u["g"]), "corazzata " if M.corazzata(b) else "", M.D["pedine"][b]["dif"], ms.cop_st(t, t, u["g"])]
+		if u.get("r", 0) == 1:
+			s3 += " È in rotta: chi la colpisce la sposta; Rinforza o Sostegno la rimettono in sesto."
+		elif u["s"] == 1:
+			s3 += " È soppressa: la prossima carta serve solo a renderla di nuovo pronta."
+		if u["g"] == _punto_vista():
+			s3 += " Carte rimaste: %d." % m.vita(b)
+		return s3
 	var c: int = M.D["tessere"][m.sc["tessere"][t]["id"]][0]
 	var s := "%s (%s): difesa %d, copertura della tessera %s." % [M.nome_pedina(b), m.faz(u["g"]), M.D["pedine"][b]["dif"], "3 (1 da un'altra collina)" if c == 9 else str(c)]
 	if u["s"] == 1:
@@ -1105,7 +1175,9 @@ func ridisegna() -> void:
 		"menu", "entra":
 			UI.tema = "normandia"
 		"scenari", "dettaglio", "campagna", "stanza":
-			UI.tema = "normandia" if gruppo == "normandia" else ("callisto" if gruppo == "callisto" else "africa")
+			UI.tema = "normandia" if gruppo == "normandia" else ("callisto" if gruppo == "callisto" else ("stalingrado" if gruppo == "stalingrado" else "africa"))
+		"stalingrado", "st_rapporto":
+			UI.tema = "stalingrado"
 	fondo.texture = UI.tex("sfondi/" + UI.tema)
 	fondo.modulate = Color(0.95, 0.95, 0.95) if UI.tema != "africa" else Color(0.72, 0.64, 0.55)
 	match schermo:
@@ -1121,6 +1193,10 @@ func ridisegna() -> void:
 			_d_entra()
 		"campagna":
 			_d_campagna()
+		"stalingrado":
+			_d_stalingrado()
+		"st_rapporto":
+			_d_st_rapporto()
 		"regole":
 			_d_regole()
 		"tutorial":
@@ -1149,21 +1225,22 @@ func _d_menu() -> void:
 		f.rotation = [-0.06, 0.05, 0.04, -0.05][i]
 	var cw := minf(W * 0.5, 860.0)
 	var cx := (W - cw) / 2
-	_logo(radice, Rect2(cx, H * 0.05, cw, 190), "Normandia  -  Nord Africa  -  Rinforzi  -  Callisto")
+	_logo(radice, Rect2(cx, H * 0.05, cw, 190), "Normandia  -  Nord Africa  -  Callisto  -  Stalingrad")
 	var y := H * 0.05 + 214
 	if salvato != "":
 		var d = JSON.parse_string(salvato)
 		if d is Dictionary and d.has("S"):
-			var s := M.scenario(d["S"]["sc"])
-			UI.bottone(radice, Rect2(cx, y, cw, 62), "Riprendi: %s, round %d" % [s["titolo"], int(d["S"]["round"])], _riprendi, "rosso", 28)
+			var s: Dictionary = d["S"]["sc_st"] if d["S"].has("sc_st") else M.scenario(d["S"]["sc"])
+			UI.bottone(radice, Rect2(cx, y, cw, 62), "Riprendi: %s, round %d" % [s.get("titolo", ""), int(d["S"]["round"])], _riprendi, "rosso", 28)
 			y += 74
 	var bw := (cw - 14) / 2
 	var voci := [["Normandia", "12 missioni, estate 1944", "us_00", func(): _apri_scenari("normandia")], ["Nord Africa", "12 missioni nel deserto", "lr_00", func(): _apri_scenari("africa")],
 		["Rinforzi", "Missioni 201-204: mine e commando", "lr_14", func(): _apri_scenari("rinforzi")], ["Varianti +", "11 missioni africane ampliate", "it_12", func(): _apri_scenari("piu")],
-		["Callisto 2200", "8 missioni: Breakers contro LFA, sulle lune di Giove", "lf_33", func(): _apri_scenari("callisto")]]
+		["Callisto 2200", "8 missioni sulle lune di Giove", "lf_33", func(): _apri_scenari("callisto")],
+		["Stalingrad 1942", "Campagna di 15 battaglie nella città", "st_S-S-006", func(): _apri_stalingrado()]]
 	var bh := clampf((H - y - 230) / 3, 86, 190)
 	for i in voci.size():
-		var r := Rect2(cx + (i % 2) * (bw + 14), y + (i / 2) * (bh + 12), bw if i < 4 else cw, bh)
+		var r := Rect2(cx + (i % 2) * (bw + 14), y + (i / 2) * (bh + 12), bw, bh)
 		var n := UI.pannello(radice, r, UI.c("carta"), UI.c("inch"), 2, 5, 8)
 		var ritaglio := Control.new()
 		ritaglio.clip_contents = true
@@ -1232,7 +1309,7 @@ func _d_scenari() -> void:
 			_vai("dettaglio"))
 
 func _mini(p: Node, r: Rect2, id: String) -> Mappa:
-	var mm := Motore.new()
+	var mm := Motore.crea(id)
 	mm.nuova(id, 1)
 	var q := Mappa.new()
 	q.font = UI.forte
@@ -1250,7 +1327,7 @@ func _d_dettaglio() -> void:
 	_mini(n, Rect2(12, 62, mw - 24, H - 114 - 74), sc_id)
 	var x := mw + 44
 	var w := W - x - 24
-	var mm := Motore.new()
+	var mm := Motore.crea(sc_id)
 	mm.nuova(sc_id, 1)
 	var alto := H - 114
 	var f := UI.pannello(radice, Rect2(x, 90, w, alto), UI.c("carta"), UI.c("inch"), 2, 4, 14)
@@ -1473,13 +1550,207 @@ func _d_campagna() -> void:
 		_conserva("campagna", "")
 		sporco = true, "", 20)
 
+# ---------------------------------------------------------------------------- Stalingrad: campagna
+func _salva_st() -> void:
+	_conserva("stalingrado", JSON.stringify(camp_st) if not camp_st.is_empty() else "")
+
+func _apri_stalingrado() -> void:
+	gruppo = "stalingrado"
+	_vai("stalingrado")
+
+## prepara il prossimo scenario della campagna (briefing applicati una volta sola per stato)
+func _prepara_st() -> Dictionary:
+	if CampagnaST.finita(camp_st):
+		return {}
+	var righe := CampagnaST.applica_briefing(camp_st)
+	if not righe.is_empty():
+		camp_st["righe"] = righe
+	if CampagnaST.finita(camp_st):
+		_salva_st()
+		return {}
+	var sc := CampagnaST.prepara(camp_st)
+	MotoreStalingrad.registra(sc)
+	camp_st["id"] = sc["id"]
+	_salva_st()
+	return sc
+
+func _d_stalingrado() -> void:
+	_barra("Stalingrad 1942", func(): _vai("menu"))
+	if camp_st.is_empty():
+		var n := UI.foglio(radice, Rect2(W / 2 - 520, 110, 1040, H - 150), "Una città, quindici battaglie")
+		UI.scritta(n, Rect2(40, 70, 960, 210), "Settembre-novembre 1942: l'Armata Rossa e la Wehrmacht si contendono Stalingrado strada per strada. Ogni partita della campagna cambia la città (gli edifici crollano, si fortificano le posizioni) e i due plotoni: le perdite diventano permanenti e sono sostituite da riserve più deboli, i sopravvissuti diventano veterani. Chi vince sceglie la strada della battaglia successiva, fino allo scontro finale.", 24, UI.c("inch"), UI.macchina, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP, true)
+		var bw := (960 - 20) / 3.0
+		var voci := [["Comando l'URSS", 0, "ia"], ["Comando la Germania", 1, "ia"], ["Due sullo stesso schermo", 0, "locale"]]
+		for i in 3:
+			UI.bottone(n, Rect2(40 + i * (bw + 10), 300, bw, 74), voci[i][0], func():
+				camp_st = CampagnaST.nuova()
+				camp_st["lato"] = voci[i][1]
+				camp_st["modo"] = voci[i][2]
+				camp_st["livello"] = livello
+				_prepara_st()
+				sporco = true, "forte" if i < 2 else "", 26)
+		UI.scritta(n, Rect2(40, 400, 160, 50), "Computer:", 23, UI.c("inch"), UI.forte)
+		for i in 3:
+			UI.bottone(n, Rect2(200 + i * 250, 400, 236, 50), ["Recluta", "Veterano", "Esperto"][i], func():
+				livello = i
+				sporco = true, "forte" if livello == i else "", 22)
+		UI.bottone(n, Rect2(40, 480, 460, 56), "Regolamento di Stalingrad", func(): _apri_regole("stalingrado"), "", 23)
+		return
+	var fin := CampagnaST.finita(camp_st)
+	var sc: Dictionary = {} if fin else (M.scenario(camp_st.get("id", "")) if camp_st.has("id") and not M.scenario(camp_st["id"]).is_empty() else _prepara_st())
+	if not fin and sc.is_empty():
+		sc = _prepara_st()
+		fin = CampagnaST.finita(camp_st)
+	# sinistra: il registro della campagna
+	var lw := minf(W * 0.36, 560.0)
+	var reg := UI.foglio(radice, Rect2(20, 86, lw, H - 106), "Registro della campagna")
+	var y := 62.0
+	UI.scritta(reg, Rect2(20, y, lw - 40, 30), "Stato: %s   Partita %d di 15" % [camp_st["stato"], camp_st["storia"].size() + (0 if fin else 1)], 22, UI.c("acc"), UI.stencil)
+	y += 38
+	var storia: Array = camp_st["storia"]
+	var rh := minf((H - 106 - 330) / maxf(storia.size(), 8), 34)
+	for i in storia.size():
+		var q: Dictionary = storia[i]
+		if i % 2 == 0:
+			UI.pannello(reg, Rect2(12, y, lw - 24, rh), UI.c("carta2"), Color.TRANSPARENT, 0, 2)
+		UI.scritta(reg, Rect2(20, y, lw - 190, rh), "#%s %s" % [q["n"], q["titolo"]], 19, UI.c("inch"), UI.forte)
+		UI.scritta(reg, Rect2(lw - 170, y, 150, rh), M.NOMI_FAZ[q["vince"]], 19, UI.FAZ[q["vince"]], UI.stencil, HORIZONTAL_ALIGNMENT_RIGHT)
+		y += rh
+	if storia.is_empty():
+		UI.scritta(reg, Rect2(20, y, lw - 40, 30), "Nessuna battaglia ancora combattuta.", 19, UI.c("tenue"), UI.testo_f)
+		y += 34
+	y += 10
+	UI.scritta(reg, Rect2(20, y, lw - 40, 28), "Aree della città", 21, UI.c("acc2"), UI.stencil)
+	y += 30
+	var aree: Dictionary = CampagnaST.dati()["aree"]
+	for a in aree:
+		var chi: String = camp_st["aree"].get(a, "")
+		UI.scritta(reg, Rect2(20, y, lw - 200, 26), aree[a], 18, UI.c("inch"), UI.testo_f)
+		UI.scritta(reg, Rect2(lw - 180, y, 160, 26), M.NOMI_FAZ.get(chi, "contesa"), 18, UI.FAZ.get(chi, UI.c("tenue")), UI.forte, HORIZONTAL_ALIGNMENT_RIGHT)
+		y += 26
+	y += 8
+	for f in ["su", "de"]:
+		var pool: Array = camp_st["pool"][f]
+		var vet := pool.filter(func(d): return CampagnaST.classe(d) == "U").size()
+		var ris := pool.filter(func(d): return CampagnaST.classe(d) == "R").size()
+		UI.scritta(reg, Rect2(20, y, lw - 40, 26), "%s: %d carte, %d veterani, %d riserve, %d perse%s" % [M.NOMI_FAZ[f], pool.size(), vet, ris, camp_st["rimossi"][f].size(), ", morale basso" if camp_st["morale"][f] == 1 else ""], 18, UI.FAZ[f], UI.forte)
+		y += 28
+	UI.bottone(reg, Rect2(20, H - 106 - 64, (lw - 50) / 2, 50), "Regolamento", func(): _apri_regole("stalingrado"), "", 21)
+	UI.bottone(reg, Rect2(30 + (lw - 50) / 2, H - 106 - 64, (lw - 50) / 2, 50), "Ricomincia", func():
+		camp_st = {}
+		_salva_st()
+		sporco = true, "", 21)
+	# destra: il prossimo scenario
+	var x := lw + 40
+	var w := W - x - 20
+	if fin:
+		var n := UI.foglio(radice, Rect2(x, 86, w, H - 106), "La campagna è finita")
+		var es := CampagnaST.esito(camp_st)
+		var vin := "su" if es.contains("sovietica") else "de"
+		UI.figura(n, Rect2(w / 2 - 90, 80, 180, 180), "segnalini/ini_" + vin)
+		UI.scritta(n, Rect2(30, 280, w - 60, 70), es, 46, UI.FAZ[vin], UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
+		UI.scritta(n, Rect2(40, 360, w - 80, 120), "Codice finale %s, dopo %d battaglie. Per giocarla di nuovo tocca «Ricomincia»." % [camp_st["stato"], storia.size()], 23, UI.c("inch"), UI.macchina, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_TOP, true)
+		return
+	var n := UI.foglio(radice, Rect2(x, 86, w, H - 106), "Scenario #%s: %s" % [sc["n"], sc["titolo"]])
+	var mw := minf(w * 0.42, H - 106 - 200)
+	_mini(n, Rect2(w - mw - 16, 62, mw, mw * 1.1), sc["id"])
+	var tw := w - mw - 52
+	y = 62.0
+	UI.scritta(n, Rect2(20, y, tw, 26), sc["data"], 21, UI.c("acc2"), UI.stencil)
+	y += 28
+	UI.scritta(n, Rect2(20, y, tw, 80), sc["testo"].get_slice(". ", 1) if sc["testo"].contains(". ") else sc["testo"], 21, UI.c("inch"), UI.macchina, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP, true)
+	y += 86
+	var mm := Motore.crea(sc["id"])
+	mm.nuova(sc["id"], 1)
+	for g in 2:
+		var fa: String = sc["faz"][g]
+		var b := UI.pannello(n, Rect2(20, y, tw, 78), UI.FAZ[fa], Color.TRANSPARENT, 0, 5)
+		UI.figura(b, Rect2(8, 8, 62, 62), "segnalini/ini_" + fa)
+		UI.scritta(b, Rect2(80, 4, tw - 90, 28), "%s%s" % [M.NOMI_FAZ[fa], "  (inizia con l'iniziativa)" if sc["ini"] == fa else ""], 22, Color(1, 0.98, 0.92), UI.stencil)
+		UI.scritta(b, Rect2(80, 32, tw - 90, 44), mm.testo_obiettivo(g) + ". Oppure: Rotta Totale.", 18, Color(1, 0.98, 0.92), UI.testo_f, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP, true)
+		y += 84
+	var note: Array = camp_st.get("righe", []).duplicate()
+	if sc["nota"] != "":
+		note.append(sc["nota"])
+	if not note.is_empty():
+		var hn := minf(H - 106 - y - 210, 200)
+		if hn > 60:
+			var bn := UI.pannello(n, Rect2(20, y, tw, hn), UI.c("carta2"), UI.c("acc2"), 0, 4)
+			UI.scritta(bn, Rect2(12, 6, tw - 24, hn - 12), " ".join(note), 19, UI.c("inch"), UI.testo_f, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP, true)
+			y += hn + 10
+	var yb: float = H - 106 - 196
+	UI.scritta(n, Rect2(20, yb, 150, 46), "Comandi:", 22, UI.c("inch"), UI.forte)
+	var opz := [["URSS", 0, "ia"], ["Germania", 1, "ia"], ["Due giocatori", 0, "locale"]]
+	var bw := (w - 190) / 3.0
+	for i in 3:
+		var att: bool = camp_st.get("modo", "ia") == opz[i][2] and (opz[i][2] == "locale" or camp_st.get("lato", 0) == opz[i][1])
+		UI.bottone(n, Rect2(150 + i * (bw + 8), yb, bw, 46), opz[i][0], func():
+			camp_st["lato"] = opz[i][1]
+			camp_st["modo"] = opz[i][2]
+			_salva_st()
+			sporco = true, "forte" if att else "", 21)
+	yb += 56
+	if camp_st.get("modo", "ia") == "ia":
+		UI.scritta(n, Rect2(20, yb, 150, 46), "Computer:", 22, UI.c("inch"), UI.forte)
+		for i in 3:
+			UI.bottone(n, Rect2(150 + i * (bw + 8), yb, bw, 46), ["Recluta", "Veterano", "Esperto"][i], func():
+				camp_st["livello"] = i
+				_salva_st()
+				sporco = true, "forte" if camp_st.get("livello", 1) == i else "", 21)
+	yb += 56
+	UI.bottone(n, Rect2(20, yb, w - 40, 62), "Combatti: scenario #%s" % sc["n"], func():
+		sc_id = sc["id"]
+		modo = camp_st.get("modo", "ia")
+		lato = camp_st.get("lato", 0)
+		livello = camp_st.get("livello", 1)
+		camp_st["attiva"] = true
+		camp_st["righe"] = []
+		st_rapporto = {}
+		_salva_st()
+		tut = {}
+		_nuova(), "rosso", 30)
+
+## Fase di campagna dopo la battaglia
+func _d_st_rapporto() -> void:
+	_barra("Fase di campagna", func(): _vai("stalingrado"))
+	var rep := st_rapporto if not st_rapporto.is_empty() else camp_st.get("rapporto", {})
+	if rep.is_empty():
+		_vai("stalingrado")
+		return
+	var vin: String = rep["vince"]
+	var n := UI.foglio(radice, Rect2(40, 86, W - 80, H - 106), "#%s %s: vince %s" % [rep["n"], rep["titolo"], M.NOMI_FAZ[vin]], UI.FAZ[vin])
+	var y := 64.0
+	var righe: Array = rep["righe"].duplicate()
+	righe.append("Nuovo stato della campagna: %s." % rep["a"])
+	UI.scritta(n, Rect2(30, y, W - 140, 60), " ".join(righe), 22, UI.c("inch"), UI.macchina, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP, true)
+	y += 70
+	var cw := (W - 140 - 20) / 2.0
+	for i in 2:
+		var f: String = ["su", "de"][i]
+		var x := 30 + i * (cw + 20)
+		var b := UI.pannello(n, Rect2(x, y, cw, 36), UI.FAZ[f], Color.TRANSPARENT, 0, 4)
+		UI.scritta(b, Rect2(10, 0, cw - 20, 36), M.NOMI_FAZ[f], 24, Color(1, 0.98, 0.92), UI.stencil)
+		var yy := y + 44
+		var gruppi := [["Perdite permanenti", rep["perdite"].get(f, [])], ["Riserve arrivate", rep["riserve"].get(f, [])], ["Veterani (potenziati)", rep["potenziate"].get(f, [])]]
+		var ch := minf((H - 106 - yy - 90) / 3.0 - 30, 150)
+		for q in gruppi:
+			UI.scritta(n, Rect2(x, yy, cw, 26), q[0] + (": nessuno" if q[1].is_empty() else ""), 20, UI.c("acc2"), UI.forte)
+			yy += 28
+			var cwc := ch * 455 / 631
+			for j in q[1].size():
+				UI.figura(n, Rect2(x + j * (cwc + 8), yy, cwc, ch), "carte/st_" + q[1][j])
+			yy += ch + 4 if not q[1].is_empty() else 0
+	UI.bottone(n, Rect2(W / 2 - 40 - 200, H - 106 - 74, 400, 60), "Avanti", func():
+		st_rapporto = {}
+		_vai("stalingrado"), "rosso", 28)
+
 # ---------------------------------------------------------------------------- regolamento e tutorial
 func _apri_regole(da: String) -> void:
 	ritorno = da
 	_vai("regole")
 
 func _d_regole() -> void:
-	var pg := Guida.regole()
+	var pg := Guida_ST.regole() if (ritorno in ["stalingrado", "st_rapporto"] or (ritorno == "tavolo" and m is MotoreStalingrad)) else Guida.regole()
 	_barra("Regolamento", func(): _vai(ritorno))
 	var lw := 300.0
 	var l := UI.pannello(radice, Rect2(20, 86, lw, H - 106), UI.c("carta"), UI.c("inch"), 2, 4, 10)
@@ -1661,8 +1932,8 @@ func _d_tavolo() -> void:
 	mappa.size = area.size
 	if cambiata:
 		mappa.adatta()
-	if m.cal():
-		# Callisto per ora si gioca sulla tavola disegnata
+	if m.cal() or m is MotoreStalingrad:
+		# Callisto per ora si gioca sulla tavola disegnata, Stalingrad sulle tessere in 2D
 		if mappa is Mappa3D:
 			_cambia_vista.call_deferred(false)
 	else:
@@ -1758,7 +2029,7 @@ func _d_mano(r: Rect2, io: int, pv: int) -> void:
 		UI.scritta(n, Rect2(x - 4, 16 + dh, dw + 8, 24), "%s: %d" % ["Mazzo" if i == 0 else "Scarti", l.size()], 19, UI.c("chiaro"), UI.forte, HORIZONTAL_ALIGNMENT_CENTER)
 	if not p["scarti"].is_empty():
 		UI.zona(n, Rect2(14 + dw + 12, 14, dw, dh), func(): _apri("riserve"))
-	UI.scritta(n, Rect2(14, 44 + dh, dw * 2 + 12, 24), "Riserva: %d   Eliminate: %d" % [p["riserva"].size(), p["elim"].size()], 17, Color(UI.c("chiaro"), 0.8), UI.testo_f, HORIZONTAL_ALIGNMENT_CENTER)
+	UI.scritta(n, Rect2(14, 44 + dh, dw * 2 + 12, 24), ("Riserva: %d   Perdite: %d" if m is MotoreStalingrad else "Riserva: %d   Eliminate: %d") % [p["riserva"].size(), p["elim"].size()], 17, Color(UI.c("chiaro"), 0.8), UI.testo_f, HORIZONTAL_ALIGNMENT_CENTER)
 	# pulsanti a destra
 	var bw := 316.0
 	var bx := W - bw - 10
@@ -1825,6 +2096,10 @@ func _apri(s: String) -> void:
 func _celle(k: String) -> Array:
 	var t: Dictionary = M.D["tipi"][k]
 	var n: int = t["az"].size()
+	if t.has("des"):
+		# Stalingrad: riquadri misurati sulle carte (tools/celle_stalingrad.py)
+		var ce: Array = M.D.get("st_celle", {}).get(t["des"][0], [])
+		return ce.map(func(q): return Rect2(q[0], q[1], q[2], q[3]))
 	var r1 := 526.0
 	var r2 := 591.0
 	var l: Array
@@ -2070,6 +2345,21 @@ func _d_striscia(area: Rect2) -> void:
 		tit = "Chi colpisci a bordo?"
 		for w in sel["vittime"]:
 			voci.append(["pedine/" + w["o"], -1, 0, func(): _manda({"b": w["b"], "o": w["o"]})])
+	elif o["m"] == "riserva" and m is MotoreStalingrad:
+		tit = "Riserva: scegli fino a %d carte" % o["x"]
+		var gr := _gruppi_st(o["l"])
+		for nome in gr:
+			var ks: Array = gr[nome]
+			var prese: int = ks.filter(func(k): return sel["x"].has(k)).size()
+			voci.append(["carte/" + M.D["tipi"][ks[0]]["carte"][0], ks.size() - prese, prese, func():
+				var libere: Array = ks.filter(func(k): return not sel["x"].has(k))
+				if sel["x"].size() < o["x"] and not libere.is_empty():
+					sel["x"].append(libere[0])
+				else:
+					for k in ks:
+						sel["x"].erase(k)
+				rete.suono("tocca")
+				sporco = true])
 	elif o["m"] == "riserva":
 		tit = "Riserva: scegli fino a %d carte" % o["x"]
 		for k in o["l"]:
@@ -2130,6 +2420,20 @@ func _d_striscia(area: Rect2) -> void:
 				sel["x"] = []
 				sporco = true, "", 20)
 		UI.bottone(n, Rect2(w - 220, h - 58, 200, 46), "Conferma %d" % sel["x"].size(), func(): _manda(sel["x"]), "rosso", 24, not sel["x"].is_empty())
+
+## Stalingrad: carte uguali (stesso nome e classe) raggruppate; prima le potenziate
+func _gruppi_st(ks: Array) -> Dictionary:
+	var l := ks.duplicate()
+	l.sort_custom(func(a, b): return _rango_st(a) > _rango_st(b) or (_rango_st(a) == _rango_st(b) and a < b))
+	var r := {}
+	for k in l:
+		var t: Dictionary = M.D["tipi"][k]
+		var nome: String = t["nome"] + "|" + t.get("classe", "") + "|" + str(t["ini"])
+		r.get_or_add(nome, []).append(k)
+	return r
+
+func _rango_st(k: String) -> int:
+	return {"U": 2, "R": 0}.get(M.D["tipi"][k].get("classe", "S"), 1)
 
 func _d_posa(area: Rect2) -> void:
 	mappa.ev_tessere = {}
@@ -2364,12 +2668,21 @@ func _p_riserve(chiudi: Callable) -> void:
 			if not tipi.has(M.chiave(c)):
 				tipi.append(M.chiave(c))
 		tipi.sort_custom(func(a, b): return M.TI[a] < M.TI[b])
+		var quante := {}
+		if m is MotoreStalingrad:
+			var gr := _gruppi_st(tipi)
+			tipi = []
+			for nome in gr:
+				tipi.append(gr[nome][0])
+				quante[gr[nome][0]] = 0
+				for k in gr[nome]:
+					quante[gr[nome][0]] += m.in_riserva(g, k)
 		var ch := hh - 72
 		var cw := minf(ch * 455 / 631, (W - 80) / maxf(tipi.size(), 1) - 6)
 		for i in tipi.size():
 			var k: String = tipi[i]
 			UI.figura(n, Rect2(20 + i * (cw + 6), y + 38, cw, ch), "carte/" + M.D["tipi"][k]["carte"][0])
-			UI.scritta(n, Rect2(20 + i * (cw + 6), y + 38 + ch, cw, 24), "x%d" % m.in_riserva(g, k), 20, UI.c("inch"), UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
+			UI.scritta(n, Rect2(20 + i * (cw + 6), y + 38 + ch, cw, 24), "x%d" % quante.get(k, m.in_riserva(g, k)), 20, UI.c("inch"), UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
 	UI.bottone(n, Rect2(W / 2 - 130, H - 80 - 56, 220, 46), "Chiudi", chiudi, "forte", 24)
 
 var bot_scelta := "fu"
@@ -2505,7 +2818,12 @@ func _p_fine() -> void:
 	UI.scritta(n, Rect2(40, 296, 840, 62), e["m"], 25, UI.c("inch"), UI.macchina, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_CENTER, true)
 	UI.scritta(n, Rect2(40, 364, 840, 34), "Round %d.  Perdite: %s %d, %s %d." % [m.S["round"], m.faz(0), e["perd"][0], m.faz(1), e["perd"][1]], 23, UI.c("tenue"), UI.forte, HORIZONTAL_ALIGNMENT_CENTER)
 	UI.bottone(n, Rect2(40, 420, 410, 64), "Rivedi la battaglia", _avvia_replay, "forte", 26, not ospite)
-	if not campagna.is_empty() and not campagna["ris"].is_empty() and campagna["ris"][-1]["sc"] == sc_id and tut.is_empty() and modo == "ia":
+	if m is MotoreStalingrad and not st_rapporto.is_empty() and st_rapporto.get("n", "") == m.sc.get("n", "-"):
+		UI.bottone(n, Rect2(470, 420, 410, 64), "Fase di campagna", func():
+			m = null
+			pannello_ap = ""
+			_vai("st_rapporto"), "rosso", 26)
+	elif not campagna.is_empty() and not campagna["ris"].is_empty() and campagna["ris"][-1]["sc"] == sc_id and tut.is_empty() and modo == "ia":
 		UI.bottone(n, Rect2(470, 420, 410, 64), "Vai alla campagna", func():
 			m = null
 			pannello_ap = ""
@@ -2722,9 +3040,11 @@ func _ricevi(testo: String) -> void:
 	if not pr is Dictionary:
 		return
 	var nuova: bool = m == null or schermo != "tavolo" or m.S["sc"] != d["sc"] or d["v"] < osp["v"]
-	if m == null:
-		m = Motore.new()
+	if m == null or (m is MotoreStalingrad) != str(d["sc"]).begins_with("S"):
+		m = Motore.crea(str(d["sc"]))
 	m.S = d["pub"]
+	if d["pub"].has("sc_st"):
+		MotoreStalingrad.registra(d["pub"]["sc_st"])
 	m.S["p"][g]["mano"] = pr["mano"]
 	m.S["scelta"][g] = pr["sc"]
 	if pr.has("nt"):
@@ -2766,6 +3086,23 @@ func _prova(s: String) -> void:
 			pagina = int(a[1])
 		"campagna", "tutorial", "entra":
 			_vai(a[0])
+		"stalingrado", "st_rapporto":
+			camp_st = CampagnaST.nuova()
+			CampagnaST.applica_briefing(camp_st)
+			if a.size() > 1:
+				camp_st["gioca"] = a[1]
+			gruppo = "stalingrado"
+			_prepara_st()
+			if a[0] == "st_rapporto":
+				var mm := Motore.crea(camp_st["id"])
+				mm.nuova(camp_st["id"], 3)
+				for g in 2:
+					for k in 6:
+						if not mm.S["p"][g]["mazzo"].is_empty():
+							mm.S["p"][g]["elim"].append(mm.S["p"][g]["mazzo"].pop_back())
+				var rng := RandomNumberGenerator.new()
+				st_rapporto = CampagnaST.fine_scenario(camp_st, mm.S, "su", rng)
+			_vai(a[0])
 		"stanza":
 			if a.size() > 1:
 				sc_id = a[1]
@@ -2776,6 +3113,11 @@ func _prova(s: String) -> void:
 			await _tut_automatico(int(a[2]))
 		"tavolo", "tv", "fine":
 			sc_id = a[1]
+			if sc_id.begins_with("S"):
+				camp_st = CampagnaST.nuova()
+				CampagnaST.applica_briefing(camp_st)
+				camp_st["gioca"] = sc_id.substr(1)
+				_prepara_st()
 			modo = "ia" if a[0] != "tv" else "assisti"
 			lato = int(a[3]) if a.size() > 3 else 0
 			livello = int(par.get("livello", str(livello)))

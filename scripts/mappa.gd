@@ -40,6 +40,12 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(func(): adatta())
 
+func st() -> bool:
+	return m != null and m.sc.get("gioco", "") == "stalingrado"
+## nome della pedina nell'archivio delle immagini (Stalingrad ha le sue)
+func img_ped(b: String) -> String:
+	return ("st_" + b) if st() else b
+
 func tex(p: String) -> Texture2D:
 	if not _tex.has(p):
 		_tex[p] = load("res://assets/" + p + ".webp") if ResourceLoader.exists("res://assets/" + p + ".webp") else null
@@ -317,6 +323,8 @@ func _draw() -> void:
 	# obiettivi e controllo stanno sopra le pedine: si devono vedere sempre
 	for t in n:
 		_segni(t)
+		if st():
+			_segni_st(t)
 	for e in _eff:
 		_effetto(e)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -404,6 +412,53 @@ func _segni(t: int) -> void:
 			_cerchio_tex(tex("segnalini/%s_%d" % [m.sc["faz"][g], st]), p, d)
 			k += 1
 
+## Stalingrad: segnalino della mina secondo esercito, squadra del Geniere e lato (antiuomo o anticarro)
+func _mina_st(q: Array) -> String:
+	var f: String = m.sc["faz"][q[3]]
+	var sq := ""
+	if q.size() > 4 and q[4] != "" and Motore.D["pedine"].has(q[4]):
+		sq = (Motore.D["pedine"][q[4]]["sq"] as String).left(1)
+	if f == "su" and not sq in ["A", "B"]:
+		sq = "A"
+	if f == "de" and not sq in ["A", "B", "C"]:
+		sq = ""
+	return "st_mina_%s_%s%s" % [f, sq, "x" if q[2] == "c" else ""]
+
+## Stalingrad: segnalini sulla tessera (gallerie, fumo, sorveglianza, missione, fuga, punti missione)
+func _segni_st(t: int) -> void:
+	var a := angolo(t)
+	var k := 0
+	var posto := func() -> Vector2:
+		var v := a + Vector2(0.86 * L, (0.36 + 0.2 * k) * L)
+		k += 1
+		return v
+	if S["tun"][t] and not S["tun_via"].has(t):
+		var tx := tex("segnalini/st_tunnel")
+		if tx:
+			var w := 0.24 * L
+			draw_texture_rect(tx, Rect2(a + Vector2(0.03 * L, 0.72 * L), Vector2(w, w * tx.get_size().y / tx.get_size().x)), false)
+	if S["mis"][t]:
+		_cerchio_tex(tex("segnalini/st_mp0"), posto.call(), 0.2 * L)
+	if S["fuga"][t]:
+		_cerchio_tex(tex("segnalini/st_fuga"), posto.call(), 0.19 * L)
+	if S["mpt"][t] > 0:
+		var p: Vector2 = posto.call()
+		_cerchio_tex(tex("segnalini/st_mp1"), p, 0.2 * L)
+		if S["mpt"][t] > 1:
+			draw_circle(p + Vector2(0.07, 0.07) * L, 0.055 * L, Color(0.1, 0.08, 0.05))
+			_testo_c(str(S["mpt"][t]), p + Vector2(0.07, 0.07) * L, 24, Color.WHITE, font_t)
+	if S["fumo"][t] != "":
+		var e: String = S["fumo"][t]
+		var sq: String = (Motore.D["pedine"][e]["sq"] as String).left(1) if Motore.D["pedine"].has(e) else "A"
+		_cerchio_tex(tex("segnalini/st_%s_fumo%s" % [e.left(2), sq if sq in ["A", "B"] else "A"]), a + Vector2(0.5, 0.5) * L, 0.42 * L, Color(1, 1, 1, 0.8))
+	for mg in S["vig"]:
+		if S["vig"][mg] == t:
+			var sq: String = (Motore.D["pedine"][mg]["sq"] as String).left(1)
+			var tx := tex("segnalini/st_vig_%s%s" % [mg.left(2), sq if sq in ["A", "B"] else "A"])
+			if tx:
+				var w := 0.26 * L
+				draw_texture_rect(tx, Rect2(a + Vector2(0.36 * L, 0.7 * L), Vector2(w, w)), false)
+
 func _confine(a: int, b: int) -> Vector2:
 	# punto medio del lato in comune fra due tessere
 	var ra := Rect2(angolo(a), Vector2(L, L))
@@ -434,7 +489,15 @@ func _pedina(b: String, pulsa: float) -> void:
 				draw_circle(p + Vector2(0, h * 0.38), d * 0.46, Color(0.85, 0.12, 0.1, 0.85))
 			draw_texture_rect(tx, Rect2(p - Vector2(w / 2, h * 0.55), Vector2(w, h)), false, Color(0.75, 0.75, 0.75) if giu else Color.WHITE)
 	else:
-		_cerchio_tex(tex("pedine/" + b + ("_s" if giu else "")), p, d, Color(1, 1, 1, 0.55) if nascosta else Color.WHITE)
+		var tp := tex("pedine/" + img_ped(b) + ("_s" if giu else ""))
+		if tp == null:
+			tp = tex("pedine/" + img_ped(b))
+		_cerchio_tex(tp, p, d, Color(1, 1, 1, 0.55) if nascosta else Color.WHITE)
+		if st() and S["u"][b].get("r", 0) == 1:
+			var tr := tex("segnalini/st_rotta")
+			if tr:
+				var w := d * 0.62
+				draw_texture_rect(tr, Rect2(p + Vector2(d * 0.12, -d * 0.58), Vector2(w, w * tr.get_size().y / tr.get_size().x)), false)
 	if vei:
 		# chi è a bordo, nei tre posti
 		var e := m.equipaggio(b) if m.S == S else _equip(b)

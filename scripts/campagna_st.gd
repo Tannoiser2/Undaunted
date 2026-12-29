@@ -219,7 +219,7 @@ static func componi(camp: Dictionary, n: String) -> Dictionary:
 		var cod := "%d-%s" % [t["n"], l]
 		if not Motore.D["tessere"].has("st" + cod):
 			cod = t["cod"]
-		var q := {"id": "st" + cod, "n": t["n"], "cod": cod, "c": t["c"], "r": t["r"]}
+		var q := {"id": "st" + cod, "n": t["n"], "cod": cod, "c": t["c"], "r": t["r"], "rot": 0}
 		for k in ["ob", "mis", "fuga", "tun", "cp", "tz", "area"]:
 			if t.has(k):
 				q[k] = t[k]

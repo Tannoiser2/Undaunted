@@ -45,6 +45,9 @@ static func regola(k: String, v) -> String:
 	return ""
 
 static func regole() -> Array:
+	return _pagine().map(func(q): return {"t": q[0], "b": q[1].map(func(x): return {"p": x})})
+
+static func _pagine() -> Array:
 	return [
 		["Undaunted: Stalingrad", ["Una campagna di 15 partite fra l'Armata Rossa e la Wehrmacht, settembre-novembre 1942. Ogni partita cambia la città e i due plotoni: le perdite diventano permanenti, i sopravvissuti si fanno veterani, gli edifici crollano."]],
 		["Il turno", ["Ognuno pesca 4 carte; si sceglie in segreto una carta per l'iniziativa e chi ha il valore più alto gioca per primo (a parità resta a chi l'aveva). Si giocano le carte una alla volta: un'azione della carta, oppure «Pronti» se l'unità è soppressa, oppure «Al riparo» (la carta torna nella riserva). La Nebbia di Guerra non si gioca. Il Morale basso, se è in mano, va offerto per l'iniziativa."]],

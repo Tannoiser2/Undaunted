@@ -100,7 +100,7 @@ for l in open(T + 'carte.txt'):
         k = f + '_ne'
         t = tipi.setdefault(k, {'k': k, 'f': f, 'nome': 'Nebbia di Guerra', 'ini': 1, 'az': [], 'sq': '', 'cmd': False, 'ped': '',
             'carte': [], 'nomi': [], 'spec': '', 'des': [], 'titolo': 'Fog of War', 'classe': 'S'})
-        t['carte'].append('st_' + des); t['des'].append(des); t['nomi'].append(des)
+        t['carte'].append('st_' + des); t['des'].append(des); t['nomi'].append('Nebbia di Guerra')
         continue
     k = f + '_' + classe.lower() + num
     cmd = 'cmd' in sq or tit in COMANDO
@@ -108,7 +108,9 @@ for l in open(T + 'carte.txt'):
     t = {'k': k, 'f': f, 'nome': COMANDO.get(tit, UNI.get(tit, ('', tit))[1]) + (' ' + sqd if sqd and sqd not in 'S' else (' ' + sqd if sqd else '')),
         'ini': int(ini) if ini != '-' else 0, 'az': [], 'sq': sqd, 'cmd': cmd, 'ped': '', 'carte': ['st_' + des], 'nomi': [des],
         'spec': '', 'des': [des], 'titolo': tit, 'classe': classe}
+    t['nomi'] = [t['nome'] + {'U': ' (veterano)', 'R': ' (riserva)'}.get(classe, '')]
     if tit == 'Command Post':
+        t['nome'] = t['nomi'][0] = 'Posto di comando'
         t['cp'] = [int(v) for v in az.split(';')]
     elif tit == 'Low Morale':
         t['morale'] = 1
