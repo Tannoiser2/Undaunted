@@ -137,42 +137,41 @@ func _tessera(X: Transform3D, d: Dictionary, t: int, liste: Dictionary) -> void:
 				sg *= 0.62
 			liste[k].append([pt, sg, 1.0])
 
-## Stalingrad: edifici sventrati (più bassi quando sono danneggiati), macerie degli edifici crollati,
-## sacchi a terra delle fortificazioni. d = [copertura, impervia, copertura edificio, difesa strutturale, fortificazione]
+## Stalingrad: gli edifici disegnati su ogni tessera (dati/stalingrad.json "edifici", in percento della tessera) si alzano
+## in 3D: sulla lettera A interi (tetto a falde o piano), sulla B sventrati con qualche resto di tetto, sulla C ridotti a
+## mozziconi di muro fra le macerie. Le fortificazioni hanno l'anello di sacchi a terra.
+## d = [copertura, impervia, copertura edificio, difesa strutturale, fortificazione]
 func _rovine(X: Transform3D, id: String, t: int) -> void:
 	var d: Array = Motore.D["tessere"].get(id, [0, 0, 0, 0, 0])
+	var num := id.substr(2).get_slice("-", 0)
 	var lettera := id.right(1)
-	var c := Vector3(0.05, 0, -0.12)
-	if d[3] > 0:
-		var alto: float = 0.62 if lettera == "A" else 0.36
-		var w := 0.92
-		var h := 0.66
-		var ce := X * c
-		ingombri[t].append([Vector2(ce.x, ce.z) * 100.0, w * 50.0, h * 50.0, -X.basis.get_euler().y])
-		# quattro muri spezzati, con brecce e altezze diverse
-		var muri := [[Vector3(0, 0, -h / 2), Vector3(w, 0, 0.06)], [Vector3(0, 0, h / 2), Vector3(w, 0, 0.06)], [Vector3(-w / 2, 0, 0), Vector3(0.06, 0, h)], [Vector3(w / 2, 0, 0), Vector3(0.06, 0, h)]]
-		for i in muri.size():
-			var q: Array = muri[i]
-			var lungo: float = maxf(q[1].x, q[1].z)
-			var pezzi := 4
-			for j in pezzi:
-				if _rng.randf() < 0.22:
-					continue      # breccia
-				var a := alto * _rng.randf_range(0.45, 1.0)
-				var off := (j - (pezzi - 1) * 0.5) * lungo / pezzi
-				var cc: Vector3 = c + q[0] + (Vector3(off, 0, 0) if q[1].x > q[1].z else Vector3(0, 0, off))
-				var dd: Vector3 = (Vector3(lungo / pezzi, a, 0.06) if q[1].x > q[1].z else Vector3(0.06, a, lungo / pezzi))
-				_box("intonaco" if i % 2 == 0 else "pietra", X, cc + Vector3(0, a / 2, 0), dd, 0.3)
-		# pavimento interno e macerie
-		_box("pietra", X, c + Vector3(0, 0.01, 0), Vector3(w - 0.08, 0.02, h - 0.08), 0.4)
-		for k in 6:
-			var r := _rng.randf_range(0.05, 0.1)
-			_box("pietra", X, c + Vector3(_rng.randf_range(-w * 0.35, w * 0.35), r / 2, _rng.randf_range(-h * 0.35, h * 0.35)), Vector3(r * 1.6, r, r * 1.2), 0.2)
-	elif d[2] == 0 and lettera != "A" and d[4] == 0:
-		# edificio crollato: cumuli di macerie
-		for k in 14:
-			var r := _rng.randf_range(0.04, 0.11)
-			_box("pietra", X, c + Vector3(_rng.randf_range(-0.45, 0.45), r / 2, _rng.randf_range(-0.35, 0.35)), Vector3(r * 1.7, r, r * 1.3), 0.2)
+	var stato := 0 if lettera == "A" else (1 if lettera == "B" else 2)
+	var st: Dictionary = Motore.D.get("st", {})
+	var ed: Array = (st.get("edifici", {}) as Dictionary).get(num, [])
+	for e in ed:
+		var w: float = (e[2] - e[0]) * 4.0 * U
+		var h: float = (e[3] - e[1]) * 4.0 * U
+		var Y := X * _dove((e[0] + e[2]) * 2.0, (e[1] + e[3]) * 2.0, -float(e[5]))
+		var tipo: String = e[4]
+		var corto := minf(w, h)
+		var alto := clampf(0.12 + 0.55 * corto, 0.12, 0.42) if tipo == "t" else clampf(0.1 + 0.45 * corto, 0.1, 0.36)
+		if tipo == "m":
+			_macerie(Y, w, h, 0.05 if stato == 0 else 0.07)
+		elif stato == 0 and tipo == "t":
+			_casa_st(Y, w, h, alto, true)
+		elif stato == 0 and tipo == "p":
+			_casa_st(Y, w, h, alto, false)
+		elif stato == 0 or (stato == 1 and tipo != "r"):
+			# rovina già sulla A, oppure edificio colpito (B): muri sventrati alti, un pezzo di tetto se c'era
+			_sventrato(Y, w, h, alto * (0.85 if stato == 0 else 0.8), tipo == "t" and stato == 1)
+		elif stato == 1:
+			_sventrato(Y, w, h, alto * 0.5, false)
+		else:
+			_sventrato(Y, w, h, alto * 0.22, false)
+			_macerie(Y, w, h, 0.06)
+		if stato == 0 and tipo != "m" and tipo != "r":
+			var ce := Y.origin
+			ingombri[t].append([Vector2(ce.x, ce.z) * 100.0, w * 50.0, h * 50.0, -Y.basis.get_euler().y])
 	if d[4] > 0:
 		# fortificazione: un anello di sacchi a terra
 		var l: Array = []
@@ -180,6 +179,88 @@ func _rovine(X: Transform3D, id: String, t: int) -> void:
 			var a := TAU * k / 12.0
 			l.append(Vector2(200 + cos(a) * 92, 210 + sin(a) * 72))
 		_muro(X, l, 0.09, 0.07, "sacchi")
+
+## edificio intero di Stalingrad: muri intonacati, finestre su più piani, tetto a falde o piano con parapetto
+func _casa_st(X: Transform3D, w: float, h: float, alto: float, falde: bool) -> void:
+	if minf(w, h) < 0.07:
+		_box("st_muro", X, Vector3(0, alto * 0.5, 0), Vector3(w, alto, h))
+		return
+	if falde:
+		_casa(X, w, h, alto, "st_muro", "st_tetto", 0.42)
+	else:
+		_box("st_muro", X, Vector3(0, alto * 0.5, 0), Vector3(w, alto, h))
+		_box("st_piano", X, Vector3(0, alto + 0.004, 0), Vector3(w - 0.02, 0.008, h - 0.02), 0.3)
+		for s in [-1.0, 1.0]:
+			_box("st_muro", X, Vector3(0, alto + 0.012, s * (h * 0.5 - 0.008)), Vector3(w, 0.024, 0.016))
+			_box("st_muro", X, Vector3(s * (w * 0.5 - 0.008), alto + 0.012, 0), Vector3(0.016, 0.024, h))
+		if w >= 0.12 and h >= 0.12:
+			for s in [-1.0, 1.0]:
+				_finestre(X, w * 0.86, Vector3(0, 0, s * h * 0.5), alto * 0.55, 0.06, 0.13, s > 0)
+				_finestre(X, h * 0.7, Vector3(s * w * 0.5, 0, 0), alto * 0.55, 0.06, 0.15)
+	# i palazzi alti hanno più file di finestre
+	if alto > 0.26:
+		var lw := maxf(w, h)
+		var lh := minf(w, h)
+		var B := X if w >= h else X * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO)
+		for y in [alto * 0.22, alto * 0.85]:
+			for s in [-1.0, 1.0]:
+				_finestre(B, lw * 0.86, Vector3(0, 0, s * lh * 0.5), y, 0.06, 0.13)
+
+## edificio sventrato: muri spezzati con brecce e cime frastagliate, pavimento annerito, macerie dentro
+func _sventrato(X: Transform3D, w: float, h: float, alto: float, resto_tetto: bool) -> void:
+	var sp := clampf(minf(w, h) * 0.12, 0.018, 0.04)
+	var lati := [[Vector3(0, 0, -h / 2), w, true], [Vector3(0, 0, h / 2), w, true], [Vector3(-w / 2, 0, 0), h, false], [Vector3(w / 2, 0, 0), h, false]]
+	for q in lati:
+		var lungo: float = q[1]
+		var pezzi := maxi(2, int(lungo / 0.075))
+		for j in pezzi:
+			if _rng.randf() < 0.2:
+				continue      # breccia
+			var a := alto * _rng.randf_range(0.35, 1.0)
+			var off := (j - (pezzi - 1) * 0.5) * lungo / pezzi
+			var c: Vector3 = q[0] + (Vector3(off, a / 2, 0) if q[2] else Vector3(0, a / 2, off))
+			var dd: Vector3 = Vector3(lungo / pezzi + 0.002, a, sp) if q[2] else Vector3(sp, a, lungo / pezzi + 0.002)
+			_box("st_muro" if _rng.randf() < 0.7 else "st_mattone", X, c, dd, 0.3)
+	# un muro interno nei palazzi grandi
+	if maxf(w, h) > 0.4 and minf(w, h) > 0.15:
+		var lungo := minf(w, h)
+		var lungo_x := w < h
+		var pezzi := maxi(2, int(lungo / 0.08))
+		for j in pezzi:
+			if _rng.randf() < 0.3:
+				continue
+			var a := alto * _rng.randf_range(0.3, 0.85)
+			var off := (j - (pezzi - 1) * 0.5) * lungo / pezzi
+			var c := Vector3(off, a / 2, 0) if lungo_x else Vector3(0, a / 2, off)
+			var dd := Vector3(lungo / pezzi, a, sp * 0.8) if lungo_x else Vector3(sp * 0.8, a, lungo / pezzi)
+			_box("st_mattone", X, c, dd, 0.3)
+	_box("st_bruciato", X, Vector3(0, 0.004, 0), Vector3(maxf(w - 2 * sp, 0.01), 0.008, maxf(h - 2 * sp, 0.01)), 0.4)
+	_macerie(X, w * 0.8, h * 0.8, minf(alto * 0.25, 0.06), 0.5)
+	if resto_tetto:
+		# una falda rimasta in piedi a un capo dell'edificio
+		var lw := maxf(w, h)
+		var lh := minf(w, h)
+		var B := X if w >= h else X * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO)
+		var tratto := lw * _rng.randf_range(0.25, 0.4)
+		var s := 1.0 if _rng.randf() < 0.5 else -1.0
+		var x0 := s * (lw * 0.5 - tratto * 0.5)
+		var pend := 0.42
+		var cy := alto + lh * 0.5 * pend
+		_quad("st_tetto", B, [Vector3(x0 - tratto * 0.5, alto, -lh * 0.5 - 0.02), Vector3(x0 + tratto * 0.5, alto, -lh * 0.5 - 0.02), Vector3(x0 + tratto * 0.5, cy, 0), Vector3(x0 - tratto * 0.5, cy, 0)], Vector3(0, lh * 0.5, -lh * 0.5 * pend).normalized(), 0.3)
+		_box("st_muro", B, Vector3(x0, alto * 0.5, 0), Vector3(tratto, alto, lh - 0.01))
+
+## cumuli di macerie dentro un rettangolo: mattoni, calcinacci, qualche trave
+func _macerie(X: Transform3D, w: float, h: float, alto: float, densita := 1.0) -> void:
+	var n := clampi(int(w * h * 260.0 * densita), 3, 40)
+	for k in n:
+		var r := _rng.randf_range(0.4, 1.0) * alto
+		var p := Vector3(_rng.randf_range(-w * 0.45, w * 0.45), r * 0.45, _rng.randf_range(-h * 0.45, h * 0.45))
+		var B := X * Transform3D(Basis(Vector3.UP, _rng.randf() * TAU), p)
+		_box("st_maceria" if _rng.randf() < 0.75 else "st_mattone", B, Vector3.ZERO, Vector3(r * _rng.randf_range(1.2, 2.2), r, r * _rng.randf_range(1.0, 1.8)), 0.2)
+	for k in clampi(int(n / 6.0), 1, 5):
+		var p := Vector3(_rng.randf_range(-w * 0.4, w * 0.4), 0.008, _rng.randf_range(-h * 0.4, h * 0.4))
+		var B := X * Transform3D(Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.FORWARD, _rng.randf_range(-0.25, 0.25)), p)
+		_box("palo", B, Vector3.ZERO, Vector3(minf(maxf(w, h) * 0.5, 0.18), 0.012, 0.014), 0.2)
 
 static func _p(v: Vector2) -> Vector3:
 	return Vector3((v.x - 200.0) * U, 0, (v.y - 200.0) * U)
@@ -216,7 +297,9 @@ func _tinta(k: String, c: Color, ruvido := 0.9) -> StandardMaterial3D:
 
 const VESTI := {"legno": ["legno", Color(0.72, 0.68, 0.62)], "granaio": ["legno", Color(0.62, 0.42, 0.28)], "intonaco": ["intonaco", Color(0.86, 0.82, 0.74)], "pietra": ["pietra", Color(0.78, 0.77, 0.75)],
 	"scandole": ["scandole", Color(0.62, 0.72, 0.78)], "scandole_b": ["scandole", Color(0.6, 0.44, 0.32)], "ardesia": ["ardesia", Color(0.62, 0.64, 0.68)], "sabbia": ["pietra", Color(0.93, 0.83, 0.65)],
-	"calce": ["intonaco", Color(0.93, 0.86, 0.73)], "assi": ["legno", Color(0.7, 0.56, 0.4)]}
+	"calce": ["intonaco", Color(0.93, 0.86, 0.73)], "assi": ["legno", Color(0.7, 0.56, 0.4)],
+	"st_muro": ["intonaco", Color(0.66, 0.61, 0.53)], "st_mattone": ["pietra", Color(0.6, 0.47, 0.38)], "st_tetto": ["tegole", Color(0.55, 0.4, 0.29)],
+	"st_piano": ["ardesia", Color(0.42, 0.42, 0.41)], "st_maceria": ["pietra", Color(0.55, 0.51, 0.46)]}
 func _sup(k: String) -> SurfaceTool:
 	if not _st.has(k):
 		var s := SurfaceTool.new()
@@ -235,7 +318,7 @@ func _sup(k: String) -> SurfaceTool:
 				_mat[k] = m
 		else:
 			_tinta(k, {"vetro": Color(0.12, 0.15, 0.18), "telaio": Color(0.88, 0.84, 0.74), "porta": Color(0.32, 0.22, 0.14), "tela": Color(0.52, 0.47, 0.27), "tela_v": Color(0.47, 0.48, 0.33),
-				"sacchi": Color(0.68, 0.58, 0.42), "buio": Color(0.1, 0.09, 0.07), "palo": Color(0.36, 0.27, 0.18), "pavimento": Color(0.75, 0.66, 0.5)}.get(k, Color.GRAY), 0.3 if k == "vetro" else 0.95)
+				"sacchi": Color(0.68, 0.58, 0.42), "buio": Color(0.1, 0.09, 0.07), "palo": Color(0.36, 0.27, 0.18), "pavimento": Color(0.75, 0.66, 0.5), "st_bruciato": Color(0.17, 0.15, 0.13)}.get(k, Color.GRAY), 0.3 if k == "vetro" else 0.95)
 	return _st[k]
 
 # ============================================================================ mattoni

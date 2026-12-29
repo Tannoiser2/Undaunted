@@ -3183,6 +3183,11 @@ func _prova(s: String) -> void:
 				camp_st = CampagnaST.nuova()
 				CampagnaST.applica_briefing(camp_st)
 				camp_st["gioca"] = sc_id.substr(1)
+				if par.has("citta"):
+					# prove: tutta la città nello stesso stato (B colpita, C distrutta) dove la tessera esiste
+					for k in Motore.D["tessere"]:
+						if (k as String).begins_with("st") and (k as String).ends_with("-" + str(par["citta"])):
+							camp_st["citta"][(k as String).substr(2).get_slice("-", 0)] = str(par["citta"])
 				_prepara_st()
 			modo = "ia" if a[0] != "tv" else "assisti"
 			lato = int(a[3]) if a.size() > 3 else 0

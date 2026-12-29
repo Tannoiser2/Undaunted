@@ -378,7 +378,22 @@ for s, b in stati.items():
             if x['k'] == 'play':
                 stato_scenario[s] = x['v']
 
-out = {'tessere': tess, 'tipi': tipi, 'pedine': pedine, 'mappe': mappe, 'scenari': scenari, 'stati': stati,
+# ------------------------------------------------------------------ edifici disegnati (vista 3D)
+edifici = {}
+for l in open(T + 'edifici.txt'):
+    l = l.split('#')[0].strip()
+    if ':' not in l:
+        continue
+    n, resto = l.split(':', 1)
+    lista = []
+    for e in resto.split(';'):
+        q = e.split()
+        if len(q) < 5:
+            continue
+        lista.append([int(q[0]), int(q[1]), int(q[2]), int(q[3]), q[4], int(q[5]) if len(q) > 5 else 0])
+    edifici[n.strip()] = lista
+
+out = {'edifici': edifici, 'tessere': tess, 'tipi': tipi, 'pedine': pedine, 'mappe': mappe, 'scenari': scenari, 'stati': stati,
     'stato_scenario': stato_scenario, 'briefing': brief, 'esiti': esiti, 'aree': NOMI_AREE}
 json.dump(out, open(R + '/dati/stalingrad.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print('tessere', len(tess), 'tipi', len(tipi), 'pedine', len(pedine), 'mappe', len(mappe), 'scenari', len(scenari),

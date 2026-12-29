@@ -11,7 +11,7 @@ Si gioca nel browser: <https://tannoiser2.github.io/Undaunted/>
 ## Che cosa c'è
 
 - 39 missioni: 12 in Normandia, 12 in Nord Africa, 4 di Rinforzi e 11 varianti «+» con le unità di Rinforzi
-- Stalingrad 1942: la campagna completa di 15 partite (36 scenari e il finale): stati e briefing dei due libri, città che si trasforma (edifici danneggiati, fortificazioni), perdite permanenti con le riserve, veterani, Morale basso, squadre integrate, rotta e Rotta Totale, carri, mine, sorveglianza, fumo, gallerie, punti missione (motore `scripts/motore_st.gd`, campagna `scripts/campagna_st.gd`, IA `scripts/ia_stalingrad.gd`)
+- Stalingrad 1942: la campagna completa di 15 partite (36 scenari e il finale): stati e briefing dei due libri, città che si trasforma (edifici danneggiati, fortificazioni), perdite permanenti con le riserve, veterani, Morale basso, squadre integrate, rotta e Rotta Totale, carri, mine, sorveglianza, fumo, gallerie, punti missione; nella vista 3D ogni tessera alza gli edifici disegnati (interi sulla A, sventrati sulla B, macerie sulla C, ricalcati in `tools/stalingrad/edifici.txt`) (motore `scripts/motore_st.gd`, campagna `scripts/campagna_st.gd`, IA `scripts/ia_stalingrad.gd`)
 - Callisto 2200: 8 missioni sulle tavole originali a spazi irregolari, con dadi d8/d10/d12, mech, squadre, strutture, porte, ponti e interferenza (IA dedicata in `scripts/ia_callisto.gd`)
 - contro il computer (Recluta, Veterano, Esperto), in due sullo stesso schermo, online, oppure con la TV come tavolo e i telefoni come mano (QR code)
 - campagna, tutorial in due lezioni guidate, regolamento completo, consigli, diario, replay finale
