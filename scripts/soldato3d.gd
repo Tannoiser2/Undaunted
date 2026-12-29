@@ -13,6 +13,9 @@ const STATURA := 1.8   # metri reali del soldato: le armi si scalano in proporzi
 const ARMI := {
 	"garand": [1.10, 0.30], "carabina": [0.90, 0.30], "bar": [1.21, 0.30], "kar98k": [1.11, 0.30],
 	"mp40": [0.83, 0.42], "bazooka": [1.37, 0.45], "mg": [1.22, 0.33],
+	# Callisto: armi di fantascienza costruite qui (vedi _arma_cal)
+	"cal_fucile": [0.95, 0.36], "cal_corto": [0.75, 0.42], "cal_chiodi": [0.9, 0.4], "cal_pesante": [1.2, 0.36],
+	"cal_scanner": [0.62, 0.45], "cal_cecchino": [1.35, 0.3],
 }
 
 ## passaggi da una postura all’altra
@@ -58,7 +61,7 @@ static func libreria() -> AnimationLibrary:
 
 static func _scena(lato_: String) -> PackedScene:
 	if not _scene.has(lato_):
-		_scene[lato_] = load(DIR + ("fante_americano.fbx" if lato_ in ["us", "lr", "su"] else "fante_tedesco.fbx"))
+		_scene[lato_] = load(DIR + ("fante_americano.fbx" if lato_ in ["us", "lr", "su", "br", "civ"] else "fante_tedesco.fbx"))
 	return _scene[lato_]
 
 static func _mesh_arma(nome: String) -> Mesh:
@@ -88,7 +91,9 @@ func prepara(lato_: String, arma_: String) -> void:
 	_ms = sk.find_bone("mixamorig_LeftHand")
 	arma = Node3D.new()
 	add_child(arma)
-	var mesh := _mesh_arma(nome_arma) if nome_arma != "" else null
+	var mesh := (_arma_cal(nome_arma, lato) if nome_arma.begins_with("cal_") else _mesh_arma(nome_arma)) if nome_arma != "" else null
+	if lato in ["br", "lf"]:
+		_corazza()
 	if mesh != null:
 		_arma_mi = MeshInstance3D.new()
 		_arma_mi.mesh = mesh
@@ -100,6 +105,152 @@ func prepara(lato_: String, arma_: String) -> void:
 		_arma_mi.transform = Transform3D(Basis(Vector3.UP, -PI / 2) * Basis.from_scale(Vector3.ONE * k), Vector3.ZERO) \
 			* Transform3D(Basis(), Vector3(-presa, -a.get_center().y, -a.get_center().z))
 		arma.add_child(_arma_mi)
+		if nome_arma.begins_with("cal_"):
+			_arma_mi.material_override = _mat_vertici()
+
+# ---------------------------------------------------------------------------- Callisto
+static var _armi_cal := {}
+static var _mat_v: StandardMaterial3D
+static func _mat_vertici() -> StandardMaterial3D:
+	if _mat_v == null:
+		_mat_v = StandardMaterial3D.new()
+		_mat_v.vertex_color_use_as_albedo = true
+		_mat_v.roughness = 0.6
+		_mat_v.metallic = 0.3
+	return _mat_v
+
+static func _cubo(st: SurfaceTool, a: Vector3, b: Vector3, c: Color) -> void:
+	var v := [Vector3(a.x, a.y, a.z), Vector3(b.x, a.y, a.z), Vector3(b.x, b.y, a.z), Vector3(a.x, b.y, a.z),
+		Vector3(a.x, a.y, b.z), Vector3(b.x, a.y, b.z), Vector3(b.x, b.y, b.z), Vector3(a.x, b.y, b.z)]
+	for f in [[0, 3, 2, 1, Vector3.BACK * -1], [4, 5, 6, 7, Vector3.BACK], [0, 4, 7, 3, Vector3.LEFT], [1, 2, 6, 5, Vector3.RIGHT], [3, 7, 6, 2, Vector3.UP], [0, 1, 5, 4, Vector3.DOWN]]:
+		for i in [0, 1, 2, 0, 2, 3]:
+			st.set_color(c)
+			st.set_normal(f[4])
+			st.add_vertex(v[f[i]])
+
+## arma di fantascienza col calcio verso +X, come i modelli salvati: corpo squadrato, canna, caricatore, mirino e una striscia di colore
+static func _arma_cal(nome: String, lato_: String) -> Mesh:
+	var k := nome + lato_
+	if _armi_cal.has(k):
+		return _armi_cal[k]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var scuro := Color(0.16, 0.17, 0.18)
+	var grigio := Color(0.42, 0.44, 0.45)
+	var tinta := Color(0.85, 0.5, 0.12) if lato_ == "br" else Color(0.3, 0.78, 0.86)
+	match nome:
+		"cal_chiodi":
+			_cubo(st, Vector3(-0.2, -0.07, -0.045), Vector3(0.3, 0.07, 0.045), grigio)
+			_cubo(st, Vector3(-0.5, -0.03, -0.03), Vector3(-0.2, 0.03, 0.03), scuro)
+			_cubo(st, Vector3(-0.08, -0.2, -0.06), Vector3(0.1, -0.06, 0.06), tinta)
+			_cubo(st, Vector3(0.3, -0.06, -0.03), Vector3(0.5, 0.04, 0.03), scuro)
+		"cal_pesante":
+			_cubo(st, Vector3(-0.25, -0.09, -0.06), Vector3(0.3, 0.09, 0.06), grigio)
+			_cubo(st, Vector3(-0.5, -0.045, -0.045), Vector3(-0.25, 0.045, 0.045), scuro)
+			_cubo(st, Vector3(-0.2, 0.09, -0.04), Vector3(0.15, 0.13, 0.04), scuro)
+			_cubo(st, Vector3(0.0, -0.2, -0.05), Vector3(0.14, -0.09, 0.05), scuro)
+			_cubo(st, Vector3(-0.24, -0.02, 0.06), Vector3(0.28, 0.03, 0.068), tinta)
+			_cubo(st, Vector3(0.3, -0.07, -0.035), Vector3(0.5, 0.05, 0.035), scuro)
+		"cal_scanner":
+			_cubo(st, Vector3(-0.3, -0.07, -0.08), Vector3(0.25, 0.07, 0.08), grigio)
+			_cubo(st, Vector3(-0.5, -0.12, -0.12), Vector3(-0.3, 0.12, 0.12), scuro)
+			_cubo(st, Vector3(-0.49, -0.08, -0.08), Vector3(-0.47, 0.08, 0.08), tinta)
+			_cubo(st, Vector3(0.25, -0.05, -0.04), Vector3(0.5, 0.03, 0.04), scuro)
+		"cal_cecchino":
+			_cubo(st, Vector3(-0.1, -0.05, -0.035), Vector3(0.3, 0.05, 0.035), grigio)
+			_cubo(st, Vector3(-0.5, -0.018, -0.018), Vector3(-0.1, 0.018, 0.018), scuro)
+			_cubo(st, Vector3(-0.08, 0.05, -0.03), Vector3(0.18, 0.1, 0.03), scuro)
+			_cubo(st, Vector3(-0.09, 0.06, -0.031), Vector3(-0.07, 0.09, 0.031), tinta)
+			_cubo(st, Vector3(0.3, -0.07, -0.028), Vector3(0.5, 0.04, 0.028), scuro)
+		_:
+			_cubo(st, Vector3(-0.15, -0.06, -0.04), Vector3(0.32, 0.06, 0.04), grigio)
+			_cubo(st, Vector3(-0.5, -0.022, -0.022), Vector3(-0.15, 0.022, 0.022), scuro)
+			_cubo(st, Vector3(0.0, -0.17, -0.03), Vector3(0.1, -0.06, 0.03), scuro)
+			_cubo(st, Vector3(-0.1, 0.06, -0.025), Vector3(0.2, 0.095, 0.025), scuro)
+			_cubo(st, Vector3(-0.14, -0.01, 0.04), Vector3(0.3, 0.02, 0.046), tinta)
+			_cubo(st, Vector3(0.32, -0.08, -0.03), Vector3(0.5, 0.03, 0.03), scuro)
+	_armi_cal[k] = st.commit()
+	return _armi_cal[k]
+
+## corazza di Callisto attaccata alle ossa: casco (elmetto da minatore con lampada per i Breakers, casco chiuso con
+## visiera luminosa per la LFA), zaino e spallacci
+func _corazza() -> void:
+	var ks: float = global_transform.basis.get_scale().x / maxf(sk.global_transform.basis.get_scale().x, 0.00001)
+	var br := lato == "br"
+	var tinta := Color(0.78, 0.46, 0.12) if br else Color(0.2, 0.24, 0.3)
+	var luce := Color(1.0, 0.85, 0.45) if br else Color(0.35, 0.9, 1.0)
+	var pezzo := func(osso: String) -> Node3D:
+		var i := sk.find_bone("mixamorig_" + osso)
+		if i < 0:
+			return null
+		var ba := BoneAttachment3D.new()
+		ba.bone_idx = i
+		sk.add_child(ba)
+		var h := Node3D.new()
+		h.scale = Vector3.ONE * ks
+		ba.add_child(h)
+		return h
+	var mat := func(c: Color, emette := false) -> StandardMaterial3D:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = c
+		m.roughness = 0.55
+		m.metallic = 0.25
+		if emette:
+			m.emission_enabled = true
+			m.emission = c
+			m.emission_energy_multiplier = 1.2
+		return m
+	var mesh := func(dove: Node3D, me: Mesh, p: Vector3, m: Material, sc := Vector3.ONE) -> void:
+		var mi := MeshInstance3D.new()
+		mi.mesh = me
+		mi.material_override = m
+		mi.position = p
+		mi.scale = sc
+		dove.add_child(mi)
+	var testa: Node3D = pezzo.call("Head")
+	if testa:
+		var sf := SphereMesh.new()
+		sf.radius = 0.036 if br else 0.038
+		sf.height = sf.radius * (1.3 if br else 2.0)
+		sf.is_hemisphere = br
+		mesh.call(testa, sf, Vector3(0, 0.045 if br else 0.032, 0.0), mat.call(tinta))
+		var vis := BoxMesh.new()
+		if br:
+			vis.size = Vector3(0.016, 0.012, 0.01)
+			mesh.call(testa, vis, Vector3(0, 0.058, 0.034), mat.call(luce, true))
+			var tesa := CylinderMesh.new()
+			tesa.top_radius = 0.044
+			tesa.bottom_radius = 0.044
+			tesa.height = 0.004
+			mesh.call(testa, tesa, Vector3(0, 0.045, 0.004), mat.call(tinta.darkened(0.2)))
+		else:
+			vis.size = Vector3(0.05, 0.016, 0.014)
+			mesh.call(testa, vis, Vector3(0, 0.036, 0.032), mat.call(luce, true))
+	var schiena: Node3D = pezzo.call("Spine2")
+	if schiena:
+		var z := BoxMesh.new()
+		z.size = Vector3(0.07, 0.08, 0.035) if br else Vector3(0.075, 0.07, 0.03)
+		mesh.call(schiena, z, Vector3(0, 0.02, -0.05), mat.call(Color(0.3, 0.3, 0.28) if br else tinta.darkened(0.2)))
+		if br:
+			var c := CylinderMesh.new()
+			c.top_radius = 0.013
+			c.bottom_radius = 0.013
+			c.height = 0.08
+			mesh.call(schiena, c, Vector3(0.022, 0.03, -0.07), mat.call(Color(0.75, 0.62, 0.2)))
+			mesh.call(schiena, c, Vector3(-0.022, 0.03, -0.07), mat.call(Color(0.75, 0.62, 0.2)))
+		else:
+			var pt := BoxMesh.new()
+			pt.size = Vector3(0.08, 0.06, 0.02)
+			mesh.call(schiena, pt, Vector3(0, 0.02, 0.04), mat.call(tinta))
+			var st := BoxMesh.new()
+			st.size = Vector3(0.05, 0.006, 0.004)
+			mesh.call(schiena, st, Vector3(0, 0.035, 0.051), mat.call(luce, true))
+	for osso in ["LeftArm", "RightArm"]:
+		var sp: Node3D = pezzo.call(osso)
+		if sp:
+			var b := BoxMesh.new()
+			b.size = Vector3(0.034, 0.03, 0.034) if not br else Vector3(0.026, 0.022, 0.026)
+			mesh.call(sp, b, Vector3(0, 0.012, 0), mat.call(tinta if not br else Color(0.36, 0.34, 0.3)))
 
 func trasparenza(v: float) -> void:
 	corpo.transparency = v

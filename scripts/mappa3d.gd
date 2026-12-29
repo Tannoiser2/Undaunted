@@ -107,7 +107,7 @@ func _init() -> void:
 
 ## veicolo (Nord Africa) o carro armato (Stalingrad, che è una pedina corazzata)
 func _mezzo(b: String) -> bool:
-	return b.begins_with("v_") or (st() and Motore.corazzata(b))
+	return b.begins_with("v_") or ((st() or tavola()) and Motore.corazzata(b))
 
 func _ready() -> void:
 	super()
@@ -162,9 +162,15 @@ func adatta() -> void:
 	bersaglio = m3(r.get_center())
 	# si allontana finché tutte le tessere stanno nella finestra, tenendole al centro
 	var punti: Array = []
-	for q in m.sc["tessere"].size():
-		for a in [Vector2.ZERO, Vector2(L, 0), Vector2(L, L), Vector2(0, L)]:
-			punti.append(angolo(q) + a)
+	if tavola():
+		_prepara_poli()
+		for a in _poli:
+			for v in a:
+				punti.append(v)
+	else:
+		for q in m.sc["tessere"].size():
+			for a in [Vector2.ZERO, Vector2(L, 0), Vector2(L, L), Vector2(0, L)]:
+				punti.append(angolo(q) + a)
 	distanza = 3.0
 	for i in 70:
 		_camera()
@@ -221,6 +227,8 @@ func mostra(mot: Motore, stato: Dictionary, subito := false) -> void:
 
 ## posti attorno al centro della tessera, lontano dai muri degli edifici
 func _posti() -> Dictionary:
+	if tavola():
+		_prepara_poli()
 	var r := super()
 	var per := {}
 	for b in r:
@@ -231,33 +239,75 @@ func _posti() -> Dictionary:
 		var l: Array = per[t]
 		l.sort_custom(func(a, b): return (_mezzo(a) and not _mezzo(b)) or (_mezzo(a) == _mezzo(b) and r[a]["z"] < r[b]["z"]))
 		var a0 := angolo(t)
+		var cand: Array[Vector2] = []
+		var tav := tavola()
+		if tav:
+			# Callisto: punti dentro lo spazio, lontani dai bordi; il posto del civile è già preso
+			var rag: float = m.sc["tessere"][t].get("rag", 60.0)
+			var pol: PackedVector2Array = _poli[t]
+			var c := mezzo(t)
+			for i in 15:
+				for j in 15:
+					var p := c + Vector2(i - 7, j - 7) * rag * 0.17
+					if Geometry2D.is_point_in_polygon(p, pol) and _dal_bordo(p, pol) > 20.0:
+						cand.append(p)
+			if cand.is_empty():
+				cand.append(c)
+			if S.has("civ") and S["civ"][t] != "":
+				presi.append([posto_civile(t), false])
+			if S["str"][t] != "":
+				presi.append([posto_struttura(t), true])
+		else:
+			for i in 8:
+				for j in 7:
+					cand.append(a0 + Vector2(24 + i * 21.7, 34 + j * 22.5))
 		for b in l:
 			var vei := _mezzo(b)
 			var ideale: Vector2 = r[b]["p"]
 			var best := ideale
 			var bv := 1e9
-			for i in 8:
-				for j in 7:
-					var p := a0 + Vector2(24 + i * 21.7, 34 + j * 22.5)
-					var v := p.distance_to(ideale) * 0.6
-					for q in presi:
-						var minimo: float = (78.0 if vei or q[1] else 56.0)
-						# le targhette sono larghe: due uomini affiancati stanno più distanti di due in fila
-						var dq: Vector2 = p - q[0]
-						v += maxf(0.0, minimo - (dq * Vector2(0.86, 1.15)).length()) * 14.0
-					for q in terreno.ingombri.get(t, []):
-						var loc: Vector2 = (p - q[0]).rotated(-q[3])
-						var dx: float = absf(loc.x) - q[1] - (20.0 if vei else 11.0)
-						var dy: float = absf(loc.y) - q[2] - (20.0 if vei else 11.0)
-						if dx < 0 and dy < 0:
-							v += 60.0 + 3.0 * minf(-dx, -dy)
-					if v < bv:
-						bv = v
-						best = p
+			for p in cand:
+				var v := p.distance_to(ideale) * 0.6
+				for q in presi:
+					var minimo: float = (78.0 if vei or q[1] else 56.0) * (0.8 if tav else 1.0)
+					# le targhette sono larghe: due uomini affiancati stanno più distanti di due in fila
+					var dq: Vector2 = p - q[0]
+					v += maxf(0.0, minimo - (dq * Vector2(0.86, 1.15)).length()) * 14.0
+				for q in terreno.ingombri.get(t, []):
+					var loc: Vector2 = (p - q[0]).rotated(-q[3])
+					var dx: float = absf(loc.x) - q[1] - (20.0 if vei else 11.0)
+					var dy: float = absf(loc.y) - q[2] - (20.0 if vei else 11.0)
+					if dx < 0 and dy < 0:
+						v += 60.0 + 3.0 * minf(-dx, -dy)
+				if v < bv:
+					bv = v
+					best = p
 			presi.append([best, vei])
 			r[b]["p"] = best
-			r[b]["d"] = 84.0 if vei else 50.0
+			r[b]["d"] = (84.0 if vei else 50.0) * (0.85 if tav else 1.0)
 	return r
+
+static func _dal_bordo(p: Vector2, pol: PackedVector2Array) -> float:
+	var d := 1e9
+	for i in pol.size():
+		d = minf(d, Geometry2D.get_closest_point_to_segment(p, pol[i], pol[(i + 1) % pol.size()]).distance_to(p))
+	return d
+
+## dove stanno, dentro uno spazio di Callisto, il civile (in basso a sinistra) e la struttura (in alto a destra)
+func posto_civile(t: int) -> Vector2:
+	return _dentro(t, Vector2(-0.5, 0.45))
+func posto_struttura(t: int) -> Vector2:
+	return _dentro(t, Vector2(0.48, -0.45))
+func _dentro(t: int, verso: Vector2) -> Vector2:
+	var c := mezzo(t)
+	var rag: float = m.sc["tessere"][t].get("rag", 60.0)
+	var k := 1.0
+	while k > 0.1:
+		var p := c + verso * rag * k
+		if Geometry2D.is_point_in_polygon(p, _poli[t]) and _dal_bordo(p, _poli[t]) > 22.0:
+			return p
+		k -= 0.15
+	return c
 
 func ferma() -> bool:
 	for b in _vis:
@@ -459,6 +509,8 @@ func _crea(b: String) -> Node3D:
 	var col: Color = UI.FAZ[f]
 	if st():
 		return _crea_st(b, n, f, col)
+	if tavola():
+		return _crea_cal(b, n, f, col)
 	if b.begins_with("v_"):
 		var dv: Array = MEZZI[b]
 		var corpo := Node3D.new()
@@ -677,6 +729,387 @@ func _crea_st(b: String, n: Node3D, f: String, col: Color) -> Node3D:
 	n.add_child(rt)
 	return n
 
+# ---------------------------------------------------------------------------- Callisto
+const ARMI_CAL := {"Spaccatore": "cal_pesante", "Scanner": "cal_scanner", "Dinamitardo": "cal_corto", "Sparachiodi": "cal_chiodi",
+	"Squartatore": "cal_pesante", "Geometra": "cal_scanner", "Disturbatore": "cal_scanner", "Guardia": "cal_fucile",
+	"Esploratore": "cal_corto", "Mercenario": "cal_pesante", "Cacciatore": "cal_cecchino"}
+const POSTURE_CAL := {"Squartatore": "mg", "Spaccatore": "mg", "Cacciatore": "ce", "Sparachiodi": "es", "Mercenario": "es"}
+const MECH_CAL := {"lf_a": [0.72, Color(0.62, 0.66, 0.7)], "lf_l": [0.8, Color(0.46, 0.5, 0.56)], "lf_h": [0.84, Color(0.32, 0.35, 0.4)],
+	"lf_c": [1.0, Color(0.5, 0.52, 0.48)], "lf_v": [0.86, Color(0.56, 0.36, 0.26)]}
+
+func _crea_cal(b: String, n: Node3D, f: String, col: Color) -> Node3D:
+	var nome: String = Motore.D["pedine"][b]["nome"]
+	var primo := nome.get_slice(" ", 0)
+	var sq: String = Motore.D["pedine"][b]["sq"]
+	if Motore.corazzata(b):
+		var corpo := Node3D.new()
+		corpo.name = "corpo"
+		n.add_child(corpo)
+		if f == "lf":
+			_mech(corpo, b, n)
+		else:
+			_mezzo_br(corpo, b)
+		_anello(n, 0.4)
+		var t := _targa(nome.to_upper(), "", col, 0.72)
+		t.name = "targa"
+		t.position.y = 0.95 if f == "lf" else 0.8
+		n.add_child(t)
+		var giu := _targa("SPENTO" if f == "lf" else "SOPPRESSO", "", Color(0.75, 0.5, 0.08), 0.5)
+		giu.name = "giu"
+		giu.position.y = t.position.y + 0.18
+		giu.scale = Vector3.ONE * 0.8
+		giu.visible = false
+		n.add_child(giu)
+		corpo.rotation.y = 0.0 if _g(b) == 1 else PI
+		return n
+	var base := MeshInstance3D.new()
+	base.name = "base"
+	var c := CylinderMesh.new()
+	c.top_radius = 0.16
+	c.bottom_radius = 0.175
+	c.height = 0.03
+	c.radial_segments = 28
+	base.mesh = c
+	base.material_override = _opaco(col)
+	base.position.y = 0.015
+	n.add_child(base)
+	var corpo := Node3D.new()
+	corpo.name = "corpo"
+	corpo.position.y = 0.03
+	corpo.scale = Vector3.ONE * 1.08
+	n.add_child(corpo)
+	var s := Soldato3D.new()
+	corpo.add_child(s)
+	s.prepara(f, ARMI_CAL.get(primo, "cal_fucile"))
+	n.set_meta("soldato", s)
+	n.set_meta("tipo", POSTURE_CAL.get(primo, "fu"))
+	n.set_meta("k", 0.88)
+	corpo.rotation.y = 0.0 if _g(b) == 1 else PI
+	_anello(n, 0.2)
+	var t := _targa(primo.to_upper(), sq, col, 0.62)
+	t.name = "targa"
+	var post: String = POSTURE.get(n.get_meta("tipo"), "piedi")
+	t.position.y = (0.9 if post == "piedi" else (0.72 if post == "acc" else 0.5)) * 0.88
+	n.set_meta("alto", t.position.y)
+	n.add_child(t)
+	var giu := _targa("SOPPRESSO", "", Color(0.75, 0.5, 0.08), 0.5)
+	giu.name = "giu"
+	giu.scale = Vector3.ONE * 0.8
+	giu.visible = false
+	n.add_child(giu)
+	return n
+
+static var _mat_luce := {}
+static func _luminoso(c: Color) -> StandardMaterial3D:
+	if not _mat_luce.has(c):
+		var x := StandardMaterial3D.new()
+		x.albedo_color = c
+		x.emission_enabled = true
+		x.emission = c
+		x.emission_energy_multiplier = 1.1
+		_mat_luce[c] = x
+	return _mat_luce[c]
+
+func _pezzo(n: Node3D, c: Vector3, d: Vector3, col: Color, ombra := true) -> MeshInstance3D:
+	var x := _scatola(n, c, d, col)
+	if ombra:
+		x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	return x
+
+## mech della LFA a due gambe (muso verso +Z): bacino, gambe a ginocchio rovesciato che si muovono camminando,
+## abitacolo con la visiera luminosa, braccia armate; il Centurion è più grande, il Vulcan ha i lanciarazzi sulle spalle
+func _mech(corpo: Node3D, b: String, n: Node3D) -> void:
+	var dv: Array = MECH_CAL.get(b, [0.8, Color(0.5, 0.52, 0.55)])
+	var k: float = dv[0]
+	var c: Color = dv[1]
+	var scuro := c.darkened(0.45)
+	var r := Node3D.new()
+	r.scale = Vector3.ONE * k * 0.82
+	corpo.add_child(r)
+	var gambe: Array = []
+	for sg in [-1.0, 1.0]:
+		var anca := Node3D.new()
+		anca.position = Vector3(sg * 0.13, 0.42, 0)
+		r.add_child(anca)
+		_pezzo(anca, Vector3(0, -0.1, 0.03), Vector3(0.07, 0.22, 0.08), c)
+		var ginocchio := Node3D.new()
+		ginocchio.position = Vector3(0, -0.2, 0.06)
+		anca.add_child(ginocchio)
+		_pezzo(ginocchio, Vector3(0, -0.1, -0.04), Vector3(0.06, 0.22, 0.06), scuro)
+		_pezzo(ginocchio, Vector3(0, -0.205, -0.02), Vector3(0.11, 0.03, 0.17), scuro)
+		gambe.append(anca)
+	n.set_meta("gambe", gambe)
+	_pezzo(r, Vector3(0, 0.45, 0), Vector3(0.3, 0.08, 0.16), scuro)
+	var busto := Node3D.new()
+	busto.name = "busto"
+	busto.position = Vector3(0, 0.5, 0)
+	r.add_child(busto)
+	_pezzo(busto, Vector3(0, 0.13, 0), Vector3(0.32, 0.22, 0.3), c)
+	_pezzo(busto, Vector3(0, 0.13, 0.155), Vector3(0.22, 0.12, 0.02), scuro)
+	var vis := _scatola(busto, Vector3(0, 0.17, 0.166), Vector3(0.17, 0.035, 0.01), Color.WHITE)
+	vis.material_override = _luminoso(Color(0.35, 0.9, 1.0))
+	_pezzo(busto, Vector3(0, 0.255, -0.03), Vector3(0.24, 0.04, 0.22), scuro)
+	for sg in [-1.0, 1.0]:
+		_pezzo(busto, Vector3(sg * 0.2, 0.18, 0), Vector3(0.08, 0.1, 0.14), scuro)
+		_pezzo(busto, Vector3(sg * 0.21, 0.09, 0.08), Vector3(0.07, 0.07, 0.22), c)
+		_canna(busto, Vector3(sg * 0.21, 0.09, 0.26), 0.16, 0.018)
+		if b == "lf_v" or b == "lf_c":
+			_pezzo(busto, Vector3(sg * 0.12, 0.32, -0.04), Vector3(0.1, 0.08, 0.14), scuro)
+			for i in 2:
+				var lr := _scatola(busto, Vector3(sg * 0.12 + (i - 0.5) * 0.04, 0.32, 0.035), Vector3(0.025, 0.025, 0.01), Color.WHITE)
+				lr.material_override = _luminoso(Color(0.95, 0.4, 0.15))
+	if b == "lf_h":
+		_canna(busto, Vector3(0, 0.3, 0.1), 0.34, 0.02)
+	var luce := _scatola(busto, Vector3(0, 0.28, -0.14), Vector3(0.03, 0.03, 0.03), Color.WHITE)
+	luce.material_override = _luminoso(Color(1.0, 0.3, 0.2))
+
+## mezzi dei Breakers: la Trivella (cingolata con la punta da miniera davanti) e il Cingolato da trasporto
+func _mezzo_br(corpo: Node3D, b: String) -> void:
+	var giallo := Color(0.74, 0.55, 0.16)
+	var scuro := Color(0.2, 0.2, 0.2)
+	for sg in [-1.0, 1.0]:
+		_pezzo(corpo, Vector3(sg * 0.17, 0.06, 0), Vector3(0.1, 0.12, 0.6), scuro)
+		for i in 4:
+			var ru := CylinderMesh.new()
+			ru.top_radius = 0.045
+			ru.bottom_radius = 0.045
+			ru.height = 0.105
+			var mi := MeshInstance3D.new()
+			mi.mesh = ru
+			mi.material_override = _opaco(Color(0.32, 0.3, 0.28))
+			mi.rotation.z = PI * 0.5
+			mi.position = Vector3(sg * 0.17, 0.05, -0.22 + i * 0.147)
+			corpo.add_child(mi)
+	_pezzo(corpo, Vector3(0, 0.15, -0.02), Vector3(0.26, 0.1, 0.5), giallo)
+	_pezzo(corpo, Vector3(0.0, 0.25, -0.12), Vector3(0.2, 0.12, 0.18), giallo.darkened(0.15))
+	var v := _scatola(corpo, Vector3(0, 0.27, -0.025), Vector3(0.16, 0.05, 0.01), Color.WHITE)
+	v.material_override = _luminoso(Color(1.0, 0.85, 0.45))
+	if b == "br_tri":
+		var cono := CylinderMesh.new()
+		cono.top_radius = 0.0
+		cono.bottom_radius = 0.11
+		cono.height = 0.3
+		cono.radial_segments = 12
+		var mi := MeshInstance3D.new()
+		mi.mesh = cono
+		mi.material_override = _opaco(Color(0.55, 0.56, 0.58))
+		mi.rotation.x = PI * 0.5
+		mi.position = Vector3(0, 0.17, 0.38)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		corpo.add_child(mi)
+		_pezzo(corpo, Vector3(0, 0.17, 0.24), Vector3(0.24, 0.16, 0.04), scuro)
+	else:
+		_pezzo(corpo, Vector3(0, 0.24, 0.12), Vector3(0.24, 0.08, 0.22), giallo)
+		_canna(corpo, Vector3(0, 0.33, 0.12), 0.22, 0.012)
+		_pezzo(corpo, Vector3(0, 0.32, 0.04), Vector3(0.06, 0.05, 0.06), scuro)
+
+## passi del mech: le gambe oscillano finché cammina
+func _passi_mech(n: Node3D, v: Dictionary, d: float) -> void:
+	var g: Array = n.get_meta("gambe")
+	var cammina: bool = v.get("corre", false)
+	var fase: float = n.get_meta("fase", 0.0)
+	if cammina:
+		fase += d * 7.0 * veloce
+	n.set_meta("fase", fase)
+	var a := sin(fase) * 0.45 if cammina else 0.0
+	for i in g.size():
+		var gg: Node3D = g[i]
+		gg.rotation.x = lerpf(gg.rotation.x, a * (1.0 if i == 0 else -1.0), minf(1.0, d * 10.0))
+	var busto: Node3D = n.get_node("corpo").get_child(0).get_node("busto") if n.get_node("corpo").get_child_count() > 0 and n.get_node("corpo").get_child(0).has_node("busto") else null
+	if busto:
+		busto.position.y = 0.5 + (absf(sin(fase)) * 0.025 if cammina else 0.0)
+
+## segnalini di controllo, strutture, civili e porte sulla tavola di Callisto
+func _segnalini_cal() -> void:
+	_prepara_poli()
+	for t in m.sc["tessere"].size():
+		var c := mezzo(t)
+		var rag: float = m.sc["tessere"][t].get("rag", 60.0)
+		var k := 0
+		for g in 2:
+			var stc: int = S["ct"][t][g]
+			if stc > 0:
+				var d := 40.0 if stc == 2 else 30.0
+				_piatto(tex("segnalini/%s_%d" % [m.sc["faz"][g], stc]), _dentro(t, Vector2(-0.62, -0.62)) + Vector2(k * 36, 0), d, d, 0.03, segni)
+				k += 1
+		if S["str"][t] != "":
+			_struttura_cal(S["str"][t], t)
+		if S.has("civ") and S["civ"][t] != "":
+			_civile(S["civ"][t], posto_civile(t))
+	for q in S.get("porte", []):
+		if q.size() >= 4:
+			_porta_cal(q)
+
+func _struttura_cal(s: String, t: int) -> void:
+	var n := Node3D.new()
+	n.position = m3(posto_struttura(t))
+	segni.add_child(n)
+	var grigio := Color(0.5, 0.52, 0.52)
+	var scuro := Color(0.24, 0.25, 0.27)
+	match s:
+		"bunker":
+			_pezzo(n, Vector3(0, 0.06, 0), Vector3(0.36, 0.12, 0.3), Color(0.46, 0.46, 0.42))
+			_pezzo(n, Vector3(0, 0.14, -0.02), Vector3(0.28, 0.06, 0.24), Color(0.42, 0.42, 0.38))
+			_scatola(n, Vector3(0, 0.09, 0.152), Vector3(0.22, 0.03, 0.01), Color(0.05, 0.05, 0.05))
+			var l := _scatola(n, Vector3(0.12, 0.18, 0), Vector3(0.025, 0.025, 0.025), Color.WHITE)
+			l.material_override = _luminoso(Color(1.0, 0.3, 0.2))
+		"capsula":
+			var cy := CylinderMesh.new()
+			cy.top_radius = 0.07
+			cy.bottom_radius = 0.1
+			cy.height = 0.34
+			var mi := MeshInstance3D.new()
+			mi.mesh = cy
+			mi.material_override = _opaco(Color(0.82, 0.8, 0.74))
+			mi.position.y = 0.2
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+			n.add_child(mi)
+			var sf := SphereMesh.new()
+			sf.radius = 0.07
+			sf.height = 0.1
+			var cap := MeshInstance3D.new()
+			cap.mesh = sf
+			cap.material_override = _opaco(Color(0.7, 0.42, 0.14))
+			cap.position.y = 0.37
+			n.add_child(cap)
+			for i in 3:
+				var a := TAU * i / 3.0
+				var p := _pezzo(n, Vector3(cos(a) * 0.1, 0.06, sin(a) * 0.1), Vector3(0.02, 0.12, 0.08), scuro)
+				p.rotation.y = -a
+			var lu := _scatola(n, Vector3(0, 0.25, 0.085), Vector3(0.05, 0.03, 0.01), Color.WHITE)
+			lu.material_override = _luminoso(Color(0.35, 0.9, 1.0))
+		"comms":
+			_pezzo(n, Vector3(0, 0.03, 0), Vector3(0.18, 0.06, 0.18), scuro)
+			var asta := _pezzo(n, Vector3(0, 0.3, 0), Vector3(0.025, 0.54, 0.025), grigio)
+			var piatto := CylinderMesh.new()
+			piatto.top_radius = 0.1
+			piatto.bottom_radius = 0.06
+			piatto.height = 0.03
+			var mi := MeshInstance3D.new()
+			mi.mesh = piatto
+			mi.material_override = _opaco(grigio)
+			mi.position = Vector3(0, 0.46, 0.05)
+			mi.rotation.x = -0.8
+			n.add_child(mi)
+			var lu := _scatola(n, Vector3(0, 0.58, 0), Vector3(0.025, 0.025, 0.025), Color.WHITE)
+			lu.material_override = _luminoso(Color(0.95, 0.6, 0.2))
+			asta.name = "asta"
+		"trappola":
+			var cy := CylinderMesh.new()
+			cy.top_radius = 0.15
+			cy.bottom_radius = 0.15
+			cy.height = 0.006
+			var mi := MeshInstance3D.new()
+			mi.mesh = cy
+			mi.material_override = _opaco(Color(0.04, 0.04, 0.04))
+			mi.position.y = 0.006
+			n.add_child(mi)
+			for i in 8:
+				var a := TAU * i / 8.0
+				var p := _scatola(n, Vector3(cos(a) * 0.17, 0.015, sin(a) * 0.17), Vector3(0.05, 0.03, 0.02), Color(0.85, 0.65, 0.1) if i % 2 == 0 else Color(0.08, 0.08, 0.08))
+				p.rotation.y = -a + PI * 0.5
+		_:
+			# edificio civile: modulo abitativo con le finestre accese
+			_pezzo(n, Vector3(0, 0.1, 0), Vector3(0.34, 0.2, 0.24), Color(0.62, 0.6, 0.55))
+			_pezzo(n, Vector3(0, 0.21, 0), Vector3(0.38, 0.02, 0.28), scuro)
+			for i in 3:
+				var w := _scatola(n, Vector3(-0.1 + i * 0.1, 0.12, 0.121), Vector3(0.05, 0.04, 0.006), Color.WHITE)
+				w.material_override = _luminoso(Color(1.0, 0.82, 0.5))
+	var val: int = Motore.D["str_cal"][s][1]
+	var tg := _targa({"capsula": "CAPSULA", "comms": "TORRE COMMS"}.get(s, Motore.NOMI_STR_C.get(s, s).to_upper()), str(val) if val > 0 else "", Color(0.3, 0.33, 0.36), 0.5)
+	tg.position.y = 0.66
+	tg.scale = Vector3.ONE * 0.85
+	n.add_child(tg)
+
+func _civile(chi: String, p: Vector2) -> void:
+	var n := Node3D.new()
+	n.position = m3(p)
+	segni.add_child(n)
+	var c := CylinderMesh.new()
+	c.top_radius = 0.12
+	c.bottom_radius = 0.13
+	c.height = 0.02
+	var base := MeshInstance3D.new()
+	base.mesh = c
+	base.material_override = _opaco(Color(0.75, 0.72, 0.62))
+	base.position.y = 0.01
+	n.add_child(base)
+	var corpo := Node3D.new()
+	corpo.position.y = 0.02
+	n.add_child(corpo)
+	var s := Soldato3D.new()
+	corpo.add_child(s)
+	s.prepara("civ", "")
+	s.aggiorna({"postura": "piedi", "resa": true, "nuovo": true})
+	corpo.rotation.y = PI
+	var t := _targa("PRIGIONIERO" if chi == "prigioniero" else "CIVILE", "", Color(0.45, 0.42, 0.36), 0.5)
+	t.position.y = 0.7
+	t.scale = Vector3.ONE * 0.8
+	n.add_child(t)
+
+## porta stagna chiusa fra due spazi: una paratia a strisce di pericolo sul bordo in comune
+func _porta_cal(q: Array) -> void:
+	var p := Vector2(q[2], q[3])
+	var pol: PackedVector2Array = _poli[q[0]]
+	var dir := Vector2.RIGHT
+	var dm := 1e9
+	for i in pol.size():
+		var a: Vector2 = pol[i]
+		var b: Vector2 = pol[(i + 1) % pol.size()]
+		var d := Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p)
+		if d < dm:
+			dm = d
+			dir = (b - a).normalized()
+	var n := Node3D.new()
+	n.position = m3(p)
+	n.rotation.y = atan2(-dir.y, dir.x)
+	segni.add_child(n)
+	for i in 6:
+		_pezzo(n, Vector3(-0.25 + i * 0.1, 0.12, 0), Vector3(0.1, 0.24, 0.05), Color(0.82, 0.62, 0.1) if i % 2 == 0 else Color(0.12, 0.12, 0.12))
+	_pezzo(n, Vector3(0, 0.25, 0), Vector3(0.64, 0.03, 0.08), Color(0.3, 0.32, 0.34))
+	for sg in [-1.0, 1.0]:
+		_pezzo(n, Vector3(sg * 0.32, 0.13, 0), Vector3(0.05, 0.27, 0.09), Color(0.3, 0.32, 0.34))
+		var l := _scatola(n, Vector3(sg * 0.32, 0.2, 0.047), Vector3(0.02, 0.02, 0.006), Color.WHITE)
+		l.material_override = _luminoso(Color(1.0, 0.3, 0.2))
+
+## spazio evidenziato: velo pulsante sul poligono e bordo luminoso
+func _cornice_cal(t: int, c: Color) -> void:
+	_prepara_poli()
+	var pol: PackedVector2Array = _poli[t]
+	var tri := Geometry2D.triangulate_polygon(pol)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in tri:
+		st.set_normal(Vector3.UP)
+		st.add_vertex(m3(pol[i], 0.024))
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var x := StandardMaterial3D.new()
+	x.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	x.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	x.cull_mode = BaseMaterial3D.CULL_DISABLED
+	x.albedo_color = Color(c, 0.2)
+	mi.material_override = x
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.set_meta("velo", true)
+	luci_tess.add_child(mi)
+	var y := StandardMaterial3D.new()
+	y.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	y.albedo_color = Color(c, 1.0)
+	for i in pol.size():
+		var a: Vector2 = pol[i]
+		var b: Vector2 = pol[(i + 1) % pol.size()]
+		var d := b - a
+		var bb := BoxMesh.new()
+		bb.size = Vector3(d.length() * 0.01 + 0.04, 0.012, 0.045)
+		var e := MeshInstance3D.new()
+		e.mesh = bb
+		e.material_override = y
+		e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		e.position = m3((a + b) * 0.5, 0.03)
+		e.rotation.y = atan2(-d.y, d.x)
+		luci_tess.add_child(e)
+
 func _canna(n: Node3D, p: Vector3, lungo: float, r: float) -> void:
 	var c := CylinderMesh.new()
 	c.top_radius = r
@@ -756,6 +1189,8 @@ func _muovi_pezzo(b: String, v: Dictionary, d: float) -> void:
 		var z := 1.0 + 0.06 * sin(_tempo * 4.0)
 		an.scale = Vector3(z, 0.5, z)
 	if _mezzo(b):
+		if n.has_meta("gambe"):
+			_passi_mech(n, v, d)
 		return
 	var s: Soldato3D = n.get_meta("soldato")
 	var k: String = n.get_meta("tipo")
@@ -766,7 +1201,7 @@ func _muovi_pezzo(b: String, v: Dictionary, d: float) -> void:
 	s.aggiorna({"postura": p, "muove": "" if not v.get("corre", false) else ("cammina" if v["breve"] else "corre"), "passo": v.get("vel", 0.0) / (PASSO if v.get("breve", false) else CORSA), "ora": _tempo, "sparo": _spari.get(b, -1.0), "colpo": _colpi.get(b, -1.0), "nuovo": v.get("nuovo", false)})
 	v["nuovo"] = false
 	var t: Node3D = n.get_node("targa")
-	var alto := 0.5 if p == "prono" else (0.72 if p == "acc" else 0.9)
+	var alto: float = (0.5 if p == "prono" else (0.72 if p == "acc" else 0.9)) * float(n.get_meta("k", 1.0))
 	t.position.y = lerpf(t.position.y, alto, minf(1.0, d * 6.0))
 	(n.get_node("giu") as Node3D).position = t.position + Vector3(0, 0.17, 0)
 	if n.has_node("rotta"):
@@ -807,12 +1242,15 @@ func _piatto(tx: Texture2D, p: Vector2, w: float, h: float, y: float, dove: Node
 	dove.add_child(mi)
 
 func _segnalini() -> void:
-	var f := str(S["ob"], S["ct"], S["str"], S["mine"], S["p"][0]["mira"], S["p"][1]["mira"], girata, S.get("fumo", []), S.get("vig", {}), S.get("mpt", []), S.get("tun_via", []), S.get("cod", []))
+	var f := str(S["ob"], S["ct"], S["str"], S["mine"], S["p"][0]["mira"], S["p"][1]["mira"], girata, S.get("fumo", []), S.get("vig", {}), S.get("mpt", []), S.get("tun_via", []), S.get("cod", []), S.get("civ", []), S.get("porte", []))
 	if f == _firma_segni:
 		return
 	_firma_segni = f
 	for c in segni.get_children():
 		c.queue_free()
+	if tavola():
+		_segnalini_cal()
+		return
 	var occ := {}
 	for i in m.sc["ingressi"]:
 		var x: int = occ.get(i[1], 0)
@@ -1026,6 +1464,9 @@ func _evidenzia() -> void:
 			((c as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = a
 
 func _cornice(t: int, c: Color) -> void:
+	if tavola():
+		_cornice_cal(t, c)
+		return
 	for i in 5:
 		var mi := MeshInstance3D.new()
 		var x := StandardMaterial3D.new()

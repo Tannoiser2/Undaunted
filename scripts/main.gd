@@ -1987,14 +1987,9 @@ func _d_tavolo() -> void:
 	mappa.size = area.size
 	if cambiata:
 		mappa.adatta()
-	if m.cal():
-		# Callisto per ora si gioca sulla tavola disegnata
-		if mappa is Mappa3D:
-			_cambia_vista.call_deferred(false)
-	else:
-		UI.bottone(radice, Rect2(area.end.x - 168, area.position.y + 10, 158, 44), "Vista 2D" if mappa is Mappa3D else "Vista 3D", func():
-			_cambia_vista(not mappa is Mappa3D)
-			_conserva("vista", "3d" if mappa is Mappa3D else "2d"), "scuro", 21)
+	UI.bottone(radice, Rect2(area.end.x - 168, area.position.y + 10, 158, 44), "Vista 2D" if mappa is Mappa3D else "Vista 3D", func():
+		_cambia_vista(not mappa is Mappa3D)
+		_conserva("vista", "3d" if mappa is Mappa3D else "2d"), "scuro", 21)
 	_d_testata(top)
 	if ha_vei:
 		_d_veicoli(Rect2(0, top, sinistra, H - top - basso), pv)

@@ -11,6 +11,9 @@ static var DATI := {}
 var _st := {}             # materiale -> SurfaceTool
 var _mat := {}
 var ingombri := {}        # tessera -> [[centro (px mappa), mezza larghezza, mezza altezza, angolo], ...]
+var _col_cal := Color.WHITE  # colore dei fianchi, preso dal disegno sotto l'oggetto
+var _img_cal: Image
+var lunare := false        # Callisto: rocce grigie e muschio più freddo
 var alberi: Array = []    # [multimesh, indice, trasformazione, centro in px, raggio in px, nascosto 0-1]
 var _rng := RandomNumberGenerator.new()
 
@@ -31,6 +34,11 @@ func costruisci(mp) -> void:
 	alberi = []
 	var liste := {"alberi": [], "massi": [], "cespugli": [], "palme": [], "spighe": [], "girasoli": []}
 	var m: Motore = mp.m
+	lunare = m.cal()
+	if m.cal():
+		_tavola_cal(mp, liste)
+		_chiudi(liste)
+		return
 	var suolo := PlaneMesh.new()
 	suolo.size = Vector2(2, 2)
 	for t in m.sc["tessere"].size():
@@ -69,6 +77,10 @@ func costruisci(mp) -> void:
 					var i := 1 if k == "case" else 0
 					return absf(c[i] - 200.0) > 125.0 or absf(c[i + 1] - 175.0) > 105.0)
 		_tessera(X, d, t, liste)
+	_chiudi(liste)
+
+## unisce le superfici per materiale e pianta alberi, cespugli e massi
+func _chiudi(liste: Dictionary) -> void:
 	for k in _st:
 		var st: SurfaceTool = _st[k]
 		if (_mat[k] as StandardMaterial3D).normal_enabled:
@@ -262,6 +274,294 @@ func _macerie(X: Transform3D, w: float, h: float, alto: float, densita := 1.0) -
 		var B := X * Transform3D(Basis(Vector3.UP, _rng.randf() * TAU) * Basis(Vector3.FORWARD, _rng.randf_range(-0.25, 0.25)), p)
 		_box("palo", B, Vector3.ZERO, Vector3(minf(maxf(w, h) * 0.5, 0.18), 0.012, 0.014), 0.2)
 
+# ============================================================================ Callisto
+static var DATI_CAL := {}
+static func dati_cal() -> Dictionary:
+	if DATI_CAL.is_empty() and FileAccess.file_exists("res://dati/callisto3d.json"):
+		DATI_CAL = JSON.parse_string(FileAccess.get_file_as_string("res://dati/callisto3d.json"))
+	return DATI_CAL
+
+## Callisto: la tavola intera fa da suolo; sopra si alzano gli edifici, i moduli, le cupole, i serbatoi, i macchinari,
+## le rocce e la vegetazione ricalcati dal disegno (dati/callisto3d.json, px della tavola a scala 1400), e nelle stazioni
+## le paratie lungo i bordi degli spazi chiusi, con i varchi fra uno spazio e l'altro.
+func _tavola_cal(mp, liste: Dictionary) -> void:
+	var m: Motore = mp.m
+	var lato: float = Mappa.TAV * 0.01
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(lato, lato)
+	mi.mesh = pm
+	var ms := StandardMaterial3D.new()
+	ms.albedo_texture = mp.tex(m.sc["tavola"])
+	ms.albedo_color = Color(0.9, 0.9, 0.9)
+	ms.roughness = 1.0
+	ms.metallic_specular = 0.05
+	ms.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mi.material_override = ms
+	mi.position = Vector3(lato * 0.5, 0, lato * 0.5)
+	add_child(mi)
+	var b := BoxMesh.new()
+	b.size = Vector3(lato, 0.08, lato)
+	var bi := MeshInstance3D.new()
+	bi.mesh = b
+	bi.material_override = _tinta("cartone", Color(0.12, 0.12, 0.13))
+	bi.position = Vector3(lato * 0.5, -0.0415, lato * 0.5)
+	add_child(bi)
+	# i tetti mostrano il disegno della tavola proiettato dall'alto; i fianchi prendono il colore del disegno
+	var tt := StandardMaterial3D.new()
+	tt.albedo_texture = ms.albedo_texture
+	tt.albedo_color = Color(0.92, 0.92, 0.92)
+	tt.uv1_triplanar = true
+	tt.uv1_world_triplanar = true
+	tt.uv1_scale = Vector3.ONE / lato
+	tt.uv1_triplanar_sharpness = 8.0
+	tt.roughness = 0.9
+	tt.metallic_specular = 0.1
+	tt.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	_mat["cal_tetto"] = tt
+	var tl := StandardMaterial3D.new()
+	tl.vertex_color_use_as_albedo = true
+	tl.albedo_texture = trama("intonaco_c")
+	tl.normal_enabled = true
+	tl.normal_texture = trama("intonaco_n")
+	tl.normal_scale = 0.5
+	tl.roughness = 0.8
+	tl.metallic_specular = 0.2
+	_mat["cal_lato"] = tl
+	_img_cal = ms.albedo_texture.get_image() if ms.albedo_texture else null
+	if _img_cal and _img_cal.is_compressed():
+		_img_cal.decompress()
+	mp._prepara_poli()
+	var poli: Array = mp._poli
+	for t in poli.size():
+		ingombri[t] = []
+	var nome := (m.sc["tavola"] as String).get_file()
+	var d: Dictionary = dati_cal().get(nome, {})
+	_rng.seed = hash(nome)
+	for o in d.get("o", []):
+		var tipo: String = o[0]
+		var a := Vector2(o[1], o[2])
+		var z := Vector2(o[3], o[4])
+		if tipo == "q" or tipo == "w":
+			_tubo_cal(a, z, tipo == "w")
+			continue
+		var c := (a + z) * 0.5
+		var w: float = absf(z.x - a.x) * 0.01
+		var h: float = absf(z.y - a.y) * 0.01
+		var X := Transform3D(Basis(Vector3.UP, deg_to_rad(float(o[5]))), mondo(c))
+		_col_cal = _campiona(c, Vector2(w, h) * 100.0)
+		match tipo:
+			"e": _modulo_cal(X, w, h)
+			"c": _container_cal(X, w, h)
+			"s": _silo_cal(X, w, h)
+			"d": _cupola_cal(X, w, h)
+			"x": _macchina_cal(X, w, h)
+			"t": _torre_cal(X, w, h)
+			"p": _bordo_cal(X, w, h)
+			"r":
+				for k in clampi(int(w * h * 40.0), 2, 14):
+					var q := X * Vector3(_rng.randf_range(-w, w) * 0.42, 0, _rng.randf_range(-h, h) * 0.42)
+					liste["massi"].append([q, _rng.randf_range(0.07, 0.16), 1.0])
+			"v":
+				for k in clampi(int(w * h * 26.0), 3, 40):
+					var q := X * Vector3(_rng.randf_range(-w, w) * 0.45, 0, _rng.randf_range(-h, h) * 0.45)
+					var t := _spazio(poli, Vector2(q.x, q.z) * 100.0)
+					# la vegetazione non copre il centro degli spazi, dove stanno le pedine
+					if t >= 0 and (Vector2(q.x, q.z) * 100.0).distance_to(mp.mezzo(t)) < float(m.sc["tessere"][t].get("rag", 60.0)) * 0.55:
+						continue
+					liste["cespugli"].append([q, _rng.randf_range(0.07, 0.12), 0.8])
+		if tipo in ["e", "c", "s", "d", "x", "t"]:
+			var t := _spazio(poli, c)
+			if t >= 0:
+				ingombri[t].append([c, w * 50.0, h * 50.0, -deg_to_rad(float(o[5]))])
+	_paratie_cal(m, poli, d.get("interni", []))
+
+static func _spazio(poli: Array, p: Vector2) -> int:
+	for t in poli.size():
+		if Geometry2D.is_point_in_polygon(p, poli[t]):
+			return t
+	return -1
+
+## colore medio del disegno sotto un oggetto (un po' più scuro: sono i fianchi in ombra)
+func _campiona(c: Vector2, dim: Vector2) -> Color:
+	if _img_cal == null:
+		return Color(0.5, 0.52, 0.52)
+	var k := _img_cal.get_width() / Mappa.TAV
+	var r := Color(0, 0, 0, 0)
+	var n := 0
+	for i in 5:
+		for j in 5:
+			var p := (c + Vector2(i - 2, j - 2) * dim * 0.16) * k
+			var x := clampi(int(p.x), 0, _img_cal.get_width() - 1)
+			var y := clampi(int(p.y), 0, _img_cal.get_height() - 1)
+			r += _img_cal.get_pixel(x, y)
+			n += 1
+	r /= float(n)
+	return Color(r.r, r.g, r.b).lerp(Color(0.45, 0.47, 0.48), 0.25) * 1.05
+
+## modulo prefabbricato: fianchi a pannelli col colore del disegno, tetto col disegno stesso, striscia di luce e porta
+func _modulo_cal(X: Transform3D, w: float, h: float) -> void:
+	var alto := clampf(0.09 + 0.25 * minf(w, h), 0.11, 0.24)
+	var Y := X
+	if h > w:
+		Y = X * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO)
+		var k := w
+		w = h
+		h = k
+	_box("cal_lato", Y, Vector3(0, alto * 0.5, 0), Vector3(w, alto, h), 0.25)
+	_tetto(X, Y, w, h, alto)
+	var n := maxi(2, int(w / 0.09))
+	for i in n + 1:
+		var x := -w * 0.5 + w * i / n
+		for sg in [-1.0, 1.0]:
+			_box("cal_scuro", Y, Vector3(x, alto * 0.5, sg * (h * 0.5 + 0.003)), Vector3(0.008, alto, 0.006), 0.25)
+	for sg in [-1.0, 1.0]:
+		_box("cal_luce" if _rng.randf() < 0.6 else "cal_luce_a", Y, Vector3(0, alto * 0.8, sg * (h * 0.5 + 0.006)), Vector3(w * 0.7, 0.012, 0.006), 0.25)
+	_box("cal_scuro", Y, Vector3(w * 0.5 + 0.004, alto * 0.32, 0), Vector3(0.008, alto * 0.64, minf(0.08, h * 0.5)), 0.25)
+
+## tetto: una lastra sottile col disegno della tavola, orlata di scuro
+func _tetto(X: Transform3D, Y: Transform3D, w: float, h: float, alto: float) -> void:
+	_box("cal_scuro", Y, Vector3(0, alto + 0.002, 0), Vector3(w + 0.01, 0.004, h + 0.01), 0.25)
+	_box("cal_tetto", Y, Vector3(0, alto + 0.006, 0), Vector3(w - 0.004, 0.006, h - 0.004), 0.25)
+
+## container o modulo di stoccaggio: cassone a costole col disegno sul coperchio
+func _container_cal(X: Transform3D, w: float, h: float) -> void:
+	var alto := clampf(0.04 + 0.3 * minf(w, h), 0.05, 0.13)
+	_box("cal_lato", X, Vector3(0, alto * 0.5, 0), Vector3(w, alto, h), 0.2)
+	_tetto(X, X, w, h, alto)
+	var lungo_x := w >= h
+	var lu := w if lungo_x else h
+	var n := maxi(2, int(lu / 0.05))
+	for i in n + 1:
+		var x := -lu * 0.5 + lu * i / n
+		var cc := Vector3(x, alto * 0.5, 0) if lungo_x else Vector3(0, alto * 0.5, x)
+		var dd := Vector3(0.006, alto * 0.96, h + 0.006) if lungo_x else Vector3(w + 0.006, alto * 0.96, 0.006)
+		_box("cal_scuro", X, cc, dd, 0.2)
+
+func _silo_cal(X: Transform3D, w: float, h: float) -> void:
+	var r := minf(w, h) * 0.5
+	var alto := clampf(r * 0.9, 0.07, 0.22)
+	_cilindro("cal_lato", X, Vector3.ZERO, r, alto, 18)
+	_cilindro("cal_scuro", X, Vector3(0, alto * 0.35, 0), r + 0.005, 0.012, 18)
+	_cilindro("cal_scuro", X, Vector3(0, alto * 0.75, 0), r + 0.005, 0.012, 18)
+	_calotta("cal_tetto", X * Transform3D(Basis.from_scale(Vector3(1, 0.35, 1)), Vector3(0, alto, 0)), Vector3.ZERO, r)
+	_box("cal_luce_a", X, Vector3(0, alto * 0.5, r + 0.004), Vector3(0.02, 0.02, 0.006), 0.2)
+
+func _cupola_cal(X: Transform3D, w: float, h: float) -> void:
+	var r := minf(w, h) * 0.5
+	var B := X * Transform3D(Basis.from_scale(Vector3(w * 0.5 / r, 1.0, h * 0.5 / r)), Vector3.ZERO)
+	_cilindro("cal_scuro", B, Vector3.ZERO, r, 0.025, 20)
+	_cilindro("cal_lato", B, Vector3(0, 0.025, 0), r * 0.97, 0.02, 20)
+	_calotta("cal_tetto", B * Transform3D(Basis.from_scale(Vector3(1, minf(0.38, 0.12 / maxf(r, 0.01)), 1)), Vector3(0, 0.045, 0)), Vector3.ZERO, r * 0.95)
+
+## macchinario: un blocco basso col disegno sopra (i dettagli sono quelli della tavola), un camino e una spia
+func _macchina_cal(X: Transform3D, w: float, h: float) -> void:
+	var alto := clampf(0.04 + 0.16 * minf(w, h), 0.05, 0.11)
+	_box("cal_lato", X, Vector3(0, alto * 0.5, 0), Vector3(w, alto, h), 0.2)
+	_tetto(X, X, w, h, alto)
+	if w * h > 0.12:
+		var p := Vector3(_rng.randf_range(-w, w) * 0.3, alto, _rng.randf_range(-h, h) * 0.3)
+		_cilindro("cal_scuro", X, p, 0.022, 0.07, 10)
+	if _rng.randf() < 0.7:
+		_box("cal_luce_a" if _rng.randf() < 0.5 else "cal_luce", X, Vector3(w * 0.5 + 0.004, alto * 0.6, 0), Vector3(0.006, 0.016, 0.03), 0.2)
+
+func _cilindro_steso(k: String, X: Transform3D, c: Vector3, lungo: float, r: float) -> void:
+	_cilindro(k, X * Transform3D(Basis(Vector3.FORWARD, PI * 0.5), c + Vector3(-lungo * 0.5, 0, 0)), Vector3.ZERO, r, lungo, 8)
+
+func _torre_cal(X: Transform3D, w: float, h: float) -> void:
+	_box("cal_scuro", X, Vector3(0, 0.03, 0), Vector3(w, 0.06, h), 0.2)
+	_cilindro("cal_metallo", X, Vector3.ZERO, 0.018, 0.62, 8)
+	for y in [0.2, 0.4]:
+		_box("cal_scuro", X, Vector3(0, y, 0), Vector3(0.07, 0.01, 0.07), 0.2)
+	var B := X * Transform3D(Basis(Vector3.RIGHT, -0.7), Vector3(0, 0.58, 0.02))
+	_cilindro("cal_metallo", B, Vector3.ZERO, 0.08, 0.012, 16)
+	_box("cal_luce_a", X, Vector3(0, 0.64, 0), Vector3(0.02, 0.02, 0.02), 0.2)
+
+## piattaforma: solo un bordo basso con le luci agli angoli, così il disegno resta visibile
+func _bordo_cal(X: Transform3D, w: float, h: float) -> void:
+	for sg in [-1.0, 1.0]:
+		_box("cal_scuro", X, Vector3(0, 0.012, sg * h * 0.5), Vector3(w, 0.024, 0.016), 0.2)
+		_box("cal_scuro", X, Vector3(sg * w * 0.5, 0.012, 0), Vector3(0.016, 0.024, h), 0.2)
+	for x in [-1.0, 1.0]:
+		for y in [-1.0, 1.0]:
+			_box("cal_luce_a", X, Vector3(x * w * 0.5, 0.03, y * h * 0.5), Vector3(0.024, 0.012, 0.024), 0.2)
+
+func _tubo_cal(a: Vector2, z: Vector2, muro: bool) -> void:
+	var pa := mondo(a)
+	var pz := mondo(z)
+	var d := pz - pa
+	var B := Transform3D(Basis(Vector3.UP, atan2(-d.z, d.x)), (pa + pz) * 0.5)
+	if muro:
+		_box("cal_muro", B, Vector3(0, 0.11, 0), Vector3(d.length(), 0.22, 0.04), 0.3)
+		return
+	_box("cal_metallo", B, Vector3(0, 0.07, 0), Vector3(d.length(), 0.05, 0.05), 0.3)
+	_box("cal_luce_a", B, Vector3(0, 0.096, 0), Vector3(d.length() * 0.9, 0.004, 0.012), 0.3)
+	var n := maxi(1, int(d.length() / 0.35))
+	for i in n + 1:
+		_box("cal_scuro", B, Vector3(-d.length() * 0.5 + d.length() * i / n, 0.025, 0), Vector3(0.03, 0.05, 0.07), 0.2)
+
+## stazioni: paratie alte sui bordi esterni degli spazi chiusi, setti bassi con un varco fra uno spazio e l'altro
+func _paratie_cal(m: Motore, poli: Array, interni) -> void:
+	var dentro := {}
+	for t in poli.size():
+		var ok := false
+		if interni is String and interni == "*":
+			ok = true
+		elif interni is String and (interni as String).begins_with("y>"):
+			ok = float(m.sc["tessere"][t]["c"][1]) > float((interni as String).substr(2))
+		elif interni is Array:
+			ok = (interni as Array).has(m.sc["tessere"][t]["id"])
+		if ok:
+			dentro[t] = true
+	for t in dentro:
+		var a: PackedVector2Array = poli[t]
+		for i in a.size():
+			var p: Vector2 = a[i]
+			var q: Vector2 = a[(i + 1) % a.size()]
+			if p.distance_to(q) < 8.0:
+				continue
+			var mid := (p + q) * 0.5
+			var altro := -1
+			for u in poli.size():
+				if u == t:
+					continue
+				var b: PackedVector2Array = poli[u]
+				for j in b.size():
+					if Geometry2D.get_closest_point_to_segment(mid, b[j], b[(j + 1) % b.size()]).distance_to(mid) < 18.0:
+						altro = u
+						break
+				if altro >= 0:
+					break
+			if altro >= 0 and dentro.has(altro):
+				if altro > t:
+					_setto_cal(p, q)
+			else:
+				_parete_cal(p, q)
+
+func _parete_cal(p: Vector2, q: Vector2) -> void:
+	var pa := mondo(p)
+	var pz := mondo(q)
+	var d := pz - pa
+	var B := Transform3D(Basis(Vector3.UP, atan2(-d.z, d.x)), (pa + pz) * 0.5)
+	var l := d.length() + 0.04
+	_box("cal_muro", B, Vector3(0, 0.08, 0), Vector3(l, 0.16, 0.045), 0.3)
+	_box("cal_scuro", B, Vector3(0, 0.165, 0), Vector3(l, 0.012, 0.06), 0.3)
+	_box("cal_luce", B, Vector3(0, 0.12, 0), Vector3(l * 0.6, 0.01, 0.05), 0.3)
+
+func _setto_cal(p: Vector2, q: Vector2) -> void:
+	var pa := mondo(p)
+	var pz := mondo(q)
+	var d := pz - pa
+	var B := Transform3D(Basis(Vector3.UP, atan2(-d.z, d.x)), (pa + pz) * 0.5)
+	var l := d.length()
+	var pezzo := l * 0.3
+	if l < 0.5:
+		pezzo = l * 0.18
+	for sg in [-1.0, 1.0]:
+		var x: float = sg * (l * 0.5 - pezzo * 0.5)
+		_box("cal_muro", B, Vector3(x, 0.07, 0), Vector3(pezzo, 0.14, 0.035), 0.3)
+		_box("cal_luce_a", B, Vector3(sg * (l * 0.5 - pezzo), 0.07, 0), Vector3(0.012, 0.14, 0.045), 0.3)
+
 static func _p(v: Vector2) -> Vector3:
 	return Vector3((v.x - 200.0) * U, 0, (v.y - 200.0) * U)
 
@@ -299,7 +599,10 @@ const VESTI := {"legno": ["legno", Color(0.72, 0.68, 0.62)], "granaio": ["legno"
 	"scandole": ["scandole", Color(0.62, 0.72, 0.78)], "scandole_b": ["scandole", Color(0.6, 0.44, 0.32)], "ardesia": ["ardesia", Color(0.62, 0.64, 0.68)], "sabbia": ["pietra", Color(0.93, 0.83, 0.65)],
 	"calce": ["intonaco", Color(0.93, 0.86, 0.73)], "assi": ["legno", Color(0.7, 0.56, 0.4)],
 	"st_muro": ["intonaco", Color(0.66, 0.61, 0.53)], "st_mattone": ["pietra", Color(0.6, 0.47, 0.38)], "st_tetto": ["tegole", Color(0.55, 0.4, 0.29)],
-	"st_piano": ["ardesia", Color(0.42, 0.42, 0.41)], "st_maceria": ["pietra", Color(0.55, 0.51, 0.46)]}
+	"st_piano": ["ardesia", Color(0.42, 0.42, 0.41)], "st_maceria": ["pietra", Color(0.55, 0.51, 0.46)],
+	"cal_metallo": ["intonaco", Color(0.6, 0.62, 0.62)], "cal_scuro": ["pietra", Color(0.27, 0.29, 0.31)], "cal_ruggine": ["pietra", Color(0.5, 0.38, 0.27)],
+	"cal_arancio": ["intonaco", Color(0.7, 0.43, 0.16)], "cal_teal": ["intonaco", Color(0.24, 0.45, 0.47)], "cal_muro": ["intonaco", Color(0.5, 0.53, 0.54)],
+	"cal_cupola": ["intonaco", Color(0.66, 0.64, 0.58)]}
 func _sup(k: String) -> SurfaceTool:
 	if not _st.has(k):
 		var s := SurfaceTool.new()
@@ -318,7 +621,12 @@ func _sup(k: String) -> SurfaceTool:
 				_mat[k] = m
 		else:
 			_tinta(k, {"vetro": Color(0.12, 0.15, 0.18), "telaio": Color(0.88, 0.84, 0.74), "porta": Color(0.32, 0.22, 0.14), "tela": Color(0.52, 0.47, 0.27), "tela_v": Color(0.47, 0.48, 0.33),
-				"sacchi": Color(0.68, 0.58, 0.42), "buio": Color(0.1, 0.09, 0.07), "palo": Color(0.36, 0.27, 0.18), "pavimento": Color(0.75, 0.66, 0.5), "st_bruciato": Color(0.17, 0.15, 0.13)}.get(k, Color.GRAY), 0.3 if k == "vetro" else 0.95)
+				"sacchi": Color(0.68, 0.58, 0.42), "buio": Color(0.1, 0.09, 0.07), "palo": Color(0.36, 0.27, 0.18), "pavimento": Color(0.75, 0.66, 0.5), "st_bruciato": Color(0.17, 0.15, 0.13), "cal_luce": Color(0.35, 0.85, 0.9), "cal_luce_a": Color(0.95, 0.62, 0.2)}.get(k, Color.GRAY), 0.3 if k == "vetro" else 0.95)
+			if k.begins_with("cal_luce"):
+				var mm: StandardMaterial3D = _mat[k]
+				mm.emission_enabled = true
+				mm.emission = mm.albedo_color
+				mm.emission_energy_multiplier = 0.7
 	return _st[k]
 
 # ============================================================================ mattoni
@@ -330,9 +638,11 @@ func _quad(k: String, X: Transform3D, v: Array, n: Vector3, passo := 0.35) -> vo
 	var ordine := [0, 1, 2, 0, 2, 3] if v.size() == 4 else [0, 1, 2]
 	if ((v[1] - v[0]) as Vector3).cross(v[2] - v[0]).dot(n) > 0:
 		ordine = [0, 2, 1, 0, 3, 2] if v.size() == 4 else [0, 2, 1]
-	var nm := (X.basis * n).normalized()
+	var nm := (X.basis.inverse().transposed() * n).normalized()
 	for i in ordine:
 		var p: Vector3 = v[i]
+		if k == "cal_lato":
+			st.set_color(_col_cal)
 		st.set_normal(nm)
 		st.set_uv(Vector2((p - v[0]).dot(u), -(p - v[0]).dot(w)) / passo)
 		st.add_vertex(X * p)
@@ -597,10 +907,10 @@ func _piante(l: Dictionary) -> void:
 			return Transform3D(gira.call().scaled(Vector3(s, s * _rng.randf_range(0.95, 1.2), s)), e[0]), true, [Color(0.72, 0.8, 0.5), Color(0.98, 1.0, 0.72)], 1.0)
 	_mm(cespuglio(foglie), l["cespugli"], func(e):
 		var s: float = e[1] * 1.1
-		return Transform3D(gira.call().scaled(Vector3(s, s * _rng.randf_range(0.8, 1.05) * e[2], s)), e[0]), false, [Color(0.85, 0.88, 0.55), Color(1.05, 1.05, 0.75)], 0.8)
+		return Transform3D(gira.call().scaled(Vector3(s, s * _rng.randf_range(0.8, 1.05) * e[2], s)), e[0]), false, [Color(0.55, 0.68, 0.5), Color(0.72, 0.85, 0.6)] if lunare else [Color(0.85, 0.88, 0.55), Color(1.05, 1.05, 0.75)], 0.8)
 	_mm(masso(), l["massi"], func(e):
 		var s: float = e[1]
-		return Transform3D(gira.call().scaled(Vector3(s, s * _rng.randf_range(0.55, 0.85), s * _rng.randf_range(0.75, 1.0))), e[0] - Vector3(0, s * 0.05, 0)), true, [Color(0.93, 0.84, 0.68), Color(1.08, 1.0, 0.84)], 0.8)
+		return Transform3D(gira.call().scaled(Vector3(s, s * _rng.randf_range(0.55, 0.85), s * _rng.randf_range(0.75, 1.0))), e[0] - Vector3(0, s * 0.05, 0)), true, [Color(0.5, 0.5, 0.46), Color(0.68, 0.66, 0.6)] if lunare else [Color(0.93, 0.84, 0.68), Color(1.08, 1.0, 0.84)], 0.8)
 	_mm(palma(corteccia), l["palme"], func(e):
 		var s: float = e[1] / 0.42
 		return Transform3D(gira.call().scaled(Vector3(s, s * _rng.randf_range(1.2, 1.7), s)), e[0]), true, [Color(0.75, 0.85, 0.5), Color(0.95, 1.0, 0.7)], 1.0)
