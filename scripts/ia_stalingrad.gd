@@ -158,7 +158,16 @@ func _rischio(m: Motore, g: int, vite: PackedInt32Array) -> float:
 		r += pr * perdita * 0.55
 	return r
 
+func mosse(m: Motore, g: int) -> Array:
+	var r := super.mosse(m, g)
+	if (m as MotoreStalingrad).puo_aggirare(g):
+		r.append({"t": "fianco"})
+	return r
+
 func _guadagno(m: Motore, g: int, cmd: Dictionary, base: float) -> float:
+	if cmd["t"] == "fianco":
+		# l'aggiramento conviene quando il fronte principale è bloccato
+		return 9.0 if m.punti(g) <= 2 else -4.0
 	if cmd["t"] == "az":
 		var a: String = m.azione(cmd["c"], cmd["i"]).get("a", "")
 		match a:

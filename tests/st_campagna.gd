@@ -12,6 +12,11 @@ func _init():
 		if CampagnaST.finita(camp):
 			break
 		var sc := CampagnaST.prepara(camp)
+		while sc.is_empty() and not camp["attese"].is_empty():
+			var a: Dictionary = camp["attese"][0]
+			print("  decisione ", a)
+			CampagnaST.risolvi(camp, 0, "A" if a["k"] == "integra" else a["l"][-1])
+			sc = CampagnaST.prepara(camp)
 		MotoreStalingrad.registra(sc)
 		var m := MotoreStalingrad.new()
 		m.nuova(sc["id"], rng.randi() % 100000)

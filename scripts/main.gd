@@ -546,6 +546,10 @@ func _mostra_evento(e: Dictionary) -> void:
 			mappa.effetto("onda", e["t"], {"b": e["b"], "s": "In rotta", "c": Color(0.95, 0.4, 0.3)})
 			_aggiorna_mappa()
 			rete.suono("colpo")
+		"aggiramento":
+			_aggiorna_mappa()
+			mappa.adatta()
+			rete.suono("turno")
 		"missione":
 			mappa.effetto("onda", e["t"], {"s": "Punto missione", "c": Color(1.0, 0.82, 0.25)})
 			_aggiorna_mappa()
@@ -1569,6 +1573,9 @@ func _prepara_st() -> Dictionary:
 		_salva_st()
 		return {}
 	var sc := CampagnaST.prepara(camp_st)
+	if sc.is_empty():
+		_salva_st()
+		return {}
 	MotoreStalingrad.registra(sc)
 	camp_st["id"] = sc["id"]
 	_salva_st()
@@ -1597,9 +1604,11 @@ func _d_stalingrado() -> void:
 		UI.bottone(n, Rect2(40, 480, 460, 56), "Regolamento di Stalingrad", func(): _apri_regole("stalingrado"), "", 23)
 		return
 	var fin := CampagnaST.finita(camp_st)
-	var sc: Dictionary = {} if fin else (M.scenario(camp_st.get("id", "")) if camp_st.has("id") and not M.scenario(camp_st["id"]).is_empty() else _prepara_st())
-	if not fin and sc.is_empty():
-		sc = _prepara_st()
+	var sc: Dictionary = {}
+	if not fin and camp_st.get("attese", []).is_empty():
+		sc = M.scenario(camp_st.get("id", "")) if camp_st.has("id") and not M.scenario(camp_st["id"]).is_empty() else _prepara_st()
+		if sc.is_empty():
+			sc = _prepara_st()
 		fin = CampagnaST.finita(camp_st)
 	# sinistra: il registro della campagna
 	var lw := minf(W * 0.36, 560.0)
@@ -1650,6 +1659,9 @@ func _d_stalingrado() -> void:
 		UI.figura(n, Rect2(w / 2 - 90, 80, 180, 180), "segnalini/ini_" + vin)
 		UI.scritta(n, Rect2(30, 280, w - 60, 70), es, 46, UI.FAZ[vin], UI.stencil, HORIZONTAL_ALIGNMENT_CENTER)
 		UI.scritta(n, Rect2(40, 360, w - 80, 120), "Codice finale %s, dopo %d battaglie. Per giocarla di nuovo tocca «Ricomincia»." % [camp_st["stato"], storia.size()], 23, UI.c("inch"), UI.macchina, HORIZONTAL_ALIGNMENT_CENTER, VERTICAL_ALIGNMENT_TOP, true)
+		return
+	if not camp_st.get("attese", []).is_empty():
+		_d_st_scelta(Rect2(x, 86, w, H - 106))
 		return
 	var n := UI.foglio(radice, Rect2(x, 86, w, H - 106), "Scenario #%s: %s" % [sc["n"], sc["titolo"]])
 	var mw := minf(w * 0.42, H - 106 - 200)
@@ -1713,6 +1725,45 @@ func _d_stalingrado() -> void:
 			_comincia()
 		else:
 			_nuova(), "rosso", 30)
+
+## decisioni della campagna che spettano al giocatore (integrazione della squadra C, tessera da fortificare)
+func _d_st_scelta(r: Rect2) -> void:
+	var a: Dictionary = camp_st["attese"][0]
+	var f: String = a["f"]
+	var w := r.size.x
+	var n := UI.foglio(radice, r, "Decisione per %s" % M.NOMI_FAZ[f], UI.FAZ[f])
+	var testo := ""
+	var voci: Array = []
+	if a["k"] == "integra":
+		var fs := CampagnaST.forza_squadre(camp_st, f)
+		testo = "La squadra C ha subito troppe perdite e si integra con un'altra squadra: da qui in poi avranno una sola pedina e contano come una squadra unica (5 Fucilieri, 3 Esploratori, 3 Mitraglieri, tenendo prima le carte migliori). Con quale squadra la unisci?"
+		for x in ["A", "B"]:
+			voci.append(["Con la squadra %s (%d soldati, %d riserve)" % [x, fs[x][0], fs[x][1]], x])
+	elif a["k"] == "fortifica":
+		testo = "Lo scenario #%s ti fa scegliere quale tessera fortificare: la fortificazione resta per il resto della campagna e all'inizio la tessera è controllata da te." % a["n"]
+		for t in a["l"]:
+			voci.append(["Fortifica la tessera %d" % int(t), int(t)])
+	var bw := w - 120
+	if a["k"] == "fortifica":
+		# la mappa dello scenario con le tessere fra cui scegliere
+		var prova := CampagnaST.componi(camp_st, a["n"])
+		prova["id"] = "Sscelta"
+		MotoreStalingrad.registra(prova)
+		bw = w * 0.42
+		var mh: float = r.size.y - 300
+		var mq := _mini(n, Rect2(w * 0.5, 280, w * 0.48, mh), "Sscelta")
+		for i in prova["tessere"].size():
+			if a["l"].has(int(prova["tessere"][i]["n"])):
+				mq.ev_tessere[i] = C_ORO
+		mq.queue_redraw()
+	UI.scritta(n, Rect2(30, 70, w - 60, 200), testo, 24, UI.c("inch"), UI.macchina, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP, true)
+	for i in voci.size():
+		UI.bottone(n, Rect2(40, 300 + i * 76, bw, 62), voci[i][0], func():
+			var riga := CampagnaST.risolvi(camp_st, 0, voci[i][1])
+			camp_st["righe"] = camp_st.get("righe", []) + [riga]
+			camp_st.erase("id")
+			_salva_st()
+			sporco = true, "forte", 26)
 
 ## Fase di campagna dopo la battaglia
 func _d_st_rapporto() -> void:
@@ -1953,6 +2004,8 @@ func _d_tavolo() -> void:
 	else:
 		_d_mano(Rect2(0, H - basso, W, basso), io, pv)
 	_d_messaggio(area, io)
+	if m is MotoreStalingrad and io >= 0 and not sel.has("o") and (m as MotoreStalingrad).puo_aggirare(io):
+		UI.bottone(radice, Rect2(area.position.x + 12, area.position.y + 10, 330, 52), "Annuncia l'aggiramento", func(): _esegui({"t": "fianco"}), "rosso", 24)
 	if sel.has("o") and io >= 0:
 		_d_scelta(area)
 	if S["fase"] == "posa" and io >= 0:
@@ -2922,6 +2975,8 @@ func _pubblica(ev: Array) -> void:
 		if not q["tipo"] in ["telefono", "online"]:
 			continue
 		var pr := {"mano": m.S["p"][g]["mano"], "sc": m.S["scelta"][g]}
+		if m is MotoreStalingrad and (m as MotoreStalingrad).puo_aggirare(g):
+			pr["fianco"] = true
 		if g == 0 and m.S["nasc"] != "":
 			pr["nt"] = m.S["u"][m.S["nasc"]]["t"]
 		if q["tipo"] == "telefono":

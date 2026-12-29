@@ -18,7 +18,7 @@ static func dati() -> Dictionary:
 static func nuova() -> Dictionary:
 	var d := dati()
 	var c := {"stato": "1a", "storia": [], "citta": {}, "aree": AREE_INIZIO.duplicate(), "pool": {"su": [], "de": []}, "rimossi": {"su": [], "de": []},
-		"morale": {"su": 0, "de": 0}, "integr": {"su": "", "de": ""}, "gallerie": [], "tun_via": [], "gioca": "", "note": [], "letti": []}
+		"morale": {"su": 0, "de": 0}, "integr": {"su": "", "de": ""}, "gallerie": [], "tun_via": [], "gioca": "", "note": [], "letti": [], "attese": [], "fort": {}}
 	for k in d["tipi"]:
 		var t: Dictionary = d["tipi"][k]
 		if t.get("classe", "") == "S":
@@ -111,7 +111,10 @@ static func applica_briefing(camp: Dictionary) -> Array:
 						camp["pool"][f].erase(lm)
 						r.append("%s: il morale si risolleva." % Motore.NOMI_FAZ[f])
 					"integrate":
-						r.append(_integra(camp, f))
+						if umani(camp).has(f):
+							camp["attese"].append({"k": "integra", "f": f})
+						else:
+							r.append(_integra(camp, f))
 					"defection":
 						pass
 					"next":
@@ -150,13 +153,35 @@ static func _trova_titolo(camp: Dictionary, f: String, chi: String) -> String:
 	return ""
 
 ## integrazione della squadra C con A o B (quella con meno soldati non di riserva): 5 Fucilieri, 3 Esploratori, 3 Mitraglieri
-static func _integra(camp: Dictionary, f: String) -> String:
-	var conta := {"A": 0, "B": 0}
+## le parti comandate da persone (le altre decidono da sole)
+static func umani(camp: Dictionary) -> Array:
+	if camp.get("modo", "ia") == "ia":
+		return [FAZ[int(camp.get("lato", 0))]]
+	return FAZ.duplicate()
+
+## soldati non di riserva delle squadre A e B (per scegliere con chi integrare la C)
+static func forza_squadre(camp: Dictionary, f: String) -> Dictionary:
+	var conta := {"A": [0, 0], "B": [0, 0]}
 	for d in camp["pool"][f]:
 		var t := tipo_des(d)
-		if t.get("sq", "") in ["A", "B"] and classe(d) != "R" and not t.get("cmd", false):
-			conta[t["sq"]] += 1
-	var x := "A" if conta["A"] < conta["B"] else "B"
+		if t.get("sq", "") in ["A", "B"] and not t.get("cmd", false):
+			conta[t["sq"]][1 if classe(d) == "R" else 0] += 1
+	return conta
+
+## decisione in sospeso presa dal giocatore
+static func risolvi(camp: Dictionary, i: int, scelta) -> String:
+	var a: Dictionary = camp["attese"][i]
+	camp["attese"].remove_at(i)
+	if a["k"] == "integra":
+		return _integra(camp, a["f"], str(scelta))
+	if a["k"] == "fortifica":
+		camp["fort"][a["f"] + a["n"]] = int(scelta)
+		return "%s fortifica la tessera %d." % [Motore.NOMI_FAZ[a["f"]], int(scelta)]
+	return ""
+
+static func _integra(camp: Dictionary, f: String, scelta := "") -> String:
+	var fs := forza_squadre(camp, f)
+	var x := scelta if scelta in ["A", "B"] else ("A" if fs["A"][0] < fs["B"][0] else "B")
 	var nuova: String = ("A" + "C") if x == "A" else "BC"
 	camp["integr"][f] = nuova
 	for tit in [["Rifleman", 5], ["Scout", 3], ["Machine Gunner", 3]]:
@@ -178,7 +203,19 @@ static func _pregio(d: String) -> int:
 static func prepara(camp: Dictionary) -> Dictionary:
 	var n := scenario_n(camp)
 	var sd: Dictionary = dati()["scenari"][n]
+	if not camp.has("attese"):
+		camp["attese"] = []
+		camp["fort"] = {}
 	if not camp.has("preparato") or camp["preparato"] != camp["stato"] + n:
+		# fortificazioni a scelta: le decide chi comanda quella parte
+		for f in FAZ:
+			var q: Dictionary = sd["p"][f]
+			var fo = q.get("fortifica_scelta")
+			if fo is Array and fo.size() > 1 and umani(camp).has(f) and not camp["fort"].has(f + n):
+				if not camp["attese"].any(func(a): return a["k"] == "fortifica" and a["f"] == f):
+					camp["attese"].append({"k": "fortifica", "f": f, "n": n, "l": fo})
+		if not camp["attese"].is_empty():
+			return {}
 		camp["preparato"] = camp["stato"] + n
 		for f in FAZ:
 			var q: Dictionary = sd["p"][f]
@@ -186,9 +223,13 @@ static func prepara(camp: Dictionary) -> Dictionary:
 				_sblocca(camp, f, d)
 			var fo = q.get("fortifica")
 			if fo is Array and not fo.is_empty():
-				var lista: Array = fo.slice(0, 1) if q.get("fortifica_scelta", false) else fo
-				for t in lista:
+				for t in fo:
 					_fortifica(camp, int(t))
+			var fs = q.get("fortifica_scelta")
+			if fs is Array and not fs.is_empty():
+				_fortifica(camp, int(camp["fort"].get(f + n, fs[0])))
+	if not camp["attese"].is_empty():
+		return {}
 	return componi(camp, n)
 
 static func _fortifica(camp: Dictionary, t: int) -> void:
@@ -212,8 +253,9 @@ static func componi(camp: Dictionary, n: String) -> Dictionary:
 	var fortif: Dictionary = {}
 	for f in FAZ:
 		var q: Dictionary = sd["p"][f]
-		if q.get("fortifica_scelta", false) and q.get("fortifica") is Array and not q["fortifica"].is_empty():
-			fortif[int(q["fortifica"][0])] = f
+		var fs = q.get("fortifica_scelta")
+		if fs is Array and not fs.is_empty():
+			fortif[int(camp.get("fort", {}).get(f + n, fs[0]))] = f
 	for t in mp["tessere"]:
 		var l := lettera(camp, int(t["n"]), (t["cod"] as String).get_slice("-", 1))
 		var cod := "%d-%s" % [t["n"], l]
@@ -310,6 +352,8 @@ static func componi(camp: Dictionary, n: String) -> Dictionary:
 				q["ct"] = ct
 	if sd["regole"].has("finale"):
 		_finale(camp, sc, indice)
+	if sd["regole"].has("aggiramento"):
+		_aggiramento(camp, sc, sd["regole"]["aggiramento"])
 	sc["testo"] = _testo(sd)
 	sc["nota"] = _nota(sd)
 	return sc
@@ -387,6 +431,31 @@ static func _mazzo(camp: Dictionary, f: String, spec: Dictionary, supply: Array)
 				unita[p] = true
 				r.append(d)
 	return r
+
+## 091/092: l'aggiramento che chi ha l'informazione segreta può annunciare dopo il Sergente di plotone
+## (tessere e pedine della voce 500 del suo libro, carte messe da parte, Fucilieri B ed Esploratori B nel mazzo)
+static func _aggiramento(camp: Dictionary, sc: Dictionary, f: String) -> void:
+	var mp: Dictionary = dati()["mappe"]["500G" if f == "de" else "500S"]
+	var g := FAZ.find(f)
+	var fi := {"g": g, "tessere": [], "pedine": [], "riserva": [], "via": "Bomber" if f == "de" else "Artillery", "ob": 10}
+	for t in mp["tessere"]:
+		var l := lettera(camp, int(t["n"]), (t["cod"] as String).get_slice("-", 1))
+		var cod := "%d-%s" % [t["n"], l]
+		if not Motore.D["tessere"].has("st" + cod):
+			cod = t["cod"]
+		var q := {"id": "st" + cod, "n": t["n"], "cod": cod, "c": t["c"], "r": t["r"], "rot": 0}
+		if t.has("ob"):
+			q["ob"] = t["ob"]
+		if t.has("ct"):
+			q["ct"] = [t["ct"][1], t["ct"][0]]
+		for k in ["pg", "ps"]:
+			for b in t.get(k, []):
+				fi["pedine"].append([_ped(camp, f, b), fi["tessere"].size()])
+		fi["tessere"].append(q)
+	for d in camp["pool"][f]:
+		if not sc["riserva"][g].has(d) and not sc["mazzo"][g].has(d):
+			fi["riserva"].append(d)
+	sc["fianco"] = fi
 
 ## scenario finale (151/152): posti di comando delle aree controllate
 static func _finale(camp: Dictionary, sc: Dictionary, _indice: Dictionary) -> void:

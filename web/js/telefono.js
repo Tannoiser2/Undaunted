@@ -383,7 +383,7 @@ function disegna() {
     for (const w of sel.bersagliT || []) b.push([`${w.b.startsWith('edificio') ? 'Edificio' : 'Galleria'} ${Math.round(w.p * 100)}%`, 'rosso', () => ordina({ b: w.b, o: '' })]);
     if (o.m === 'mina') for (const t of sel.tipi) b.push([{ u: 'Antiuomo', c: 'Anticarro', viau: 'Togli antiuomo', viac: 'Togli anticarro' }[t], sel.tipo === t ? 'verde' : '', () => { sel.tipo = t; disegna(); }]);
     b.push(['Annulla', '', () => { sel = { c: sel.c }; disegna(); }]);
-  } else if (mio && S.fase === 'turno') b.push(['Fine turno', 'rosso', () => manda({ t: 'fine' })]);
+  } else if (mio && S.fase === 'turno') { if (P.fianco) b.push(["Aggiramento", 'verde', () => manda({ t: 'fianco' })]); b.push(['Fine turno', 'rosso', () => manda({ t: 'fine' })]); }
   h += `<div class="azioni">${b.map((k, i) => `<button class="bottone ${k[1]}" data-i="${i}">${k[0]}</button>`).join('')}</div>`;
   // carta scelta in grande: i suoi riquadri sono i comandi
   const voci = [];

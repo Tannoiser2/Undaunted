@@ -539,6 +539,60 @@ const CARRI_ST := {"de_p3s": ["PANZER III", Color(0.42, 0.45, 0.42), 0.92], "de_
 	"de_p4t": ["PANZER IV", Color(0.4, 0.43, 0.4), 1.0], "de_sgt": ["STUG", Color(0.5, 0.5, 0.45), 0.95], "su_t34t": ["T-34", Color(0.33, 0.38, 0.24), 1.0],
 	"su_t76t": ["T-34/76", Color(0.36, 0.4, 0.26), 1.0], "su_kvt": ["KV-1", Color(0.3, 0.35, 0.23), 1.08]}
 
+## carro costruito a pezzi, con la sagoma del modello vero (muso verso +Z)
+func _carro(n: Node3D, b: String, c: Color) -> void:
+	var scuro := c.darkened(0.35)
+	var cingoli := Color(0.16, 0.15, 0.14)
+	var k := b.substr(3, 2)
+	var lungo := 0.66
+	var largo := 0.34
+	var alto := 0.13
+	if k == "kv":
+		lungo = 0.72
+		largo = 0.38
+		alto = 0.16
+	elif k in ["t3", "t7"]:
+		lungo = 0.68
+		largo = 0.36
+	for x in [-1.0, 1.0]:
+		var tr := _scatola(n, Vector3(x * (largo * 0.5 - 0.02), 0.065, 0), Vector3(0.09, 0.12, lungo + 0.04), cingoli)
+		tr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		for i in 5:
+			var r := CylinderMesh.new()
+			r.top_radius = 0.045
+			r.bottom_radius = 0.045
+			r.height = 0.095
+			var mi := MeshInstance3D.new()
+			mi.mesh = r
+			mi.material_override = _opaco(Color(0.24, 0.23, 0.21))
+			mi.rotation.z = PI * 0.5
+			mi.position = Vector3(x * (largo * 0.5 - 0.02), 0.05, -lungo * 0.4 + i * lungo * 0.2)
+			n.add_child(mi)
+	var scafo := _scatola(n, Vector3(0, 0.08 + alto * 0.5, 0), Vector3(largo - 0.1, alto, lungo), c)
+	scafo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if k in ["t3", "t7"]:
+		# corazza inclinata davanti
+		var ob := _scatola(n, Vector3(0, 0.1 + alto * 0.35, lungo * 0.5 + 0.03), Vector3(largo - 0.1, alto * 0.7, 0.1), c)
+		ob.rotation.x = -0.9
+	if k == "sg":
+		# StuG: niente torretta, casamatta bassa e cannone corto
+		var cm := _scatola(n, Vector3(0, 0.08 + alto + 0.05, 0.05), Vector3(largo - 0.12, 0.1, lungo * 0.5), scuro)
+		cm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		_canna(n, Vector3(0, 0.08 + alto + 0.05, 0.05 + lungo * 0.25 + 0.12), 0.26, 0.016)
+		return
+	var ty := 0.08 + alto + 0.06
+	var tz := -0.02 if k in ["p3", "p4"] else 0.06
+	var tw := 0.24
+	var th := 0.11
+	if k == "kv":
+		tw = 0.3
+		th = 0.15
+	var torre := _scatola(n, Vector3(0, ty, tz), Vector3(tw, th, tw * 1.05), scuro)
+	torre.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_scatola(n, Vector3(0, ty + th * 0.5 + 0.02, tz - 0.04), Vector3(0.08, 0.04, 0.08), scuro.darkened(0.2))
+	var canna := 0.42 if b in ["de_p4s", "de_p4t", "su_t76t"] else (0.3 if k == "p3" else 0.34)
+	_canna(n, Vector3(0, ty, tz + tw * 0.5 + canna * 0.5), canna, 0.014)
+
 func _crea_st(b: String, n: Node3D, f: String, col: Color) -> Node3D:
 	var sq: String = Motore.D["pedine"][b]["sq"]
 	if Motore.corazzata(b):
@@ -546,7 +600,7 @@ func _crea_st(b: String, n: Node3D, f: String, col: Color) -> Node3D:
 		var corpo := Node3D.new()
 		corpo.name = "corpo"
 		n.add_child(corpo)
-		corpo.add_child(_modello("sherman", dv[2], dv[1]))
+		_carro(corpo, b, dv[1])
 		_anello(n, 0.42)
 		var t := _targa(dv[0], sq if sq != "S" else "S", col, 0.8)
 		t.name = "targa"

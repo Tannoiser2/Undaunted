@@ -46,7 +46,9 @@ func ripristina(d: Dictionary) -> void:
 	S = interi(d.duplicate(true))
 	if S.has("sc_st"):
 		registra(S["sc_st"])
-	carica_scenario(S["sc"])
+		carica_scenario_da(S["sc_st"])
+	else:
+		carica_scenario(S["sc"])
 	rng.randomize()
 
 ## mette lo scenario composto dalla campagna fra quelli noti (sostituisce quello con lo stesso id)
@@ -368,9 +370,31 @@ func azione(c: int, i: int) -> Dictionary:
 	return az[i] if i < az.size() else {}
 
 ## ingresso in campo: sulla tessera dei Fucilieri della stessa squadra (i veicoli non su tessere impervie)
-func ingresso(b: String) -> int:
+## tessere da cui un'unità non ancora in campo può entrare
+func entrate(b: String) -> Array:
 	var g: int = S["u"][b]["g"]
 	var sq := squadra_u(b)
+	if sq in ["", "S"] and S.get("fianco_sq", "") != "" and sc.get("fianco", {}).get("g", -1) == g and not b.ends_with("_rom"):
+		sq = S["fianco_sq"]
+	var l: Array = []
+	for q in S["u"]:
+		var u: Dictionary = S["u"][q]
+		if u["g"] == g and u["st"] == 1 and fucilieri(q) and not (veicolo(b) and impervia(u["t"])):
+			if sq in ["", "S", "T"] or _sq_ok_st(sq, squadra_u(q)):
+				if not l.has(u["t"]):
+					l.append(u["t"])
+	return l
+
+func ingresso(b: String) -> int:
+	var g: int = S["u"][b]["g"]
+	var pref: int = S.get("entrata", {}).get(b, -1)
+	if pref >= 0 and entrate(b).has(pref):
+		return pref
+	var sq := squadra_u(b)
+	if sq in ["", "S"] and S.get("fianco_sq", "") != "" and sc.get("fianco", {}).get("g", -1) == g and not b.ends_with("_rom"):
+		var lf := entrate(b)
+		if not lf.is_empty():
+			return lf[0]
 	var l: Array = []
 	for q in S["u"]:
 		var u: Dictionary = S["u"][q]
@@ -1203,6 +1227,125 @@ func _ricognizione(g: int) -> void:
 func _nome_carta(c: int) -> String:
 	var t := tipo_di(c)
 	return t["nome"]
+
+# ============================================================================ aggiramento (091/092)
+func puo_aggirare(g: int) -> bool:
+	if not sc.has("fianco") or sc["fianco"]["g"] != g or S.get("fianco", false):
+		return false
+	if S["fase"] != "turno" or S["turno"] != g:
+		return false
+	return S["p"][g]["gioco"].any(func(c): return tipo_di(c).get("titolo", "") == "Platoon Sergeant")
+
+func esegui(cmd: Dictionary) -> Array:
+	if cmd.get("t", "") == "fianco":
+		ev = []
+		if not puo_aggirare(S["turno"]):
+			return []
+		_aggira(S["turno"])
+		if S["fase"] != "fine":
+			controlla_fine()
+		return ev
+	if cmd.get("t", "") == "entra":
+		ev = []
+		var g: int = S["turno"]
+		var b: String = cmd.get("b", "")
+		if g < 0 or not S["u"].has(b) or S["u"][b]["g"] != g or S["u"][b]["st"] != 0 or not entrate(b).has(int(cmd.get("tt", -1))):
+			return []
+		S["entrata"] = S.get("entrata", {})
+		S["entrata"][b] = int(cmd["tt"])
+		_e({"e": "niente"})
+		return ev
+	return super.esegui(cmd)
+
+func _aggira(g: int) -> void:
+	var fi: Dictionary = sc["fianco"]
+	var nuovo: Dictionary = sc.duplicate(true)
+	var base: int = nuovo["tessere"].size()
+	for q in fi["tessere"]:
+		nuovo["tessere"].append(q.duplicate(true))
+		S["ct"].append(q["ct"].duplicate() if q.has("ct") else [0, 0])
+		S["ob"].append(q.get("ob", 0))
+		S["str"].append("")
+		S["cod"].append(q["cod"])
+		S["mis"].append(0)
+		S["fuga"].append(0)
+		S["tun"].append(0)
+		S["fumo"].append("")
+		S["mpt"].append(0)
+	nuovo["ob"][g] = {"t": "punti", "n": fi["ob"]}
+	sc = nuovo
+	S["sc_st"] = nuovo
+	carica_scenario_da(nuovo)
+	if not muto:
+		registra(nuovo)
+	for q in fi["pedine"]:
+		var b: String = q[0]
+		if not S["u"].has(b):
+			S["u"][b] = {"g": g, "t": -1, "s": 0, "v": "", "p": 0, "st": 0, "r": 0}
+		S["u"][b]["t"] = base + int(q[1])
+		S["u"][b]["st"] = 1
+		_e({"e": "schiera", "b": b, "t": base + int(q[1])})
+	var p: Dictionary = S["p"][g]
+	# carte messe da parte: in riserva; via il bombardiere (o l'artiglieria)
+	for d in fi["riserva"]:
+		var c := carta_des(d)
+		if c >= 0 and not p["riserva"].has(c):
+			p["riserva"].append(c)
+			var ped: String = tipo_di(c)["ped"]
+			if ped != "" and not S["u"].has(ped):
+				S["u"][ped] = {"g": g, "t": -1, "s": 0, "v": "", "p": 0, "st": 0, "r": 0}
+	for z in ["mano", "scarti", "mazzo", "gioco", "riserva"]:
+		for c in p[z].duplicate():
+			if tipo_di(c).get("titolo", "") == fi["via"]:
+				p[z].erase(c)
+				p["fuori"].append(c)
+	# un Fuciliere B e un Esploratore B negli scarti, poi gli scarti nel mazzo
+	for tit in ["Rifleman", "Scout"]:
+		var l: Array = p["riserva"].filter(func(c): return tipo_di(c).get("titolo", "") == tit and squadra_u(tipo_di(c)["ped"]).contains("B"))
+		l.sort_custom(func(a, b): return _valore_carta(a) > _valore_carta(b))
+		if not l.is_empty():
+			p["riserva"].erase(l[0])
+			p["scarti"].append(l[0])
+	p["mazzo"].append_array(p["scarti"])
+	p["scarti"] = []
+	_mescola(p["mazzo"])
+	S["fianco"] = true
+	S["fianco_sq"] = "B"
+	_e({"e": "aggiramento", "g": g})
+	_dico(g, "%s annuncia l'aggiramento: nuove tessere sul campo, ora deve controllare %d punti obiettivo." % [faz(g), fi["ob"]])
+	_fine_turno()
+
+## ricalcola confini e distanze per uno scenario che cambia (aggiramento)
+func carica_scenario_da(s: Dictionary) -> void:
+	sc = s
+	var n: int = sc["tessere"].size()
+	adj = []
+	dist = []
+	for i in n:
+		var a: Array = []
+		var ti = sc["tessere"][i]
+		for j in n:
+			if i == j:
+				continue
+			var tj = sc["tessere"][j]
+			var dc := absf(ti["c"] - tj["c"])
+			var dr := absf(ti["r"] - tj["r"])
+			if (is_equal_approx(dc, 1.0) and dr < 0.99) or (is_equal_approx(dr, 1.0) and dc < 0.99):
+				a.append(j)
+		adj.append(a)
+	for i in n:
+		var d: Array = []
+		d.resize(n)
+		d.fill(99)
+		d[i] = 0
+		var coda: Array = [i]
+		while not coda.is_empty():
+			var q: int = coda.pop_front()
+			for j in adj[q]:
+				if d[j] == 99:
+					d[j] = d[q] + 1
+					coda.append(j)
+		dist.append(d)
 
 # ============================================================================ fine della partita
 func _obiettivi(g: int) -> Array:
