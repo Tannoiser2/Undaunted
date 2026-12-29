@@ -262,7 +262,22 @@ static func componi(camp: Dictionary, n: String) -> Dictionary:
 	var messe := {}
 	for p in sc["pedine"]:
 		messe[p[0]] = true
-	var gallerie: Array = camp["gallerie"] if sd["regole"].has("gallerie_trovate") else []
+	var gallerie: Array = camp["gallerie"].duplicate() if sd["regole"].has("gallerie_trovate") else []
+	if sd["regole"].has("gallerie_trovate") and gallerie.size() < 2:
+		# nessuna galleria annotata: le due tessere con galleria più lontane dai sovietici
+		var sov: Array = []
+		for t in mp["tessere"]:
+			if not t.get("ps", []).is_empty():
+				sov.append(t)
+		var cand: Array = mp["tessere"].filter(func(t): return t.get("tun", 0) == 1)
+		cand.sort_custom(func(a, b):
+			var da := 99.0
+			var db := 99.0
+			for q in sov:
+				da = minf(da, absf(a["c"] - q["c"]) + absf(a["r"] - q["r"]))
+				db = minf(db, absf(b["c"] - q["c"]) + absf(b["r"] - q["r"]))
+			return da > db)
+		gallerie = cand.slice(0, 2).map(func(t): return int(t["n"]))
 	for t in mp["tessere"]:
 		for k in ["ps", "pg"]:
 			for b in t.get(k, []):
@@ -279,6 +294,14 @@ static func componi(camp: Dictionary, n: String) -> Dictionary:
 				messe[bb] = true
 				sc["pedine"].append([bb, dove])
 	if gallerie.size() >= 2:
+		for b in ["de_fua", "de_esa", "de_rom", "de_fub", "de_esb"]:
+			var bb := _ped(camp, "de", b)
+			if messe.has(bb):
+				continue
+			var x: int = int(gallerie[0] if b in ["de_fua", "de_esa", "de_rom"] else gallerie[1])
+			if indice.has(x):
+				messe[bb] = true
+				sc["pedine"].append([bb, indice[x]])
 		for x in gallerie.slice(0, 2):
 			if indice.has(int(x)):
 				var q: Dictionary = sc["tessere"][indice[int(x)]]

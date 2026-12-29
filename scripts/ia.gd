@@ -45,6 +45,8 @@ var _ne_avevo := {}
 static func per(m: Motore, l := 1, seme := -1) -> IA:
 	if m.cal():
 		return load("res://scripts/ia_callisto.gd").new(l, seme)
+	if m.sc.get("gioco", "") == "stalingrado":
+		return load("res://scripts/ia_stalingrad.gd").new(l, seme)
 	return IA.new(l, seme)
 
 func _init(l := 1, seme := -1) -> void:
