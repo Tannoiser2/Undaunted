@@ -16,8 +16,10 @@ const NOMI_AZ := {"muovi": "Muovi", "attacca": "Attacca", "controlla": "Controll
 	"nascondi": "Nascondi", "sopprimi": "Sopprimi", "rinforza": "Rinforza", "ispira": "Ispira", "comanda": "Comanda", "dirigi": "Dirigi",
 	"infiltra": "Infiltra", "punta": "Punta", "bombarda": "Bombarda", "ripara": "Ripara", "anticarro": "Anticarro", "demolisci": "Demolisci",
 	"mitraglia": "Mitraglia", "sorveglia": "Sorveglia", "naviga": "Naviga", "guida": "Guida", "mina": "Mina", "granata": "Granata",
-	"bomba": "Bomba", "aereo": "Supporto Aereo", "traccia": "Traccia", "impulso": "Impulso", "porte": "Porte"}
-const NOMI_FAZ := {"us": "USA", "ge": "Germania", "lr": "LRDG", "it": "Italia", "br": "Breakers", "lf": "LFA"}
+	"bomba": "Bomba", "aereo": "Supporto Aereo", "traccia": "Traccia", "impulso": "Impulso", "porte": "Porte",
+	"assalto": "Assalto", "riposiziona": "Riposiziona", "perlustra": "Perlustra", "sostegno": "Sostegno", "forza": "Forza", "pronti": "Pronti",
+	"contraerea": "Contraerea", "fumo": "Fumo", "vigila": "Vigila", "fiamme": "Fiamme", "missione": "Punto missione", "riparo": "Al riparo", "riprendi": "Riprendi", "scambia": "Scambia"}
+const NOMI_FAZ := {"us": "USA", "ge": "Germania", "lr": "LRDG", "it": "Italia", "br": "Breakers", "lf": "LFA", "su": "URSS", "de": "Germania"}
 const NOMI_STR_C := {"edificio": "Edificio", "bunker": "Bunker", "capsula": "Capsula di salvataggio", "comms": "Torre comms", "trappola": "Trappola", "porta": "Porta"}
 const EQUIP := 50       # equipaggiamento dello spazio (Callisto)
 const TRASP := 60       # movimento di un mezzo con i passeggeri (Callisto): 60 + numero dell'azione
@@ -54,6 +56,19 @@ static func prepara() -> void:
 			D["pedine"][k] = cal["pedine"][k]
 		D["str_cal"] = cal["strutture"]
 		D["scenari"].append_array(cal["scenari"])
+	# Undaunted: Stalingrad (dati/stalingrad.json, da tools/costruisci_stalingrad.py): carte una per designazione,
+	# tessere con lettera (st105-A); gli scenari si compongono dalla campagna (scripts/campagna_st.gd)
+	var st = JSON.parse_string(FileAccess.get_file_as_string("res://dati/stalingrad.json")) if FileAccess.file_exists("res://dati/stalingrad.json") else null
+	if st is Dictionary:
+		st = interi(st)
+		for k in st["tipi"]:
+			D["tipi"][k] = st["tipi"][k]
+		for k in st["pedine"]:
+			D["pedine"][k] = st["pedine"][k]
+		for k in st["tessere"]:
+			var q: Dictionary = st["tessere"][k]
+			D["tessere"]["st" + k] = [q.get("cop", 0), q.get("imp", 0), q.get("bcop", 0), q.get("sd", 0), q.get("fort", 0)]
+		D["st"] = st
 	for k in D["tipi"]:
 		TI[k] = TL.size()
 		TL.append(k)
